@@ -78,6 +78,14 @@ class MicrophoneForegroundClaimTest {
                 verify(service).startForeground(eq(1), same(notification), mask.capture())
                 assertTrue(mask.firstValue and ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE != 0)
             }
+
+            // #9: ya reclamado, la siguiente captura no lo vuelve a pedir (en segundo plano, Android lo rechazaría).
+            clearInvocations(service)
+            assertTrue(claim())
+            verify(service, never()).startForeground(any(), any(), any())
+            // Y soltar tras la captura ya no lo quita.
+            AapService::class.java.getDeclaredMethod("demoteAfterMicrophone").apply { isAccessible = true }.invoke(service)
+            verify(service, never()).startForeground(any(), any(), any())
         } finally {
             resources.asReversed().forEach { it.close() }
             setSdk(oldSdk)

@@ -1,0 +1,53 @@
+name: Problem report / Problem melden
+description: Something does not work as it should. The app fills in most of this for you (menu › Report a problem). · Etwas funktioniert nicht wie es soll. Die App füllt das meiste aus (Menü › Problem melden).
+title: "[Problem] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Thanks for reporting!** Please write what happened and **at what time**, and attach the log. Everything here is **public**: the log has no trips or locations and the car identifiers are masked, but it does contain Wi-Fi network names.
+        **Danke für die Meldung!** Bitte beschreibe, was passiert ist und **um wie viel Uhr**, und hänge das Log an. Alles hier ist **öffentlich**: Das Log enthält keine Fahrten oder Orte, die Fahrzeugkennungen sind verdeckt, aber WLAN-Namen sind enthalten.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Was ist passiert?
+      description: What did you see in the car (frozen image, touches not working, no sound, disconnection…) and what were you doing? · Was hast du im Auto gesehen (Bild steht, Berührungen gehen nicht, kein Ton, Verbindung weg…) und was hast du gemacht?
+    validations:
+      required: true
+  - type: input
+    id: when
+    attributes:
+      label: When did it happen? / Wann ist es passiert?
+      description: Date and time, as exact as you can (e.g. 20-11 06:55). The log is searched by time. · Datum und Uhrzeit, so genau wie möglich (z. B. 20.11. 06:55). Das Log wird nach der Uhrzeit durchsucht.
+      placeholder: "20-11 06:55"
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log / Log
+      description: Tap «Paste, drop, or click to add files» below and choose the file from Downloads/Qonecta. · Tippe unten auf «Paste, drop, or click to add files» und wähle die Datei aus Downloads/Qonecta.
+      placeholder: Downloads/Qonecta/Qonecta-log-….zip
+  - type: input
+    id: version
+    attributes:
+      label: App version / App-Version
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android / Handy und Android
+  - type: input
+    id: aa
+    attributes:
+      label: Android Auto version / Android-Auto-Version
+  - type: input
+    id: link
+    attributes:
+      label: Connection / Verbindung
+      description: USB cable, Wi-Fi Direct or hotspot · USB-Kabel, Wi-Fi Direct oder Hotspot
+  - type: input
+    id: car
+    attributes:
+      label: Car / Auto
+      placeholder: Leapmotor C10 / T03 / B10…

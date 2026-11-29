@@ -431,8 +431,9 @@ final class DgtTraffic {
      * ella y, de las que quedan por delante, las importantes a ALERT_KM avisan (una vez cada una). Sin ruta, nada.
      */
     static void update(Context ctx, RoutePlanner.Plan plan, double hereKm, Alert alert) {
-        if (!new Config(ctx).dgtTraffic() || plan == null || plan.n < 2) {
+        if (!new Config(ctx).dgtTraffic() || plan == null || plan.n < 2 || !DgtChargers.nearSpain(plan.lat, plan.lon)) {
             ahead = new ArrayList<>();
+            onRoute = new ArrayList<>();
             return;
         }
         long now = System.currentTimeMillis();

@@ -311,6 +311,7 @@ public class LinkService extends Service implements UdpDiscovery.Listener, SspSe
         // Con un atasco abierto que acabará en Wi-Fi Direct, sin el aviso «la app del coche se ha colgado» (UsbDiagnosis).
         long t = now();
         UsbDiagnosis.hangHandled = cableFallback.cableHung(t) && cableFallback.handlesHang(t, cableEnv());
+        saveCableCarry();
     }
 
     private void onCableFallbackTimer() {
@@ -367,12 +368,44 @@ public class LinkService extends Service implements UdpDiscovery.Listener, SspSe
             skip = false;
         }
         cableFallback.startTrip(skip && cableChosen, skip);
+        // El servicio vuelve enseguida y el viaje sigue (TripCarry, como los km): los cuelgues del cable siguen contando.
+        JSONObject carried = TripCarry.take(this, CABLE_CARRY);
+        TripCarry.clear(this, CABLE_CARRY);
+        if (carried != null && !skip && cableChosen) {
+            int n = CableFallback.carriedResets(carried.optInt("resets"), carried.optBoolean("wifi"));
+            if (n > 0) {
+                cableFallback.carryResets(n);
+                L.i("cable → Wi-Fi Direct: el viaje sigue el de la conexión anterior (" + carried.optInt("resets")
+                        + " cuelgues" + (carried.optBoolean("wifi") ? ", ya iba por Wi-Fi Direct" : "")
+                        + "): el cable vuelve a probarse y, si el coche lo cuelga otra vez, Wi-Fi Direct");
+            }
+        }
         cableNotice = skip && cableChosen && cableMemory.noticeDue() ? Str.get(R.string.hql_cable_memory_title) : null;
         if (cableNotice != null) {
             L.w("cable: aviso «El cable no funciona con este coche» (una sola vez)");
             UsbBusyNotice.showDiagnosis(this, cableNotice, Str.get(R.string.hql_cable_memory_text));
         }
         cableMemory.save(this);
+    }
+
+    /** Clave de TripCarry: los cuelgues del cable del viaje, por si el servicio vuelve a arrancar y el viaje sigue. */
+    private static final String CABLE_CARRY = "cable";
+
+    /** Guarda los cuelgues del cable de este viaje (o lo borra si no hay ninguno) para el viaje que pueda seguirlo. */
+    private void saveCableCarry() {
+        try {
+            boolean onWifi = cableFallback.active() && Config.LINK_USB.equals(cfg.linkMode());
+            if (cableFallback.resets() <= 0 && !onWifi) {
+                TripCarry.clear(this, CABLE_CARRY);
+                return;
+            }
+            JSONObject o = new JSONObject();
+            o.put("resets", cableFallback.resets());
+            o.put("wifi", onWifi);
+            TripCarry.put(this, CABLE_CARRY, o);
+        } catch (org.json.JSONException | RuntimeException ignored) {
+            // Sin esto, el viaje siguiente empieza la cuenta de cero, como antes.
+        }
     }
 
     /** Hilo principal: lo que dice la memoria del cable, al log, y se guarda si cambió. */
@@ -1504,6 +1537,7 @@ public class LinkService extends Service implements UdpDiscovery.Listener, SspSe
         }
         LinkState.setRunning(false);
         if (aaTest != null) aaTest.stop();
+        if (transportStarted) saveCableCarry();
         L.i("servicio parado");
         if (session != null) session.close();
         if (qd != null) qd.stop();

@@ -301,6 +301,9 @@ final class RoutePlanner {
     private static volatile boolean nextGuessChecked;
     /** Ya se ha deducido o preguntado en esta navegación de Maps (no se vuelve a preguntar hasta que acabe). */
     private static volatile boolean guessAsked;
+    /** True si guessAsked se disparó mediante NavTap (sin notificación de Google Maps). */
+    private static volatile boolean askedFromNavTap;
+    static final long NAV_TAP_FALLBACK_WAIT_MS = 4_000L;
     /**
      * La navegación de Maps de la que es guessAsked (su inicio, MapsNavListener.Info.startedMs): con otra, se vuelve a
      * preguntar aunque esta no se viera terminar (empezó con un destino aquí, que luego se quitó).
@@ -358,9 +361,16 @@ final class RoutePlanner {
         double lon;
     }
 
-    /** El destino salió de la navegación que ya lleva Google Maps (y Maps sigue navegando): ya va hacia allí. */
+    /** Navegación proyectada en marcha, sea por notificación de Google Maps o por el canal AAP NavTap. */
+    static boolean mapsOrNavRouting() {
+        if (MapsNavListener.routing()) return true;
+        NavTap.Info ni = NavTap.getInfo();
+        return ni != null && ni.active;
+    }
+
+    /** El destino salió de la navegación que ya lleva Google Maps (y AA/Maps sigue navegando): ya va hacia allí. */
     static boolean followingMaps() {
-        return guessed && MapsNavListener.routing();
+        return guessed && mapsOrNavRouting();
     }
 
     static Place manualDestination() {
@@ -822,9 +832,9 @@ final class RoutePlanner {
                 rememberTrip(m, vias, roundTrip);
             }
         }
-        // Destino deducido y Maps ya no navega (llegada, o la ruta cancelada): fuera, sin preguntar nada. Junto a una parada
+        // Destino deducido y Maps/AA ya no navega (llegada, o la ruta cancelada): fuera, sin preguntar nada. Junto a una parada
         // de carga del plan no: al llegar a ella Maps puede dar el tramo por acabado, y la carga y el resto siguen.
-        if (guessed && !demo && !MapsNavListener.routing()) {
+        if (guessed && !demo && !mapsOrNavRouting()) {
             double[] here = Double.isNaN(s.lat) ? lastKnown(ctx) : new double[]{s.lat, s.lon, 0};
             ChargePlanner.Result cp = lastChargePlan();
             if (here != null && cp != null && nearAnyStop(here[0], here[1], cp.stops, STOP_KEEP_KM)) {
@@ -1719,22 +1729,73 @@ final class RoutePlanner {
             if (!guessAsked && routing) retakeTrip(mi);
             return;
         }
-        // Sin ruta (o con la notificación de 0 km que deja Maps al acabar o quitarla): la siguiente navegación se lee.
+        // Sin notificación de Maps: mirar NavTap (Android 17 / AA 18.1 a veces no entrega la notificación al proyectar).
         if (!MapsNavListener.routing(mi)) {
-            readWantedMs = 0;
-            if (guessAsked) {
+            NavTap.Info ni = NavTap.getInfo();
+            if (ni == null || !ni.active) {
+                readWantedMs = 0;
+                if (guessAsked) {
+                    guessAsked = false;
+                    askedFromNavTap = false;
+                    guessRejected.clear();
+                    // Las tarjetas de esa navegación («Ruta a…», «¿A dónde vas?», las paradas) ya no valen.
+                    routeOffer = null;
+                    DestGuessListener l = destGuesses;
+                    if (l != null) l.onMapsGone();
+                }
+                return;
+            }
+            if (ni.startedMs > 0 && SystemClock.elapsedRealtime() - ni.startedMs < NAV_TAP_FALLBACK_WAIT_MS) return;
+            if (guessAsked && (!askedFromNavTap || ni.startedMs != askedNavMs)) {
                 guessAsked = false;
                 guessRejected.clear();
-                // Las tarjetas de esa navegación («Ruta a…», «¿A dónde vas?», las paradas) ya no valen.
-                routeOffer = null;
-                DestGuessListener l = destGuesses;
-                if (l != null) l.onMapsGone();
             }
+            if (SystemClock.elapsedRealtime() - startedMs < EXISTING_WAIT_MS) return;
+            double[] here = Double.isNaN(s.lat) ? lastKnown(ctx) : new double[]{s.lat, s.lon, 0};
+            if (here == null) return;
+            long want = readWantedMs;
+            if (want != 0 && SystemClock.elapsedRealtime() - want > READ_WANT_MS) readWantedMs = want = 0;
+            if (want == 0 && guessAsked) return;
+            if (want == 0 && ni.remainingMeters > 50) {
+                Config cfg = new Config(ctx);
+                if (answered(cfg, ni.remainingMeters) && rejected(cfg.mapsAnswered())) {
+                    L.i("ruta: esta ruta de Google Maps se quitó con «No es»: no la planifico");
+                    guessAsked = true;
+                    askedFromNavTap = true;
+                    askedNavMs = ni.startedMs;
+                    return;
+                }
+            }
+            AaPassthroughSource src = AaPassthroughSource.current();
+            boolean canRead = src != null && src.aaOnScreen();
+            if (canRead && SystemClock.elapsedRealtime() - CarUi.lastTouchMs() < IDLE_BEFORE_READ_MS) return;
+            guessAsked = true;
+            askedFromNavTap = true;
+            askedNavMs = ni.startedMs;
+            askedTotalM = ni.remainingMeters > 0 ? ni.remainingMeters : -1;
+            existingDecided = true;
+            if (!canRead) {
+                if (want == 0) {
+                    L.i("ruta: Android Auto navega sin notificación de Google Maps (NavTap activo): leo su tarjeta cuando se vea");
+                    readWantedMs = SystemClock.elapsedRealtime();
+                }
+                return;
+            }
+            readWantedMs = 0;
+            L.i("ruta: Android Auto navega sin notificación de Google Maps (NavTap activo): leo su tarjeta y planifico");
+            double lat = here[0];
+            double lon = here[1];
+            double initKm = ni.remainingMeters > 50 ? ni.remainingMeters / 1000.0 : Double.NaN;
+            MapsReader.read(ctx, () -> {
+                AaPassthroughSource now = AaPassthroughSource.current();
+                return mapsOrNavRouting() && manual == null && now != null && now.aaOnScreen();
+            }, address -> onMapsAddress(address, lat, lon, initKm));
             return;
         }
         double km = mi.remainingM / 1000.0;
-        if (guessAsked && mi.startedMs != askedNavMs) {
+        if (guessAsked && (askedFromNavTap || mi.startedMs != askedNavMs)) {
             guessAsked = false;
+            askedFromNavTap = false;
             guessRejected.clear();
         }
         if (!guessAsked && retakeTrip(mi)) return;
@@ -1764,6 +1825,7 @@ final class RoutePlanner {
         // usando Maps).
         if (canRead && SystemClock.elapsedRealtime() - CarUi.lastTouchMs() < IDLE_BEFORE_READ_MS) return;
         guessAsked = true;
+        askedFromNavTap = false;
         askedNavMs = mi.startedMs;
         askedTotalM = mi.totalM;
         boolean existing = !existingDecided && mi.startedMs <= startedMs + 2000;
@@ -1784,7 +1846,7 @@ final class RoutePlanner {
         double lon = here[1];
         MapsReader.read(ctx, () -> {
             AaPassthroughSource now = AaPassthroughSource.current();
-            return MapsNavListener.routing() && manual == null && now != null && now.aaOnScreen();
+            return mapsOrNavRouting() && manual == null && now != null && now.aaOnScreen();
         }, address -> onMapsAddress(address, lat, lon, km));
     }
 
@@ -1846,17 +1908,28 @@ final class RoutePlanner {
      */
     private void onMapsAddress(MapsCard.Read read, double lat, double lon, double km) {
         // Maps dejó de navegar mientras se leía (16-10: el conductor quitó la ruta): nada que preguntar.
-        if (!MapsNavListener.routing() || manual != null) {
+        if (!mapsOrNavRouting() || manual != null) {
             L.i("ruta: Google Maps ya no navega (o ya hay destino): no pregunto a dónde vas");
             return;
         }
-        Place pl = locate(read, lat, lon, km);
+        double effKm = (!Double.isNaN(km) && km > 0) ? km : (!Double.isNaN(read.km) && read.km > 0 ? read.km : Double.NaN);
+        if (!Double.isNaN(effKm)) {
+            if (effKm < DestGuess.MIN_ROAD_KM) return;
+            if (askedTotalM <= 0) askedTotalM = (int) Math.round(effKm * 1000.0);
+            Config cfg = new Config(ctx);
+            if (answered(cfg, askedTotalM) && rejected(cfg.mapsAnswered())) {
+                L.i("ruta: esta ruta de Google Maps se quitó con «No es»: no la planifico");
+                return;
+            }
+        }
+        Place pl = locate(read, lat, lon, effKm);
         if (pl == null) {
             DestGuessListener l = destGuesses;
-            if (l != null) l.onDestAsk(new ArrayList<>(), km);
+            if (l != null) l.onDestAsk(new ArrayList<>(), Double.isNaN(effKm) ? 0.0 : effKm);
             return;
         }
-        useMapsPlace(pl, km);
+        double offerKm = !Double.isNaN(effKm) && effKm > 0 ? effKm : RoadInfo.dist(lat, lon, pl.lat, pl.lon) / 1000.0;
+        useMapsPlace(pl, offerKm);
     }
 
     /**
@@ -1867,20 +1940,21 @@ final class RoutePlanner {
         List<String> queries = read.queries;
         Place pl = null;
         Place alt = null;
+        boolean hasKm = !Double.isNaN(km) && km > 0;
         for (int q = 0; q < queries.size() && pl == null; q++) {
             try {
                 List<Place> found = PlaceSearch.geocoder(ctx, queries.get(q), lat, lon);
                 boolean fromPhone = !found.isEmpty();
                 if (!fromPhone) found = PlaceSearch.photon(queries.get(q), lat, lon);
                 for (Place f : found) {
-                    if (DestGuess.fitsDistance(RoadInfo.dist(lat, lon, f.lat, f.lon) / 1000.0, km)) {
+                    if (!hasKm || DestGuess.fitsDistance(RoadInfo.dist(lat, lon, f.lat, f.lon) / 1000.0, km)) {
                         pl = f;
                         break;
                     }
                 }
                 // 20-10: el destino quedó unos 5 km lejos del de Google, a la misma distancia de la salida (17,8 km, cuadraba).
                 // Otro sitio para la misma búsqueda (otro resultado u otro buscador), por si luego no cuadra con Google.
-                if (pl != null) {
+                if (pl != null && hasKm) {
                     List<Place> others = new ArrayList<>(found);
                     if (fromPhone) {
                         try {
@@ -1895,7 +1969,7 @@ final class RoutePlanner {
                     }
                 }
                 L.i("ruta: búsqueda " + (q + 1) + " de " + queries.size() + " de la tarjeta de Maps: "
-                        + (pl != null ? "cuadra con sus km" : "no cuadra (" + found.size() + " resultados)"));
+                        + (pl != null ? (hasKm ? "cuadra con sus km" : "aceptada sin km") : "no cuadra (" + found.size() + " resultados)"));
             } catch (Exception e) {
                 L.w("ruta: búsqueda de la dirección de la tarjeta de Maps: " + Http.safeError(e));
             }

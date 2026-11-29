@@ -417,6 +417,12 @@
     <string name="hql_export_downloads">Downloads/%1$s</string>
     <string name="hql_export_failed">Export fehlgeschlagen: %1$s</string>
     <string name="hql_export_share">Qonecta+-Log teilen</string>
+    <string name="hql_issue_menu">Problem melden</string>
+    <string name="hql_issue_text">Die App speichert das Log unter Downloads/Qonecta und öffnet im Browser das GitHub-Formular, in dem Version, Handy und Verbindung schon eingetragen sind.\n\n1. Schreibe, was passiert ist und um wie viel Uhr.\n2. Tippe auf „Paste, drop, or click to add files“ und wähle das Log in Downloads/Qonecta.\n3. Tippe auf den grünen Knopf zum Absenden.\n\nDu brauchst ein GitHub-Konto (kostenlos). Was du schreibst und das Log sind öffentlich: Das Log enthält keine Fahrten oder Orte, die Fahrzeugkennungen sind verdeckt, aber WLAN-Namen sind enthalten. Ohne Konto, oder wenn du willst, schick es mit einer anderen App (Telegram, E-Mail…).</string>
+    <string name="hql_issue_github">GitHub öffnen</string>
+    <string name="hql_issue_share">Andere App</string>
+    <string name="hql_issue_attach">Log gespeichert unter %1$s: im Formular anhängen</string>
+    <string name="hql_issue_no_browser">Kein Browser zum Öffnen von GitHub. Das Log liegt unter %1$s</string>
     <string name="hql_pattern_test">Test ohne Android Auto (Testbild)</string>
     <string name="hql_log_paths">Logs in %1$s\nlogs/ komplettes Log · car/ Fahrzeugjournal · perf/ Leistung · logcat/ · crash/</string>
     <string name="hql_log_info">Engine %1$s · %2$s</string>
@@ -788,8 +794,8 @@
     <string name="hql_adhoc_minute_from">+%1$s ab Minute %2$d</string>
     <string name="hql_adhoc_session">+%1$s pro Ladevorgang</string>
     <string name="hql_adhoc_stop_cost">≈ %1$s für diesen Stopp</string>
-    <string name="hql_adhoc_note">Ad-hoc-Preis (an der Ladesäule zahlen, ohne Vertrag), nur in Deutschland: der Preis, den jeder Betreiber veröffentlicht (AFIR-Daten aus der Mobilithek, gesammelt von Ladekönig), einmal täglich aktualisiert. Mit einer Obergrenze zählen deutsche Ladesäulen ohne veröffentlichten Preis wie die ohne Angaben (Option oben).</string>
-    <string name="hql_adhoc_source">Ad-hoc-Preise: AFIR-Daten der Betreiber (Mobilithek, CC0 / CC BY 4.0), gesammelt von Ladekönig.</string>
+    <string name="hql_adhoc_note">Ad-hoc-Preis (an der Ladesäule zahlen, ohne Vertrag), nur in Deutschland: der Preis, den jeder Betreiber veröffentlicht (AFIR-Daten aus der Mobilithek, gesammelt von Ladekrone), einmal täglich aktualisiert. Mit einer Obergrenze zählen deutsche Ladesäulen ohne veröffentlichten Preis wie die ohne Angaben (Option oben).</string>
+    <string name="hql_adhoc_source">Ad-hoc-Preise: AFIR-Daten der Betreiber (Mobilithek, CC0 / CC BY 4.0), gesammelt von Ladekrone.</string>
     <string name="hql_charger_none_filtered">Keine Ladestation an der Route passt zu diesen Filtern.</string>
     <string name="hql_charger_clear_filters">Filter zurücksetzen</string>
     <string name="hql_key_space">Leertaste</string>
@@ -1331,7 +1337,7 @@
     <string name="hql_ch_live_busy">Jetzt: alle belegt</string>
     <string name="hql_ch_live_out">Jetzt: außer Betrieb</string>
     <string name="hql_about_bnetza">Ladesäulen in Deutschland: Ladesäulenregister der Bundesnetzagentur (CC BY 4.0)</string>
-    <string name="hql_about_adhoc">Ad-hoc-Preise in Deutschland: AFIR-Daten der Betreiber in der Mobilithek (CC0 und CC BY 4.0: EnBW mobility+, Eco-Movement, GLS Mobility…), gesammelt von Ladekönig · uekala (MIT)</string>
+    <string name="hql_about_adhoc">Ad-hoc-Preise in Deutschland: AFIR-Daten der Betreiber in der Mobilithek (CC0 und CC BY 4.0: EnBW mobility+, Eco-Movement, GLS Mobility…), gesammelt von Ladekrone · uekala (MIT)</string>
     <string name="hql_about_bfe">Ladestationen in der Schweiz: Bundesamt für Energie (BFE), ich-tanke-strom.ch (Open Data)</string>
     <string name="hql_trip_phone_used">Handy-Akku: −%1$d %%</string>
     <string name="hql_trip_phone_used_mah">Handy-Akku: −%1$d %% (%2$d mAh)</string>

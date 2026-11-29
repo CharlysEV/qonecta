@@ -32,18 +32,18 @@ import java.util.zip.GZIPOutputStream;
 /**
  * Precio ad hoc (pagar en el cargador, sin contrato) de los cargadores de Alemania, pedido en el foro LPMFF (sayaz #238,
  * como la app «Ad-Hoc Map»). Desde 2025 cada operador publica sus precios en la Mobilithek (reglamento AFIR, DATEX II);
- * Ladekönig (uekala, MIT) los junta una vez al día en cuadrículas de 0,25° que sirve como ficheros estáticos (GitHub
+ * Ladekrone (uekala, MIT) los junta una vez al día en cuadrículas de 0,25° que sirve como ficheros estáticos (GitHub
  * Pages, sin clave). Las licencias de los datos son CC0 y CC BY 4.0 (EnBW, Eco-Movement, GLS): se citan en «Acerca de».
  * - Solo se piden las cuadrículas de la ruta o del buscador en Alemania (5–90 KB comprimidas), con cualquier red, y se
  *   guardan un día; meta.json (~15 KB) dice cuáles existen.
- * - Cada cargador de la app se empareja con la estación de Ladekönig más cercana de su misma red (a menos de
+ * - Cada cargador de la app se empareja con la estación de Ladekrone más cercana de su misma red (a menos de
  *   MATCH_NET_KM) o, sin red conocida, a menos de MATCH_KM; el precio es el de ahora (las franjas, en hora alemana) y el
- *   más barato de sus puntos del mismo tipo (continua o alterna), como hace Ladekönig.
- * La lógica de los precios es la de Ladekönig (pricing.py): con varios €/kWh a la vez gana el de franja y, de ellos, el
+ *   más barato de sus puntos del mismo tipo (continua o alterna), como hace Ladekrone.
+ * La lógica de los precios es la de Ladekrone (pricing.py): con varios €/kWh a la vez gana el de franja y, de ellos, el
  * más caro (mejor enseñar de más que de menos); los días festivos no se pueden evaluar y no cuentan.
  */
 final class AdHocPrices {
-    static final String BASE = "https://uekala.github.io/ladekoenig/v1/";
+    static final String BASE = "https://uekala.github.io/ladekrone/v1/";
     static final double TILE_DEG = 0.25;
     /** Los datos se rehacen una vez al día: lo guardado vale esto. */
     static final long MAX_AGE_MS = 20L * 3_600_000L;
@@ -155,12 +155,12 @@ final class AdHocPrices {
         return timed ? dataVersion * 31 + (int) (System.currentTimeMillis() / (15 * 60_000L)) : dataVersion;
     }
 
-    /** Puro: la cuadrícula de Ladekönig de un punto («210_53»). */
+    /** Puro: la cuadrícula de Ladekrone de un punto («210_53»). */
     static String tileOf(double lat, double lon) {
         return (int) Math.floor(lat / TILE_DEG) + "_" + (int) Math.floor(lon / TILE_DEG);
     }
 
-    /** Puro: las cuadrículas de Ladekönig que tocan los recuadros [sur, oeste, norte, este], sin repetir. */
+    /** Puro: las cuadrículas de Ladekrone que tocan los recuadros [sur, oeste, norte, este], sin repetir. */
     static List<String> tilesFor(Collection<double[]> boxes) {
         Set<String> out = new LinkedHashSet<>();
         for (double[] b : boxes) {
@@ -192,7 +192,7 @@ final class AdHocPrices {
     // ------------------------------------------------------------------ pedir
 
     /**
-     * Pide (en otro hilo) las cuadrículas que falten de éstas, si existen en Ladekönig. Barato si no falta nada: se
+     * Pide (en otro hilo) las cuadrículas que falten de éstas, si existen en Ladekrone. Barato si no falta nada: se
      * puede llamar en cada vuelta del planificador.
      */
     static void want(Context ctx, List<String> tiles) {
@@ -346,9 +346,9 @@ final class AdHocPrices {
             java.nio.file.Files.write(f.toPath(), json.getBytes(StandardCharsets.UTF_8));
             available = tiles;
             metaAtMs = now;
-            L.i("precios ad hoc: datos de Ladekönig al día (" + tiles.size() + " zonas con cargadores)");
+            L.i("precios ad hoc: datos de Ladekrone al día (" + tiles.size() + " zonas con cargadores)");
         } catch (Exception e) {
-            L.w("precios ad hoc: sin la lista de Ladekönig (" + Http.safeError(e) + ")");
+            L.w("precios ad hoc: sin la lista de Ladekrone (" + Http.safeError(e) + ")");
             // Lo de antes, aunque sea viejo, mejor que nada.
             if (available == null && f.isFile()) {
                 try {
@@ -562,7 +562,7 @@ final class AdHocPrices {
     }
 
     /**
-     * Puro (como current_price de Ladekönig): el precio de una tarifa ahora. Con varios €/kWh a la vez, el de franja y,
+     * Puro (como current_price de Ladekrone): el precio de una tarifa ahora. Con varios €/kWh a la vez, el de franja y,
      * de ellos, el más caro; €/min, el que empieza antes; lo fijo («base», «flat»), sumado. null si no es en euros, no
      * vale ahora o no tiene €/kWh ni es gratis.
      */
@@ -635,7 +635,7 @@ final class AdHocPrices {
         if (p.special) return false;
         long t = local.getTimeInMillis();
         if (t < p.from || t >= p.to) return false;
-        // Lunes = bit 0 (como Ladekönig); Calendar: domingo = 1.
+        // Lunes = bit 0 (como Ladekrone); Calendar: domingo = 1.
         int day = (local.get(Calendar.DAY_OF_WEEK) + 5) % 7;
         if (p.days != 0 && (p.days & (1 << day)) == 0) return false;
         int month = local.get(Calendar.MONTH) + 1;
@@ -658,7 +658,7 @@ final class AdHocPrices {
 
     // ------------------------------------------------------------------ leer una cuadrícula
 
-    /** Puro: las estaciones con precio de una cuadrícula de Ladekönig (las que no tienen ninguna tarifa, fuera). */
+    /** Puro: las estaciones con precio de una cuadrícula de Ladekrone (las que no tienen ninguna tarifa, fuera). */
     static List<Station> parseTile(String json) throws IOException {
         List<Station> out = new ArrayList<>();
         try (JsonReader r = new JsonReader(new StringReader(json))) {

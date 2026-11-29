@@ -128,6 +128,38 @@ class CableFallbackTest {
     }
 
     @Test
+    fun carriedResetsKeepOneHangButNeverSwitchOnTheirOwn() {
+        assertEquals(0, CableFallback.carriedResets(0, false))
+        assertEquals(1, CableFallback.carriedResets(1, false))
+        // Ya iba por Wi-Fi Direct (por el accesorio que no volvió, sin cuelgues contados): el siguiente cuelgue pasa.
+        assertEquals(CableFallback.TRIP_RESETS - 1, CableFallback.carriedResets(0, true))
+        // Nunca los que hacen falta enteros: sin un cuelgue nuevo no se pasa.
+        assertEquals(CableFallback.TRIP_RESETS - 1, CableFallback.carriedResets(5, true))
+        assertEquals(CableFallback.TRIP_RESETS - 1, CableFallback.carriedResets(-3, true))
+        assertEquals(0, CableFallback.carriedResets(-3, false))
+    }
+
+    @Test
+    fun theTripOfThe15thOfNovemberSwitchesAtTheHangAfterReopeningQdLink() {
+        // 16:28: el cable se cae y se pasa a Wi-Fi Direct; QDLink cerrado y abierto: el servicio arranca de cero.
+        val f = CableFallback()
+        f.startTrip()
+        f.carryResets(CableFallback.carriedResets(0, true))
+        assertFalse(f.active())
+        // El cable vuelve y va bien 55 min...
+        f.onAccessoryBack(0)
+        // ... y a las 17:23 el coche lo cuelga otra vez: ahora sí, Wi-Fi Direct ya.
+        val d = f.onSessionEnd(3_300_000, end(7, true, 3_300_000, "WATCHDOG", 8_000), on)
+        assertTrue(d.toString(), d.toWifi())
+        assertTrue(d.toString(), d.reasons().last().contains("2 veces en este viaje"))
+        // Sin lo heredado, como antes: el primer cuelgue del viaje no pasa.
+        val g = CableFallback()
+        g.startTrip()
+        g.onAccessoryBack(0)
+        assertFalse(g.onSessionEnd(3_300_000, end(7, true, 3_300_000, "WATCHDOG", 8_000), on).toWifi())
+    }
+
+    @Test
     fun theSecondResetWaitsIfTheSettingIsOffOrTheWifiIsOff() {
         val f = CableFallback()
         val noWifi = CableFallback.Env(true, true, CableFallback.Bt.CONNECTED, false, -1)

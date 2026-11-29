@@ -51,6 +51,7 @@ public class LogActivity extends Activity {
         pattern.setChecked(Config.MODE_PATTERN.equals(cfg.mode()));
         pattern.setOnCheckedChangeListener((b2, on) -> setPatternTest(cfg, on));
         findViewById(R.id.hql_log_export).setOnClickListener(v -> exportLog());
+        findViewById(R.id.hql_log_report).setOnClickListener(v -> IssueReport.start(this));
         findViewById(R.id.hql_log_sessions).setOnClickListener(v -> showSessions());
         findViewById(R.id.hql_log_qd_options).setOnClickListener(v -> showQdOptions(cfg));
         if (f != null) {

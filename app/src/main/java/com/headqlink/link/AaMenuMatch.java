@@ -57,6 +57,10 @@ final class AaMenuMatch {
             "unita principale", "unite principale", "haupteinheit", "hoofdunit",
             // Alemán: según la versión, «Server für Infotainmentsystem starten»; neerlandés, «hoofdeenheid».
             "infotainmentsystem", "hoofdeenheid",
+            // Francés (#7, 13-11: con el móvil en francés no arrancaba): como en alemán, Google puede haber cambiado
+            // «unité principale» por el sistema de información y ocio; e «infotainment» en otros idiomas.
+            "infodivertissement", "info divertissement", "infoloisir", "systeme multimedia", "unite centrale",
+            "infotainment",
             // Chino (simplificado y tradicional): «主机» / «车机» y sus formas tradicionales.
             "主机", "车机", "主機", "車機",
     };
@@ -65,6 +69,7 @@ final class AaMenuMatch {
             "parar", "detener", "stop", "interromper", "deter", "desactivar", "desativar", "apagar", "terminar",
             "finalizar", "encerrar",
             "arresta", "arrestare", "ferma", "interrompi", "arreter", "stoppen", "anhalten", "beenden",
+            "desactiver", "stopper", "couper",
     };
     /** Verbos de parar en chino (sin espacios entre palabras: trozos). */
     private static final String[] STOP_CJK = {"停止", "关闭", "關閉"};

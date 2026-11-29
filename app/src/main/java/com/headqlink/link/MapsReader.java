@@ -109,6 +109,7 @@ final class MapsReader {
         // 1) El recuadro del tiempo y los km (cuando Maps ya está en la vista de navegación).
         AaPassthroughSource src = null;
         MapsCard.Line eta = null;
+        double boxKm = Double.NaN;
         // Dónde tocar, del más fiable al menos: {x, y, 0 por la forma del icono | 1 el cuarto de la fila}.
         List<int[]> cands = new ArrayList<>();
         int rowCount = 0;
@@ -134,6 +135,9 @@ final class MapsReader {
             seen = lines.size();
             eta = MapsCard.etaBox(lines, h);
             if (eta != null) {
+                if (Double.isNaN(boxKm)) {
+                    boxKm = MapsCard.boxKm(lines, eta);
+                }
                 // El icono de la ruta (abre la tarjeta con el destino), por la imagen: no tiene texto.
                 int[] px = new int[w * h];
                 shot.getPixels(px, 0, w, 0, 0, w, h);
@@ -176,7 +180,11 @@ final class MapsReader {
                 Bitmap card = capture(src);
                 if (card == null) continue;
                 List<MapsCard.Line> cardLines = ocr(rec, card);
-                opened |= MapsCard.cardEta(cardLines) != null;
+                MapsCard.Line cardEtaLine = MapsCard.cardEta(cardLines);
+                opened |= cardEtaLine != null;
+                if (Double.isNaN(boxKm) && cardEtaLine != null) {
+                    boxKm = MapsCard.boxKm(cardLines, cardEtaLine);
+                }
                 address = MapsCard.addressQueries(cardLines);
                 if (!address.isEmpty()) label = MapsCard.placeLabel(cardLines);
                 // Sin leer en la última mirada: la imagen, en el móvil (como maps-lector.png), para ver luego por qué (18-10: una
@@ -217,7 +225,7 @@ final class MapsReader {
         }
         L.i(String.format(java.util.Locale.US, "Maps: tarjeta %s, destino %s · %d ms", opened ? "abierta y cerrada" : "no abierta",
                 address.isEmpty() ? "no leído" : "leído (" + address.size() + " búsquedas)", SystemClock.elapsedRealtime() - t0));
-        return new MapsCard.Read(address, label);
+        return new MapsCard.Read(address, label, boxKm);
     }
 
     /** ¿Se ve la vista de navegación como antes de tocar? (el recuadro del tiempo y los km en su sitio y la misma fila de botones). */

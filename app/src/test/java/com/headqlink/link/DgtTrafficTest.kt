@@ -7,6 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.ConscryptMode
 
@@ -89,5 +90,29 @@ class DgtTrafficTest {
         assertEquals(90.0, DgtTraffic.heading("eastBound"), 0.0)
         assertEquals(315.0, DgtTraffic.heading("northWestBound"), 0.0)
         assertTrue(DgtTraffic.heading("unknown").isNaN())
+    }
+
+    @Test
+    fun ignoresRoutesOutsideSpainEvenWhenIncidentsAreLoaded() {
+        val ctx = RuntimeEnvironment.getApplication()
+        Str.init(ctx)
+        val esPlan = RoutePlanner.Plan().apply {
+            n = 2
+            lat = doubleArrayOf(40.32, 40.10)
+            lon = doubleArrayOf(-3.70, -3.70)
+            km = doubleArrayOf(0.0, 24.4)
+        }
+        DgtTraffic.setForTest(DgtTraffic.parse(xml.byteInputStream()))
+        DgtTraffic.update(ctx, esPlan, 0.0, null)
+        assertTrue(DgtTraffic.ahead().isNotEmpty())
+
+        val ptPlan = RoutePlanner.Plan().apply {
+            n = 2
+            lat = doubleArrayOf(38.7223, 38.7500)
+            lon = doubleArrayOf(-9.1393, -9.1600)
+            km = doubleArrayOf(0.0, 4.0)
+        }
+        DgtTraffic.update(ctx, ptPlan, 0.0, null)
+        assertTrue(DgtTraffic.ahead().isEmpty())
     }
 }

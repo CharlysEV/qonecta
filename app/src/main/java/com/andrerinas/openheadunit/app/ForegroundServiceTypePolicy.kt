@@ -13,9 +13,14 @@ import android.os.Build
  * a background Bluetooth auto-start, five times out of five.
  *
  * So the start claims [baseTypeMask], which holds no while-in-use type and cannot be refused, and
- * the microphone is added by [withMicrophone] at the moment capture actually opens - by then the
- * projection is on screen and the app is eligible. It is dropped again when capture stops, so the
- * type is held only while it is true.
+ * the microphone is added by [withMicrophone] at the moment capture actually opens.
+ *
+ * headqlink (#9): in Qonecta the projection is on the car's screen, not the phone's, so at capture
+ * time the app is usually not eligible and the assistant stopped after half a second unless the
+ * app was open on the phone. AapService now tries [withMicrophone] first at every start (widget,
+ * notification or app on screen are eligible moments) and when an app screen comes into view,
+ * falls back to [baseTypeMask] if refused, and keeps the type once held instead of dropping it
+ * after each capture. Holding the type records nothing and shows no indicator.
  */
 object ForegroundServiceTypePolicy {
 

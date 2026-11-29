@@ -417,6 +417,12 @@
     <string name="hql_export_downloads">Téléchargements/%1$s</string>
     <string name="hql_export_failed">Export impossible : %1$s</string>
     <string name="hql_export_share">Partager le journal Qonecta+</string>
+    <string name="hql_issue_menu">Signaler un problème</string>
+    <string name="hql_issue_text">L\'app enregistre le journal dans Téléchargements/Qonecta et ouvre dans le navigateur le formulaire GitHub avec la version, le téléphone et la connexion déjà remplis.\n\n1. Écrivez ce qui s\'est passé et à quelle heure.\n2. Touchez « Paste, drop, or click to add files » et choisissez le journal dans Téléchargements/Qonecta.\n3. Touchez le bouton vert pour l\'envoyer.\n\nIl faut un compte GitHub (gratuit). Ce que vous écrivez et le journal sont publics : le journal ne contient ni trajets ni positions et les identifiants de la voiture sont masqués, mais il contient des noms de réseaux Wi-Fi. Sans compte, ou si vous préférez, envoyez-le avec une autre app (Telegram, e-mail…).</string>
+    <string name="hql_issue_github">Ouvrir GitHub</string>
+    <string name="hql_issue_share">Autre app</string>
+    <string name="hql_issue_attach">Journal enregistré dans %1$s : joignez-le dans le formulaire</string>
+    <string name="hql_issue_no_browser">Aucun navigateur pour ouvrir GitHub. Le journal est dans %1$s</string>
     <string name="hql_pattern_test">Test sans Android Auto (mire)</string>
     <string name="hql_log_paths">Journaux dans %1$s\nlogs/ journal complet · car/ journal de la voiture · perf/ performances · logcat/ · crash/</string>
     <string name="hql_log_info">Moteur %1$s · %2$s</string>
@@ -789,8 +795,8 @@
     <string name="hql_adhoc_minute_from">+%1$s dès la minute %2$d</string>
     <string name="hql_adhoc_session">+%1$s par session</string>
     <string name="hql_adhoc_stop_cost">≈ %1$s pour cet arrêt</string>
-    <string name="hql_adhoc_note">Prix ad hoc (payer à la borne, sans abonnement), seulement en Allemagne : celui que publie chaque opérateur (données AFIR de la Mobilithek, réunies par Ladekönig), mis à jour une fois par jour. Avec un plafond, les bornes allemandes sans prix publié comptent comme celles sans données (l\'option ci-dessus).</string>
-    <string name="hql_adhoc_source">Prix ad hoc : données AFIR des opérateurs (Mobilithek, CC0 / CC BY 4.0), réunies par Ladekönig.</string>
+    <string name="hql_adhoc_note">Prix ad hoc (payer à la borne, sans abonnement), seulement en Allemagne : celui que publie chaque opérateur (données AFIR de la Mobilithek, réunies par Ladekrone), mis à jour une fois par jour. Avec un plafond, les bornes allemandes sans prix publié comptent comme celles sans données (l\'option ci-dessus).</string>
+    <string name="hql_adhoc_source">Prix ad hoc : données AFIR des opérateurs (Mobilithek, CC0 / CC BY 4.0), réunies par Ladekrone.</string>
     <string name="hql_charger_none_filtered">Aucune borne de l\'itinéraire ne correspond à ces filtres.</string>
     <string name="hql_charger_clear_filters">Effacer les filtres</string>
     <string name="hql_key_space">espace</string>
@@ -1332,7 +1338,7 @@
     <string name="hql_ch_live_busy">Maintenant : toutes occupées</string>
     <string name="hql_ch_live_out">Maintenant : hors service</string>
     <string name="hql_about_bnetza">Bornes en Allemagne : Ladesäulenregister de la Bundesnetzagentur (CC BY 4.0)</string>
-    <string name="hql_about_adhoc">Prix ad hoc en Allemagne : données AFIR des opérateurs sur la Mobilithek (CC0 et CC BY 4.0 : EnBW mobility+, Eco-Movement, GLS Mobility…), réunies par Ladekönig · uekala (MIT)</string>
+    <string name="hql_about_adhoc">Prix ad hoc en Allemagne : données AFIR des opérateurs sur la Mobilithek (CC0 et CC BY 4.0 : EnBW mobility+, Eco-Movement, GLS Mobility…), réunies par Ladekrone · uekala (MIT)</string>
     <string name="hql_about_bfe">Bornes en Suisse : Office fédéral de l\'énergie (OFEN), ich-tanke-strom.ch (données ouvertes)</string>
     <string name="hql_trip_phone_used">Batterie du téléphone : −%1$d %%</string>
     <string name="hql_trip_phone_used_mah">Batterie du téléphone : −%1$d %% (%2$d mAh)</string>

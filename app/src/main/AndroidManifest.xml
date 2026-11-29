@@ -11,6 +11,12 @@
     <!-- headqlink: Media3 (vídeo e IPTV en el coche) pide minSdk 19; HeadQLink solo funciona en Android 13+. -->
 
     <queries>
+        <!-- «Informar de un problema»: el navegador por defecto, para abrir el formulario de GitHub en él (IssueReport). -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

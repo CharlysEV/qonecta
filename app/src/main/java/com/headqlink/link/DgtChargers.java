@@ -1,6 +1,7 @@
 package com.headqlink.link;
 
 import android.content.Context;
+import android.telephony.TelephonyManager;
 
 import org.xmlpull.v1.XmlPullParser;
 import org.xmlpull.v1.XmlPullParserFactory;
@@ -104,12 +105,60 @@ final class DgtChargers {
     private DgtChargers() {
     }
 
-    /** ¿Pasa la ruta cerca de España (algún punto dentro del recuadro)? Entonces merecen la pena estos datos. */
+    /** Puro: ¿está (lat, lon) dentro de España (Península, Baleares, Canarias, Ceuta o Melilla), excluyendo Portugal, Francia y Marruecos? */
+    static boolean inSpain(double lat, double lon) {
+        if (Double.isNaN(lat) || Double.isNaN(lon)) return false;
+        // Islas Canarias
+        if (lat >= 27.55 && lat <= 29.50 && lon >= -18.25 && lon <= -13.30) return true;
+        // Ceuta
+        if (lat >= 35.85 && lat <= 35.93 && lon >= -5.38 && lon <= -5.27) return true;
+        // Melilla
+        if (lat >= 35.25 && lat <= 35.33 && lon >= -3.00 && lon <= -2.90) return true;
+        // Islas Baleares
+        if (lat >= 38.60 && lat <= 40.15 && lon >= 1.15 && lon <= 4.40) return true;
+        // Península (descarta Marruecos, Golfo de Vizcaya y todo lo que queda fuera del recuadro ibérico)
+        if (lat < 36.00 || lat > 43.85 || lon < -9.35 || lon > 3.35) return false;
+        // Pirineos / frontera norte con Francia (aprox. Irún [-1.78, 43.40] → Portbou [3.17, 42.45])
+        if (lon > -1.78 && lat > 43.40 - (lon + 1.78) * 0.19) return false;
+        // Galicia (norte de Portugal)
+        if (lat >= 41.82) return true;
+        // Frontera oeste peninsular excluyendo Portugal (Miranda do Douro → Ayamonte)
+        if (lat >= 41.55) return lon >= -6.65;
+        if (lat >= 41.20) return lon >= -6.55;
+        if (lat >= 39.70) return lon >= -6.88;
+        if (lat >= 38.00) return lon >= -7.15;
+        return lon >= -7.42;
+    }
+
+    /** ¿Pasa la ruta cerca o por dentro de España? Entonces merecen la pena los datos de la DGT. */
     static boolean nearSpain(double[] lat, double[] lon) {
-        for (int i = 0; i < lat.length; i++) {
-            if (lat[i] >= LAT_MIN && lat[i] <= LAT_MAX && lon[i] >= LON_MIN && lon[i] <= LON_MAX) return true;
+        if (lat == null || lon == null) return false;
+        int n = Math.min(lat.length, lon.length);
+        for (int i = 0; i < n; i++) {
+            if (inSpain(lat[i], lon[i])) return true;
         }
         return false;
+    }
+
+    /** ¿Está el usuario o dispositivo ubicado en España? (GPS / última posición conocida, o país de red/SIM/idioma si no hay ubicación). */
+    static boolean isSpainUser(Context ctx) {
+        if (ctx != null) {
+            double[] here = RoutePlanner.lastKnown(ctx);
+            if (here != null && !Double.isNaN(here[0]) && !Double.isNaN(here[1])) {
+                return inSpain(here[0], here[1]);
+            }
+            try {
+                TelephonyManager tm = (TelephonyManager) ctx.getSystemService(Context.TELEPHONY_SERVICE);
+                if (tm != null) {
+                    String net = tm.getNetworkCountryIso();
+                    if (net != null && !net.trim().isEmpty()) return "es".equalsIgnoreCase(net.trim());
+                    String sim = tm.getSimCountryIso();
+                    if (sim != null && !sim.trim().isEmpty()) return "es".equalsIgnoreCase(sim.trim());
+                }
+            } catch (SecurityException ignored) {
+            }
+        }
+        return "es".equalsIgnoreCase(Locale.getDefault().getCountry());
     }
 
     /** Los puntos guardados (cargándolos del móvil la primera vez); null si no hay. */

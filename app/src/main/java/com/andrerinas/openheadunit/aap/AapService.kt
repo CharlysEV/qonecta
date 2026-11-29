@@ -1029,11 +1029,17 @@ class AapService : Service() {
         val claimed = mask and ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE != 0
         if (!claimed) {
             AppLog.i("AapService: microphone permission or setting changed before capture; declining")
+            // headqlink: lo que se tuviera ya no vale; si vuelven, se reclama de nuevo.
+            micHeld = false
             return false
         }
+        // headqlink (#9): ya reclamado en un momento en que Android lo dejaba (arranque desde el widget, la app a la vista):
+        // se conserva, porque ahora, con la proyección en la pantalla del coche y no en la del móvil, lo rechazaría.
+        if (micHeld) return true
 
         return try {
             startForeground(1, createNotification(), mask)
+            micHeld = true
             AppLog.i("AapService: claimed the microphone foreground-service type for this capture")
             true
         } catch (e: Exception) {
@@ -1048,17 +1054,60 @@ class AapService : Service() {
         }
     }
 
-    /** Drops the microphone type again once capture is closed, so it is held only while it is true. */
+    /**
+     * headqlink (#9): the microphone type is no longer dropped when capture closes. Claiming it again for the next
+     * request would happen with the projection on the car's screen, not the phone's, so the app is in the background and
+     * Android 14+ refuses it: the assistant stopped after half a second unless Qonecta was open on the phone (#9, 16-11).
+     * Holding the type does not record anything and shows no indicator; it goes with the service.
+     */
     private fun demoteAfterMicrophone() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        // Nada: ver arriba.
+    }
 
+    /** headqlink (#9): the service holds the microphone type, claimed at a moment Android allowed it. */
+    @Volatile
+    private var micHeld = false
+
+    /**
+     * headqlink (#9): startForeground with the microphone type when Android allows it right now (the start came from the
+     * widget, a notification or the app on screen) and the permission and setting say yes; otherwise the base mask, as
+     * before. Never worse than the base mask: a refusal of the microphone falls back to it, and whatever the base call
+     * throws goes to the caller as before.
+     */
+    private fun startForegroundPreferMic(where: String) {
+        val sdk = Build.VERSION.SDK_INT
+        val base = ForegroundServiceTypePolicy.baseTypeMask(sdk)
+        // Un fallo al mirar el permiso o el ajuste no debe parar el servicio: entonces, el tipo base de siempre.
+        val mic = try {
+            ForegroundServiceTypePolicy.withMicrophone(
+                sdkInt = sdk,
+                recordAudioGranted = PermissionChecker.checkSelfPermission(
+                    this, Manifest.permission.RECORD_AUDIO) == PermissionChecker.PERMISSION_GRANTED,
+                headUnitMicEnabled = settings.useHeadUnitMicrophone)
+        } catch (e: RuntimeException) {
+            base
+        }
+        if (mic != base) {
+            try {
+                startForeground(1, createNotification(), mic)
+                if (!micHeld) AppLog.i("AapService: microphone type claimed at $where; kept for the assistant in the background")
+                micHeld = true
+                return
+            } catch (e: Exception) {
+                AppLog.i("AapService: microphone type not allowed now ($where: ${e.message}); base types")
+            }
+        }
+        startForeground(1, createNotification(), base)
+        micHeld = false
+    }
+
+    /** headqlink (#9): la app se ve en el móvil: si aún no tiene el tipo micrófono, ahora Android lo deja reclamar. */
+    private fun claimMicrophoneWhileVisible() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || micHeld) return
         try {
-            startForeground(1, createNotification(),
-                ForegroundServiceTypePolicy.baseTypeMask(Build.VERSION.SDK_INT))
+            startForegroundPreferMic("app on screen")
         } catch (e: Exception) {
-            // Nothing to do about it and nothing depends on it: the service stays foreground with
-            // the wider mask, which is the state it was already in a moment ago.
-            AppLog.w("AapService: could not drop the microphone foreground-service type: ${e.message}")
+            AppLog.w("AapService: could not refresh the foreground types: ${e.message}")
         }
     }
 
@@ -1070,8 +1119,7 @@ class AapService : Service() {
 
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                startForeground(1, createNotification(),
-                    ForegroundServiceTypePolicy.baseTypeMask(Build.VERSION.SDK_INT))
+                startForegroundPreferMic("service start")
             } else {
                 startForeground(1, createNotification())
             }
@@ -2790,8 +2838,7 @@ class AapService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                startForeground(1, createNotification(),
-                    ForegroundServiceTypePolicy.baseTypeMask(Build.VERSION.SDK_INT))
+                startForegroundPreferMic("start command")
             } else {
                 startForeground(1, createNotification())
             }
@@ -3554,6 +3601,15 @@ class AapService : Service() {
         @Volatile
         var instance: AapService? = null
             private set
+
+        /**
+         * headqlink (#9): una pantalla de la app está a la vista en el móvil (hilo principal): si el servicio aún no
+         * tiene el tipo micrófono, Android lo deja reclamar ahora, y se conserva para el asistente en segundo plano.
+         */
+        @JvmStatic
+        fun onAppVisible() {
+            instance?.claimMicrophoneWhileVisible()
+        }
 
         /** headqlink: el ajuste «Mantener la pantalla del móvil encendida» ha cambiado; se aplica ya (hilo principal). */
         @JvmStatic

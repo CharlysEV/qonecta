@@ -417,6 +417,12 @@
     <string name="hql_export_downloads">Downloads/%1$s</string>
     <string name="hql_export_failed">Exporteren mislukt: %1$s</string>
     <string name="hql_export_share">Qonecta+-log delen</string>
+    <string name="hql_issue_menu">Probleem melden</string>
+    <string name="hql_issue_text">De app slaat het log op in Downloads/Qonecta en opent in de browser het GitHub-formulier met versie, telefoon en verbinding al ingevuld.\n\n1. Schrijf wat er gebeurde en hoe laat.\n2. Tik op ‘Paste, drop, or click to add files’ en kies het log in Downloads/Qonecta.\n3. Tik op de groene knop om het te versturen.\n\nJe hebt een GitHub-account nodig (gratis). Wat je schrijft en het log zijn openbaar: het log bevat geen ritten of locaties en de autogegevens zijn afgedekt, maar wel wifi-netwerknamen. Zonder account, of als je dat liever hebt, stuur het met een andere app (Telegram, e-mail…).</string>
+    <string name="hql_issue_github">GitHub openen</string>
+    <string name="hql_issue_share">Andere app</string>
+    <string name="hql_issue_attach">Log opgeslagen in %1$s: voeg het toe in het formulier</string>
+    <string name="hql_issue_no_browser">Geen browser om GitHub te openen. Het log staat in %1$s</string>
     <string name="hql_pattern_test">Test zonder Android Auto (testbeeld)</string>
     <string name="hql_log_paths">Logs in %1$s\nlogs/ volledig logboek · car/ autodagboek · perf/ prestaties · logcat/ · crash/</string>
     <string name="hql_log_info">Engine %1$s · %2$s</string>
@@ -788,8 +794,8 @@
     <string name="hql_adhoc_minute_from">+%1$s vanaf minuut %2$d</string>
     <string name="hql_adhoc_session">+%1$s per laadsessie</string>
     <string name="hql_adhoc_stop_cost">≈ %1$s voor deze stop</string>
-    <string name="hql_adhoc_note">Ad-hocprijs (betalen bij de laadpaal, zonder abonnement), alleen in Duitsland: de prijs die elke exploitant publiceert (AFIR-gegevens uit de Mobilithek, verzameld door Ladekönig), één keer per dag bijgewerkt. Met een maximum tellen Duitse laadpalen zonder gepubliceerde prijs als die zonder gegevens (de optie hierboven).</string>
-    <string name="hql_adhoc_source">Ad-hocprijzen: AFIR-gegevens van de exploitanten (Mobilithek, CC0 / CC BY 4.0), verzameld door Ladekönig.</string>
+    <string name="hql_adhoc_note">Ad-hocprijs (betalen bij de laadpaal, zonder abonnement), alleen in Duitsland: de prijs die elke exploitant publiceert (AFIR-gegevens uit de Mobilithek, verzameld door Ladekrone), één keer per dag bijgewerkt. Met een maximum tellen Duitse laadpalen zonder gepubliceerde prijs als die zonder gegevens (de optie hierboven).</string>
+    <string name="hql_adhoc_source">Ad-hocprijzen: AFIR-gegevens van de exploitanten (Mobilithek, CC0 / CC BY 4.0), verzameld door Ladekrone.</string>
     <string name="hql_charger_none_filtered">Geen laadpalen langs de route die aan deze filters voldoen.</string>
     <string name="hql_charger_clear_filters">Filters wissen</string>
     <string name="hql_key_space">spatie</string>
@@ -1331,7 +1337,7 @@
     <string name="hql_ch_live_busy">Nu: alle bezet</string>
     <string name="hql_ch_live_out">Nu: buiten gebruik</string>
     <string name="hql_about_bnetza">Laadpalen in Duitsland: Ladesäulenregister van de Bundesnetzagentur (CC BY 4.0)</string>
-    <string name="hql_about_adhoc">Ad-hocprijzen in Duitsland: AFIR-gegevens van de exploitanten in de Mobilithek (CC0 en CC BY 4.0: EnBW mobility+, Eco-Movement, GLS Mobility…), verzameld door Ladekönig · uekala (MIT)</string>
+    <string name="hql_about_adhoc">Ad-hocprijzen in Duitsland: AFIR-gegevens van de exploitanten in de Mobilithek (CC0 en CC BY 4.0: EnBW mobility+, Eco-Movement, GLS Mobility…), verzameld door Ladekrone · uekala (MIT)</string>
     <string name="hql_about_bfe">Laadpalen in Zwitserland: Zwitsers federaal energiebureau (BFE), ich-tanke-strom.ch (open data)</string>
     <string name="hql_trip_phone_used">Telefoonaccu: −%1$d %%</string>
     <string name="hql_trip_phone_used_mah">Telefoonaccu: −%1$d %% (%2$d mAh)</string>

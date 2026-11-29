@@ -215,4 +215,38 @@ class DgtChargersTest {
         assertTrue(tiles.contains(ChargerCache.tileOf(40.4168, -3.7038)))
         assertTrue(tiles.size in 4..9)
     }
+
+    @Test
+    fun inSpainIncludesAllSpanishRegionsAndExcludesPortugalFranceAndMorocco() {
+        // España: Península, Baleares, Canarias, Ceuta y Melilla
+        assertTrue(DgtChargers.inSpain(40.4168, -3.7038)) // Madrid
+        assertTrue(DgtChargers.inSpain(41.3874, 2.1686))  // Barcelona
+        assertTrue(DgtChargers.inSpain(42.2406, -8.7207)) // Vigo
+        assertTrue(DgtChargers.inSpain(38.8794, -6.9707)) // Badajoz
+        assertTrue(DgtChargers.inSpain(37.2614, -6.9447)) // Huelva
+        assertTrue(DgtChargers.inSpain(39.5696, 2.6502))  // Palma de Mallorca
+        assertTrue(DgtChargers.inSpain(28.4636, -16.2518)) // Santa Cruz de Tenerife
+        assertTrue(DgtChargers.inSpain(35.8894, -5.3213)) // Ceuta
+        assertTrue(DgtChargers.inSpain(35.2923, -2.9381)) // Melilla
+
+        // Fuera de España: Portugal (incluida Madeira), Francia, Marruecos, Alemania, Italia
+        assertFalse(DgtChargers.inSpain(38.7223, -9.1393)) // Lisboa
+        assertFalse(DgtChargers.inSpain(41.1579, -8.6291)) // Porto
+        assertFalse(DgtChargers.inSpain(41.5454, -8.4265)) // Braga
+        assertFalse(DgtChargers.inSpain(40.2033, -8.4103)) // Coimbra
+        assertFalse(DgtChargers.inSpain(37.0194, -7.9304)) // Faro
+        assertFalse(DgtChargers.inSpain(32.6669, -16.9241)) // Madeira
+        assertFalse(DgtChargers.inSpain(43.6047, 1.4442))  // Toulouse
+        assertFalse(DgtChargers.inSpain(48.8566, 2.3522))  // París
+        assertFalse(DgtChargers.inSpain(34.0209, -6.8416)) // Rabat
+        assertFalse(DgtChargers.inSpain(52.5200, 13.4050)) // Berlín
+        assertFalse(DgtChargers.inSpain(45.4642, 9.1900))  // Milán
+
+        assertFalse(
+            DgtChargers.nearSpain(
+                doubleArrayOf(38.7223, 41.1579),
+                doubleArrayOf(-9.1393, -8.6291),
+            ),
+        )
+    }
 }

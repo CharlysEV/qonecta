@@ -417,6 +417,12 @@
     <string name="hql_export_downloads">Descargas/%1$s</string>
     <string name="hql_export_failed">No se pudo exportar: %1$s</string>
     <string name="hql_export_share">Compartir log de Qonecta+</string>
+    <string name="hql_issue_menu">Informar de un problema</string>
+    <string name="hql_issue_text">La app guarda el log en Descargas/Qonecta y abre en el navegador el formulario de GitHub con la versión, el móvil y la conexión ya escritos.\n\n1. Escribe qué pasó y a qué hora.\n2. Toca «Paste, drop, or click to add files» y elige el log en Descargas/Qonecta.\n3. Toca el botón verde para enviarlo.\n\nHace falta una cuenta de GitHub (gratis). Lo que escribes y el log son públicos: el log no lleva tus viajes ni ubicaciones y los identificadores del coche van tapados, pero sí nombres de redes Wi-Fi. Sin cuenta, o si lo prefieres, mándalo por otra app (Telegram, correo…).</string>
+    <string name="hql_issue_github">Abrir GitHub</string>
+    <string name="hql_issue_share">Otra app</string>
+    <string name="hql_issue_attach">Log guardado en %1$s: adjúntalo en el formulario</string>
+    <string name="hql_issue_no_browser">No hay navegador para abrir GitHub. El log está en %1$s</string>
     <string name="hql_pattern_test">Prueba sin Android Auto (patrón)</string>
     <string name="hql_log_paths">Registros en %1$s\nlogs/ registro completo · car/ diario · perf/ rendimiento · logcat/ · crash/</string>
     <string name="hql_log_info">Motor %1$s · %2$s</string>
@@ -789,8 +795,8 @@
     <string name="hql_adhoc_minute_from">+%1$s desde el min %2$d</string>
     <string name="hql_adhoc_session">+%1$s por carga</string>
     <string name="hql_adhoc_stop_cost">≈ %1$s esta parada</string>
-    <string name="hql_adhoc_note">Precio ad hoc (pagar en el cargador, sin contrato), solo en Alemania: el que publica cada operador (datos AFIR de la Mobilithek, reunidos por Ladekönig), al día una vez al día. Con un tope, los cargadores alemanes sin precio publicado cuentan como los que no dicen sus datos (la opción de arriba).</string>
-    <string name="hql_adhoc_source">Precios ad hoc: datos AFIR de los operadores (Mobilithek, CC0 / CC BY 4.0), reunidos por Ladekönig.</string>
+    <string name="hql_adhoc_note">Precio ad hoc (pagar en el cargador, sin contrato), solo en Alemania: el que publica cada operador (datos AFIR de la Mobilithek, reunidos por Ladekrone), al día una vez al día. Con un tope, los cargadores alemanes sin precio publicado cuentan como los que no dicen sus datos (la opción de arriba).</string>
+    <string name="hql_adhoc_source">Precios ad hoc: datos AFIR de los operadores (Mobilithek, CC0 / CC BY 4.0), reunidos por Ladekrone.</string>
     <string name="hql_charger_none_filtered">Ningún cargador de la ruta con estos filtros.</string>
     <string name="hql_charger_clear_filters">Quitar filtros</string>
     <string name="hql_key_space">espacio</string>
@@ -1337,7 +1343,7 @@
     <string name="hql_ch_live_busy">Ahora: todos ocupados</string>
     <string name="hql_ch_live_out">Ahora: fuera de servicio</string>
     <string name="hql_about_bnetza">Cargadores en Alemania: Ladesäulenregister de la Bundesnetzagentur (CC BY 4.0)</string>
-    <string name="hql_about_adhoc">Precios ad hoc en Alemania: datos AFIR de los operadores en la Mobilithek (CC0 y CC BY 4.0: EnBW mobility+, Eco-Movement, GLS Mobility…), reunidos por Ladekönig · uekala (MIT)</string>
+    <string name="hql_about_adhoc">Precios ad hoc en Alemania: datos AFIR de los operadores en la Mobilithek (CC0 y CC BY 4.0: EnBW mobility+, Eco-Movement, GLS Mobility…), reunidos por Ladekrone · uekala (MIT)</string>
     <string name="hql_about_bfe">Cargadores en Suiza: Oficina Federal de Energía (BFE), ich-tanke-strom.ch (datos abiertos)</string>
     <string name="hql_trip_phone_used">Batería del móvil: −%1$d %%</string>
     <string name="hql_trip_phone_used_mah">Batería del móvil: −%1$d %% (%2$d mAh)</string>

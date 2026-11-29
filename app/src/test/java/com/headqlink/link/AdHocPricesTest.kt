@@ -14,7 +14,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.ConscryptMode
 
 /**
- * Precios ad hoc de Alemania (AdHocPrices, LPMFF sayaz #238): leer una cuadrícula de Ladekönig, el precio de ahora con
+ * Precios ad hoc de Alemania (AdHocPrices, LPMFF sayaz #238): leer una cuadrícula de Ladekrone, el precio de ahora con
  * franjas (hora alemana), días y festivos, emparejar cada cargador con su estación (sin cruzar redes), el filtro con
  * tope y lo que costaría una parada.
  */

@@ -300,6 +300,25 @@ final class CableFallback {
         return resets;
     }
 
+    /**
+     * Puro: los reinicios que hereda el viaje cuando el servicio vuelve a arrancar enseguida y el viaje sigue
+     * (TripCarry.CONTINUE_MS). Los suyos y, si ya iba por Wi-Fi Direct, uno menos de los que hacen falta: el cable tiene
+     * otra oportunidad (al cerrar y abrir QDLink en el coche suele volver), pero el siguiente cuelgue pasa ya a Wi-Fi
+     * Direct. Nunca TRIP_RESETS enteros (no se pasa sin un cuelgue nuevo). 15-11: a las 16:28 el cable se cayó, Wi-Fi
+     * Direct; QDLink cerrado y abierto, el servicio arrancó de cero, el cable volvió y, al colgarse otra vez a las 17:23,
+     * la cuenta estaba a 0 y no se pasó.
+     */
+    static int carriedResets(int prevResets, boolean prevOnWifi) {
+        int r = Math.max(0, prevResets);
+        if (prevOnWifi) r = Math.max(r, TRIP_RESETS - 1);
+        return Math.min(r, TRIP_RESETS - 1);
+    }
+
+    /** El viaje sigue al anterior: los reinicios que hereda ({@link #carriedResets}), tras {@link #startTrip}. */
+    void carryResets(int n) {
+        resets = Math.max(resets, Math.max(0, Math.min(n, TRIP_RESETS - 1)));
+    }
+
     /** Puro: el Bluetooth del coche por los perfiles de audio del móvil (A2DP y manos libres: BluetoothProfile.STATE_*). */
     static Bt btFrom(boolean adapterOn, int a2dpState, int hfpState) {
         if (!adapterOn) return Bt.GONE;

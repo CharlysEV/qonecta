@@ -40,6 +40,7 @@ object NavTap {
         @JvmField var thenKind = -1
         @JvmField var thenAngle = 0
         @JvmField var thenRoad: String? = null
+        @JvmField var startedMs = 0L
         @JvmField var updatedMs = 0L
     }
 
@@ -47,6 +48,11 @@ object NavTap {
     @Volatile
     var info = Info()
         private set
+
+    @JvmStatic
+    fun setForTest(testInfo: Info) {
+        info = testInfo
+    }
 
     fun publish(s: AapNavigationHelper.NavigationSnapshot) {
         val i = Info()
@@ -100,6 +106,12 @@ object NavTap {
             }
         }
         i.updatedMs = SystemClock.elapsedRealtime()
+        val prev = info
+        i.startedMs = if (i.active) {
+            if (prev.active && prev.startedMs > 0L) prev.startedMs else i.updatedMs
+        } else {
+            0L
+        }
         // Registro de cambios (a nivel INFO, para que salga también con el logcat filtrado): sirve
         // para saber qué manda Google Maps (¿llega la dirección del destino?). Solo si llega, no cuál:
         // el logcat va en el log exportado, que no lleva ubicaciones.

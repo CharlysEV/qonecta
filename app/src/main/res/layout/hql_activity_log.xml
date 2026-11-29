@@ -83,6 +83,17 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
+        <!-- headqlink: informar de un problema en GitHub con el log ya preparado (IssueReport) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/hql_log_report"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="52dp"
+            android:text="@string/hql_issue_menu"
+            android:textSize="15sp" />
+
         <!-- headqlink: opciones de prueba del motor y vista previa del modo extendido (sin coche) -->
         <!-- Fila que salta de línea si no caben (ChipGroup es una fila adaptable de Material). -->
         <com.google.android.material.chip.ChipGroup

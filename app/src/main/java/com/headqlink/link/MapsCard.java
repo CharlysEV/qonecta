@@ -908,14 +908,20 @@ final class MapsCard {
         return null;
     }
 
-    /** Lo leído de la tarjeta: las búsquedas (de la más fiable a la menos) y cómo llamar al destino. */
+    /** Lo leído de la tarjeta: las búsquedas (de la más fiable a la menos), cómo llamar al destino y los km si se vieron. */
     static final class Read {
         final List<String> queries;
         final String label;
+        final double km;
 
         Read(List<String> queries, String label) {
+            this(queries, label, Double.NaN);
+        }
+
+        Read(List<String> queries, String label, double km) {
             this.queries = queries;
             this.label = label;
+            this.km = km;
         }
     }
 

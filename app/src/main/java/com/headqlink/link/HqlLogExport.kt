@@ -77,19 +77,67 @@ internal object HqlLogExport {
 
     /** Bloquea: llamar fuera del hilo principal. */
     @Throws(IOException::class)
-    fun export(ctx: Context): Exported {
+    fun export(ctx: Context): Exported = export(ctx, Long.MAX_VALUE)
+
+    /**
+     * Como [export], con el ZIP de como mucho [maxZipBytes] comprimido (GitHub admite adjuntos de hasta 25 MB): se
+     * escribe primero en la caché y, si pasa, se vuelve a hacer con menos ficheros (los más viejos fuera) hasta que quepa,
+     * como mucho [MAX_SHRINKS] veces. Después se copia a Descargas/Qonecta (o a la carpeta de la app).
+     */
+    @Throws(IOException::class)
+    fun export(ctx: Context, maxZipBytes: Long): Exported {
         // 1. Todo a disco.
         L.flush()
         CarTrace.flush()
         PerfTrace.flush()
         QdTrace.flush(3_000)
         val base = ctx.getExternalFilesDir(null) ?: throw IOException("sin almacenamiento de la app")
-        val sel = select(base)
         val name = "Qonecta-log-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date()) + ".zip"
-        val summary = summary(ctx, base, sel)
-        val result = if (Build.VERSION.SDK_INT >= 29) exportMediaStore(ctx, name, sel, summary) else exportPrivate(ctx, name, sel, summary)
-        L.i("log exportado a ${result.where}: ${sel.included.size} ficheros, ${sel.totalBytes} B sin comprimir")
-        return result
+        val tmp = File(ctx.cacheDir, "export-tmp.zip")
+        try {
+            var cap = MAX_TOTAL_BYTES
+            var shrinks = 0
+            var sel: Selection
+            var written: Long
+            while (true) {
+                sel = select(base, cap)
+                val summary = summary(ctx, base, sel)
+                written = tmp.outputStream().use { writeZip(it, sel, summary) }
+                val zip = tmp.length()
+                if (zip <= maxZipBytes || shrinks >= MAX_SHRINKS || cap <= MIN_TOTAL_BYTES) break
+                val next = shrinkCap(cap, zip, maxZipBytes)
+                L.i("exportar log: el ZIP ocupa ${zip / 1024} KB, más de ${maxZipBytes / 1024} KB: lo rehago con " +
+                    "${next / (1024 * 1024)} MiB sin comprimir")
+                cap = next
+                shrinks++
+            }
+            val result = if (Build.VERSION.SDK_INT >= 29) exportMediaStore(ctx, name, tmp, written, sel.included.size)
+            else exportPrivate(ctx, name, tmp, written, sel.included.size)
+            L.i("log exportado a ${result.where}: ${sel.included.size} ficheros, ${sel.totalBytes} B sin comprimir, " +
+                "${tmp.length()} B el ZIP")
+            return result
+        } finally {
+            tmp.delete()
+        }
+    }
+
+    /** Veces como mucho que se rehace el ZIP con menos ficheros para que quepa en el tope. */
+    const val MAX_SHRINKS = 4
+
+    /** Por debajo de esto (sin comprimir) ya no se recorta más: lo último de siempre cabe de sobra. */
+    const val MIN_TOTAL_BYTES = 8L * 1024 * 1024
+
+    /** Tope del ZIP para adjuntarlo en GitHub (admite 25 MB; con margen). */
+    const val GITHUB_ZIP_BYTES = 20L * 1024 * 1024
+
+    /**
+     * Puro: el tope sin comprimir para la vuelta siguiente, si el ZIP de [zipBytes] con [cap] pasó de [maxZipBytes]: en la
+     * misma proporción, con un 15 % de margen, nunca por debajo de [MIN_TOTAL_BYTES] y siempre menos que [cap].
+     */
+    fun shrinkCap(cap: Long, zipBytes: Long, maxZipBytes: Long): Long {
+        if (zipBytes <= 0) return cap
+        val scaled = (cap.toDouble() * maxZipBytes / zipBytes * 0.85).toLong()
+        return maxOf(MIN_TOTAL_BYTES, minOf(scaled, cap - 1))
     }
 
     /** Hoja de compartir del ZIP. */
@@ -104,7 +152,7 @@ internal object HqlLogExport {
         return Intent.createChooser(send, Str.get(R.string.hql_export_share))
     }
 
-    private fun exportMediaStore(ctx: Context, name: String, sel: Selection, summary: String): Exported {
+    private fun exportMediaStore(ctx: Context, name: String, zip: File, written: Long, files: Int): Exported {
         val resolver = ctx.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, name)
@@ -115,11 +163,13 @@ internal object HqlLogExport {
         val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
             ?: throw IOException("MediaStore no creó el fichero en Descargas")
         try {
-            val written = (resolver.openOutputStream(uri) ?: throw IOException("no se pudo abrir $uri")).use { writeZip(it, sel, summary) }
+            (resolver.openOutputStream(uri) ?: throw IOException("no se pudo abrir $uri")).use { out ->
+                zip.inputStream().use { it.copyTo(out, 64 * 1024) }
+            }
             values.clear()
             values.put(MediaStore.Downloads.IS_PENDING, 0)
             resolver.update(uri, values, null, null)
-            return Exported(uri, name, written, sel.included.size, Str.get(R.string.hql_export_downloads, "$RELATIVE_DIR/$name"))
+            return Exported(uri, name, written, files, Str.get(R.string.hql_export_downloads, "$RELATIVE_DIR/$name"))
         } catch (e: Exception) {
             try {
                 resolver.delete(uri, null, null)
@@ -130,12 +180,12 @@ internal object HqlLogExport {
     }
 
     /** Android 9 o menos: sin MediaStore de Descargas; queda en la carpeta de la app y se comparte con FileProvider. */
-    private fun exportPrivate(ctx: Context, name: String, sel: Selection, summary: String): Exported {
+    private fun exportPrivate(ctx: Context, name: String, zip: File, written: Long, files: Int): Exported {
         val dir = File(ctx.getExternalFilesDir(null), "exports").apply { mkdirs() }
         val f = File(dir, name)
-        val written = f.outputStream().use { writeZip(it, sel, summary) }
+        zip.copyTo(f, overwrite = true)
         val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", f)
-        return Exported(uri, name, written, sel.included.size, f.absolutePath)
+        return Exported(uri, name, written, files, f.absolutePath)
     }
 
     /** ZIP con `resumen.txt` primero y después los ficheros elegidos. Devuelve los bytes sin comprimir. */
