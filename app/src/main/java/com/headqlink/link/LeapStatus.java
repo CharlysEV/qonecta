@@ -117,8 +117,10 @@ final class LeapStatus {
     final Boolean speedLimitActive;
     private final double[] tyreKpa;
     private final int[] tyreState;
-    /** Hora del dato en el coche (ms), o 0 si la nube no la da. */
+    /** Hora del dato en el coche (ms), ya corregida con el desfase de su reloj (CarClock), o 0 si la nube no la da. */
     final long carTimeMs;
+    /** La misma hora tal como la manda la nube, sin corregir. */
+    final long carTimeRawMs;
     /** REEV: % del depósito (en pasos de 0,1), litros que cuenta el coche (en ml), autonomía con gasolina y total. */
     final double fuelPct;
     final double fuelLiters;
@@ -126,6 +128,10 @@ final class LeapStatus {
     final double combinedRangeKm;
 
     private LeapStatus(Map<String, Object> m) {
+        this(m, 0);
+    }
+
+    private LeapStatus(Map<String, Object> m, long clockSkewMs) {
         soc = asDouble(asIntObj(m.get("soc")));
         preciseSoc = asDouble(m.get("preciseSoc"));
         rangeKm = asDouble(asIntObj(m.get("liveRemainingRange")));
@@ -155,7 +161,8 @@ final class LeapStatus {
             Integer st = asIntObj(m.get(TYRE_STATE[i]));
             tyreState[i] = st == null ? -1 : st;
         }
-        carTimeMs = dataTime(m);
+        carTimeRawMs = dataTime(m);
+        carTimeMs = carTimeRawMs > 0 ? carTimeRawMs + clockSkewMs : 0;
         fuelPct = asDouble(m.get("fuelLevel"));
         double ml = asDouble(m.get("fuelMl"));
         fuelLiters = Double.isNaN(ml) ? Double.NaN : ml / 1000.0;
@@ -214,6 +221,11 @@ final class LeapStatus {
     /** Estado a partir del objeto «data» de la respuesta de /status/get/…, con sus señales ya fusionadas. */
     static LeapStatus parse(JSONObject data) {
         return new LeapStatus(merge(data));
+    }
+
+    /** Igual, sumando a la hora del dato el desfase aprendido del reloj del coche (CarClock). */
+    static LeapStatus parse(JSONObject data, long clockSkewMs) {
+        return new LeapStatus(merge(data), clockSkewMs);
     }
 
     /**

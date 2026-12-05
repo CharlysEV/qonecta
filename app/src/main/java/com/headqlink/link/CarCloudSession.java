@@ -339,7 +339,10 @@ final class CarCloudSession {
             if (api != null && api.sessionVersion() != v0) persist(st);
         }
         if (com.andrerinas.openheadunit.BuildConfig.LAB) dumpSignals(data);
-        return LeapStatus.parse(data);
+        // #49: algunos coches (un T03) mandan la hora del dato con una hora de retraso; CarClock lo aprende y lo corrige.
+        LeapStatus s = LeapStatus.parse(data, CarClock.skewMs(ctx));
+        if (CarClock.observe(ctx, s, System.currentTimeMillis())) s = LeapStatus.parse(data, CarClock.skewMs(ctx));
+        return s;
     }
 
     /** Solo en pruebas: vuelca al log las señales del coche (sin posición) cada 3 min, para buscar las que no usamos. */
