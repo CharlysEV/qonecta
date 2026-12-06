@@ -650,7 +650,7 @@ final class BatteryHeat {
 
     private static synchronized boolean hasPin(CarCloudStore store, long now) {
         if (pinCheckedMs == 0 || Math.abs(now - pinCheckedMs) >= PIN_CHECK_MS) {
-            pinCached = store.hasPin();
+            pinCached = store.pinWorksUnattended();
             pinCheckedMs = now;
         }
         return pinCached;
@@ -691,7 +691,7 @@ final class BatteryHeat {
         CarCloudStore store = new CarCloudStore(ctx);
         String bad = State.load(ctx).unsupportedCar;
         if (!bad.isEmpty() && bad.equals(carId(ctx))) return Str.get(R.string.hql_bh_set_unsupported);
-        if (!store.hasSession() || store.reloginReason() != null || !store.hasPin()) return Str.get(R.string.hql_bh_set_needs);
+        if (!store.hasSession() || store.reloginReason() != null || !store.pinWorksUnattended()) return Str.get(R.string.hql_bh_set_needs);
         return "";
     }
 

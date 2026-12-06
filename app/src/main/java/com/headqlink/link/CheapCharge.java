@@ -249,7 +249,7 @@ final class CheapCharge {
         return new Car() {
             @Override
             public boolean hasPin() {
-                return new CarCloudStore(app).hasPin();
+                return new CarCloudStore(app).pinWorksUnattended();
             }
 
             @Override

@@ -92,6 +92,8 @@ public class CarCloudActivity extends Activity {
     /** «Cerrar el coche al alejarme» (AutoLock) y lo que explica (qué falta, la sugerencia para el T03). */
     private MaterialSwitch autoLock;
     private TextView autoLockDetail;
+    private com.google.android.material.materialswitch.MaterialSwitch pinLock;
+    private TextView pinLockDetail;
     private static final int REQ_AUTO_LOCK_PERMS = 42;
     private android.widget.EditText pinInput;
     private MaterialButton wipe;
@@ -148,6 +150,25 @@ public class CarCloudActivity extends Activity {
             L.i("cierre al alejarse: " + (on ? "activado" : "desactivado"));
             if (on) askAutoLockPermissions();
             render();
+        });
+        pinLock = findViewById(R.id.hql_cloud_pin_lock);
+        pinLockDetail = findViewById(R.id.hql_cloud_pin_lock_detail);
+        pinLock.setOnCheckedChangeListener((v, on) -> {
+            if (rendering) return;
+            // Encender o apagar pide la huella o el código del móvil: así el PIN cambia de clave al momento (#134).
+            PinGate.confirm(this, ok -> {
+                if (ok) {
+                    try {
+                        store.setPinUserLock(on);
+                        if (on) store.pin();
+                        L.i("nube Leapmotor: proteger el PIN con huella " + (on ? "activado" : "desactivado"));
+                    } catch (IOException | GeneralSecurityException e) {
+                        L.w("nube Leapmotor: no se pudo cambiar la protección del PIN (" + e.getClass().getSimpleName() + ")");
+                    }
+                }
+                render();
+                CarOrders.refresh(this);
+            });
         });
         pinInput = findViewById(R.id.hql_cloud_pin);
         findViewById(R.id.hql_cloud_pin_save).setOnClickListener(v -> savePin());
@@ -277,13 +298,18 @@ public class CarCloudActivity extends Activity {
         pinBox.setVisibility(pin ? View.GONE : View.VISIBLE);
         pinActions.setVisibility(pin ? View.VISIBLE : View.GONE);
         orders.setVisibility(pin ? View.VISIBLE : View.GONE);
+        pinLock.setVisibility(pin ? View.VISIBLE : View.GONE);
+        pinLockDetail.setVisibility(pin ? View.VISIBLE : View.GONE);
+        pinLock.setChecked(store.pinUserLock());
+        pinLock.setEnabled(store.canLockPin());
+        pinLockDetail.setText(store.canLockPin() ? Str.get(R.string.hql_pin_lock_detail) : Str.get(R.string.hql_pin_lock_no_screen_lock));
         orders.setChecked(new Config(this).getBool(CarOrders.K_ENABLED));
         addWidget.setVisibility(pin && orders.isChecked() ? View.VISIBLE : View.GONE);
         // Cerrar el coche al alejarme: se enciende con la cuenta y el PIN; encendido, siempre se puede apagar.
         boolean lockOn = AutoLock.enabled(this);
         boolean account = hasCert && hasSession && store.enabled() && !tail.isEmpty();
         autoLock.setChecked(lockOn);
-        autoLock.setEnabled(lockOn || (account && pin));
+        autoLock.setEnabled(lockOn || (account && store.pinWorksUnattended()));
         String need = !account ? Str.get(R.string.hql_autolock_needs_account) : !pin ? Str.get(R.string.hql_autolock_needs_pin) : null;
         boolean t03 = CarCloudStore.isT03(type) || CarSpec.current().isT03();
         autoLockDetail.setText((t03 && !lockOn ? Str.get(R.string.hql_autolock_t03) + "\n" : "")
@@ -808,6 +834,17 @@ public class CarCloudActivity extends Activity {
             pinInput.setError(Str.get(R.string.hql_cloud_pin_invalid));
             return;
         }
+        if (store.pinUserLock()) {
+            PinGate.confirm(this, ok -> {
+                if (ok) storePin(p);
+                else render();
+            });
+            return;
+        }
+        storePin(p);
+    }
+
+    private void storePin(String p) {
         try {
             store.savePin(p);
             pinInput.setText("");

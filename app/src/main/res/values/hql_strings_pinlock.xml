@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Proteger el PIN con huella» (#134). -->
+<resources>
+    <string name="hql_pin_lock_title">🔒 Protect the PIN with fingerprint</string>
+    <string name="hql_pin_lock_detail">Orders only use the saved PIN after you confirm with your fingerprint or phone code. While it\'s on, «Lock the car when I walk away», the warm battery for fast charging and cheap charging can\'t send orders on their own.</string>
+    <string name="hql_pin_lock_no_screen_lock">Needs a screen lock (PIN, pattern or password) on this phone.</string>
+    <string name="hql_pin_confirm_title">Confirm it\'s you</string>
+    <string name="hql_pin_confirm_subtitle">To use the vehicle PIN saved on this phone</string>
+    <string name="hql_pin_locked">Unlock your phone (fingerprint or code) to use the vehicle PIN.</string>
+</resources>

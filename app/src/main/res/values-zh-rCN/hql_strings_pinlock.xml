@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Proteger el PIN con huella» (#134). -->
+<resources>
+    <string name="hql_pin_lock_title">🔒 用指纹保护 PIN</string>
+    <string name="hql_pin_lock_detail">只有在你用指纹或手机密码确认后，指令才会使用已保存的 PIN。开启期间，“离开时自动锁车”、快充前加热电池和低价充电无法自行发送指令。</string>
+    <string name="hql_pin_lock_no_screen_lock">此手机需要设置锁屏（PIN、图案或密码）。</string>
+    <string name="hql_pin_confirm_title">请确认是你本人</string>
+    <string name="hql_pin_confirm_subtitle">以使用保存在此手机上的车辆 PIN</string>
+    <string name="hql_pin_locked">请先解锁手机（指纹或密码）再使用车辆 PIN。</string>
+</resources>

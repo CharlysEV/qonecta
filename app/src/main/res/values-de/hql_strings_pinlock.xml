@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Proteger el PIN con huella» (#134). -->
+<resources>
+    <string name="hql_pin_lock_title">🔒 PIN mit Fingerabdruck schützen</string>
+    <string name="hql_pin_lock_detail">Befehle nutzen die gespeicherte PIN erst, nachdem du mit Fingerabdruck oder Handy-Code bestätigt hast. Solange das an ist, können „Auto beim Weggehen verriegeln“, die warme Batterie fürs Schnellladen und das günstige Laden keine Befehle selbst senden.</string>
+    <string name="hql_pin_lock_no_screen_lock">Dafür braucht dieses Handy eine Displaysperre (PIN, Muster oder Passwort).</string>
+    <string name="hql_pin_confirm_title">Bestätige, dass du es bist</string>
+    <string name="hql_pin_confirm_subtitle">Um die auf diesem Handy gespeicherte Fahrzeug-PIN zu nutzen</string>
+    <string name="hql_pin_locked">Entsperre dein Handy (Fingerabdruck oder Code), um die Fahrzeug-PIN zu nutzen.</string>
+</resources>

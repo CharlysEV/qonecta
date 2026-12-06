@@ -164,6 +164,9 @@
 
     <application
         android:name=".App"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/hql_data_extraction_rules"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/hql_launcher"
         android:roundIcon="@mipmap/hql_launcher_round"
@@ -622,6 +625,14 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity="com.headqlink.app.carcontrol"
+            android:theme="@style/Theme.HeadQLink.Translucent" />
+
+        <!-- headqlink: el aviso de huella o código del móvil para usar el PIN protegido (#134). -->
+        <activity
+            android:name="com.headqlink.link.PinGate$ConfirmUserActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|smallestScreenSize"
+            android:excludeFromRecents="true"
+            android:exported="false"
             android:theme="@style/Theme.HeadQLink.Translucent" />
 
         <!--

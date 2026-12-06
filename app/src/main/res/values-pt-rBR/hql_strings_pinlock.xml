@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Proteger el PIN con huella» (#134). -->
+<resources>
+    <string name="hql_pin_lock_title">🔒 Proteger o PIN com digital</string>
+    <string name="hql_pin_lock_detail">Os comandos só usam o PIN salvo depois que você confirma com a digital ou o código do celular. Enquanto estiver ligado, «Trancar o carro quando eu me afastar», a bateria aquecida para carregar rápido e a recarga barata não podem enviar comandos sozinhos.</string>
+    <string name="hql_pin_lock_no_screen_lock">É preciso bloqueio de tela (PIN, padrão ou senha) neste celular.</string>
+    <string name="hql_pin_confirm_title">Confirme que é você</string>
+    <string name="hql_pin_confirm_subtitle">Para usar o PIN do carro salvo neste celular</string>
+    <string name="hql_pin_locked">Desbloqueie o celular (digital ou código) para usar o PIN do carro.</string>
+</resources>

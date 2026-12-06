@@ -343,6 +343,13 @@ public final class CarControlActivity extends AppCompatActivity {
     }
 
     private void send(CarCommand c) {
+        // «Proteger el PIN con huella»: antes, la huella o el código del móvil si hace falta (#134).
+        PinGate.run(this, () -> {
+            if (!isFinishing()) message(Str.get(R.string.hql_pin_locked), false);
+        }, () -> sendNow(c));
+    }
+
+    private void sendNow(CarCommand c) {
         message(Str.get(R.string.hql_cc_sending, c.label()), true);
         new Thread(() -> {
             String result;
@@ -377,6 +384,7 @@ public final class CarControlActivity extends AppCompatActivity {
      */
     static String failureText(CarCommand c, Exception e) {
         if (e instanceof LeapApi.SessionExpiredException) return Str.get(R.string.hql_cc_failed_closed, c.label());
+        if (e instanceof CarCloudStore.PinLockedException) return Str.get(R.string.hql_pin_locked);
         return Str.get(R.string.hql_cc_failed, c.label(), Http.safeError(e));
     }
 

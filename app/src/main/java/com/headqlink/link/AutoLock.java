@@ -114,7 +114,7 @@ final class AutoLock {
 
     /** ¿Puede mandar la orden? Cuenta de Leapmotor (con la lectura activada) y el PIN del coche. */
     static boolean ready(Context c) {
-        return PhoneInsights.hasAccount(c) && new CarCloudStore(c).hasPin();
+        return PhoneInsights.hasAccount(c) && new CarCloudStore(c).pinWorksUnattended();
     }
 
     private static SharedPreferences prefs(Context c) {

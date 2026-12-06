@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Proteger el PIN con huella» (#134). -->
+<resources>
+    <string name="hql_pin_lock_title">🔒 Proteger o PIN com impressão digital</string>
+    <string name="hql_pin_lock_detail">As ordens só usam o PIN guardado depois de confirmares com a impressão digital ou o código do telemóvel. Enquanto estiver ligado, «Trancar o carro quando me afastar», a bateria quente para carregar depressa e o carregamento barato não podem enviar ordens sozinhos.</string>
+    <string name="hql_pin_lock_no_screen_lock">É preciso bloqueio de ecrã (PIN, padrão ou palavra-passe) neste telemóvel.</string>
+    <string name="hql_pin_confirm_title">Confirma que és tu</string>
+    <string name="hql_pin_confirm_subtitle">Para usar o PIN do carro guardado neste telemóvel</string>
+    <string name="hql_pin_locked">Desbloqueia o telemóvel (impressão digital ou código) para usar o PIN do carro.</string>
+</resources>

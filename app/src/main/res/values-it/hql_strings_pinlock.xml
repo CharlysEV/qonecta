@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Proteger el PIN con huella» (#134). -->
+<resources>
+    <string name="hql_pin_lock_title">🔒 Proteggi il PIN con l\'impronta</string>
+    <string name="hql_pin_lock_detail">I comandi usano il PIN salvato solo dopo la conferma con impronta o codice del telefono. Finché è attivo, «Chiudere l\'auto quando mi allontano», la batteria calda per la ricarica rapida e la ricarica economica non possono inviare comandi da soli.</string>
+    <string name="hql_pin_lock_no_screen_lock">Serve un blocco schermo (PIN, sequenza o password) su questo telefono.</string>
+    <string name="hql_pin_confirm_title">Conferma che sei tu</string>
+    <string name="hql_pin_confirm_subtitle">Per usare il PIN del veicolo salvato su questo telefono</string>
+    <string name="hql_pin_locked">Sblocca il telefono (impronta o codice) per usare il PIN del veicolo.</string>
+</resources>

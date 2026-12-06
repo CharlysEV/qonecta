@@ -428,6 +428,23 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="@string/hql_cloud_add_widget" />
+
+                    <!-- «Proteger el PIN con huella» (#134): apagado de serie; encendido, las órdenes piden huella o código. -->
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/hql_cloud_pin_lock"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:minHeight="48dp"
+                        android:text="@string/hql_pin_lock_title" />
+
+                    <TextView
+                        android:id="@+id/hql_cloud_pin_lock_detail"
+                        style="@style/HQL.Text.RowDetail"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/hql_pin_lock_detail" />
                 </LinearLayout>
 
                 <!-- «Cerrar el coche al alejarme» (AutoLock): con la cuenta y el PIN; sin ellos, dice qué falta. -->

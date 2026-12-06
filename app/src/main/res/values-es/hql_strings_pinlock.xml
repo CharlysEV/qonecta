@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Proteger el PIN con huella» (#134). -->
+<resources>
+    <string name="hql_pin_lock_title">🔒 Proteger el PIN con huella</string>
+    <string name="hql_pin_lock_detail">Las órdenes solo usan el PIN guardado tras confirmar con tu huella o el código del móvil. Mientras esté encendido, «Cerrar el coche al alejarme», «Batería caliente para el cargador» y «Carga barata» no pueden mandar órdenes solas.</string>
+    <string name="hql_pin_lock_no_screen_lock">Hace falta bloqueo de pantalla (PIN, patrón o contraseña) en este móvil.</string>
+    <string name="hql_pin_confirm_title">Confirma que eres tú</string>
+    <string name="hql_pin_confirm_subtitle">Para usar el PIN del coche guardado en este móvil</string>
+    <string name="hql_pin_locked">Desbloquea el móvil (huella o código) para usar el PIN del coche.</string>
+</resources>
