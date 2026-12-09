@@ -44,6 +44,8 @@ final class PreviewShots {
             new Shot("coche_eficiencia", "car-4", 396, 1800),
             // Estado: datos reales del coche (la nube de Leapmotor; en la demostración, inventados).
             new Shot("coche_estado", "car-5", 300, 1800),
+            new Shot("coche_estado_frio", "car-5", 300, 1800, "frio"),
+            new Shot("partida_estado_frio", "car-5-partida", 300, 1800, "frio"),
             new Shot("partida_ruta", "car-0-partida", 300, 1800),
             new Shot("partida_ruta_sin_destino", "car-0-partida", 30, 1500, "sin_ruta"),
             new Shot("partida_ruta_cargadores", "car-0-partida-cargadores", 300, 2200),

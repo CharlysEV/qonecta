@@ -185,41 +185,75 @@ final class CarCommand {
         return parse(spoken, TEMP_DEFAULT, Mode.AUTO);
     }
 
+    /** «clima automático», «Klima auf Automatik», «clima in auto»… pero no «apri l'auto» ni «öffne das Auto». */
+    private static final Pattern AUTO_MODE = Pattern.compile(
+            " automati| (clima|aire|aria|klima|climate|air|ac|ar) (en |in |a |auf |em |no |on |to )?auto ");
+
     /**
      * Puro: la orden de una frase dicha («cierra el coche», «abre el maletero», «pon el clima a 21», «frío a 20»,
      * «calefacción», «clima automático», «desempaña», «apaga el aire», «dónde está el coche»), o null si no se entiende.
-     * Sin temperatura o sin modo dichos, los de la última vez (defTemp, defMode). En castellano y lo básico en inglés.
+     * Sin temperatura o sin modo dichos, los de la última vez (defTemp, defMode).
+     * En castellano, inglés, italiano, alemán y portugués. «Auto» a secas es el coche (it, de, pt), no el clima
+     * automático: «apri l'auto» encendía el clima (#151).
      */
     static CarCommand parse(String spoken, int defTemp, Mode defMode) {
         if (spoken == null) return null;
-        String t = Normalizer.normalize(spoken.toLowerCase(Locale.ROOT), Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+        String t = Normalizer.normalize(spoken.toLowerCase(Locale.ROOT).replace("ß", "ss"), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "");
         t = " " + t.replaceAll("[^a-z0-9 ]", " ").replaceAll("\\s+", " ").trim() + " ";
-        boolean close = has(t, " cierra", " cerrar", " cierre", " bloquea", " close", " lock ");
-        boolean off = has(t, " apaga", " apagar", " quita", " para el", " parar", " desconecta", " off ", " stop ");
-        if (has(t, " cable", " conector", " manguera", " charging plug", " charge plug")
-                && has(t, " desbloque", " suelta", " soltar", " libera", " quita", " unlock", " release")) {
+        boolean close = has(t, " cierra", " cerrar", " cierre", " bloquea", " close", " lock ",
+                " chiudi", " chiudere", " blocca",
+                " schliess", " abschliess", " zuschliess", " verriegel", " sperr", " zusperr", " absperr",
+                " fecha o", " fecha a", " fechar", " feche", " tranca", " bloqueia");
+        boolean open = has(t, " abre", " abrir", " desbloquea", " unlock", " open",
+                " apri", " aprire", " sblocca",
+                " offne", " oeffne", " offnen", " oeffnen", " aufschliess", " entriegel", " entsperr", " aufsperr",
+                " destranca", " desbloqueia");
+        // Verbos separables del alemán: «schließ das Auto auf» abre, «mach den Kofferraum zu» cierra.
+        if (has(t, " auf ") && has(t, " schliess", " sperr", " mach", " riegel")) {
+            close = false;
+            open = true;
+        } else if (has(t, " zu ") && has(t, " mach", " schliess", " sperr")) {
+            close = true;
+        }
+        boolean off = has(t, " apaga", " apagar", " quita", " para el", " parar", " desconecta", " off ", " stop ",
+                " spegni", " spegnere", " ferma ", " disattiva",
+                " aus ", " ausschalt", " abschalt", " ausmach", " stopp",
+                " desliga", " desligar", " para o");
+        if (has(t, " cable", " conector", " manguera", " charging plug", " charge plug",
+                " cavo", " connettore", " spina", " kabel", " ladekabel", " stecker", " ladestecker", " cabo ", " ficha")
+                && has(t, " desbloque", " suelta", " soltar", " libera", " quita", " unlock", " release",
+                " sblocca", " rilascia", " stacca", " entriegel", " freigeb", " entsperr", " losen", " solta", " liberta")) {
             return new CarCommand(Kind.CABLE_UNLOCK);
         }
-        if (has(t, " maleter", " porton", " trunk", " boot ", " tailgate")) {
+        if (has(t, " maleter", " porton", " trunk", " boot ", " tailgate",
+                " bagagliaio", " baule", " portellone", " kofferraum", " heckklappe", " porta malas", " bagageira")) {
             return new CarCommand(close ? Kind.TRUNK_CLOSE : Kind.TRUNK_OPEN);
         }
-        if (has(t, " desempan", " desempen", " luna", " parabrisas", " defrost", " windshield")) {
+        if (has(t, " desempan", " desempen", " luna", " parabrisas", " defrost", " windshield",
+                " sbrina", " parabrezza", " disappann", " enteis", " entfrost", " windschutzscheibe", " frontscheibe",
+                " desembac", " para brisas")) {
             return off ? new CarCommand(Kind.CLIMATE_OFF) : new CarCommand(Kind.DEFROST);
         }
-        boolean warm = has(t, " calienta", " calentar", " calefac", " calor", " warm", " heat");
-        boolean cool = has(t, " enfria", " enfriar", " refresca", " frio", " fresco", " cool", " cold");
-        boolean auto = has(t, " automatic", " auto ");
-        if (warm || cool || auto || has(t, " clima", " aire", " temperatura", " grados", " climate", " air ", " ac ")) {
+        boolean warm = has(t, " calienta", " calentar", " calefac", " calor", " warm", " heat",
+                " riscalda", " scalda", " caldo", " heiz", " waerm", " aquec", " quente");
+        boolean cool = has(t, " enfria", " enfriar", " refresca", " frio", " fresco", " cool", " cold",
+                " raffredda", " rinfresca", " freddo", " kuhl", " kuehl", " kalt", " arrefec", " esfria");
+        boolean auto = AUTO_MODE.matcher(t).find();
+        if (warm || cool || auto || has(t, " clima", " aire", " temperatura", " grados", " climate", " air ", " ac ",
+                " aria ", " gradi", " klima", " luftung", " lueftung", " grad ", " temperatur", " ar ", " graus")) {
             if (off || close) return new CarCommand(Kind.CLIMATE_OFF);
             Matcher m = NUMBER.matcher(t);
             Mode mode = warm ? Mode.HEAT : cool ? Mode.COLD : auto ? Mode.AUTO : defMode;
             return new CarCommand(Kind.CLIMATE_ON, m.find() ? Integer.parseInt(m.group(1)) : defTemp, mode);
         }
-        if (has(t, " localiza", " donde esta", " encuentra", " busca", " pita", " pite", " pitar", " claxon", " bocina", " find", " where ")) {
+        if (has(t, " localiza", " donde esta", " encuentra", " busca", " pita", " pite", " pitar", " claxon", " bocina", " find", " where ",
+                " trova", " dove ", " dov e ", " suona", " clacson", " finde", " wo ist", " wo steht", " hupe",
+                " onde esta", " encontra", " procura", " buzina")) {
             return new CarCommand(Kind.FIND);
         }
         if (close) return new CarCommand(Kind.LOCK);
-        if (has(t, " abre", " abrir", " desbloquea", " unlock", " open")) return new CarCommand(Kind.UNLOCK);
+        if (open) return new CarCommand(Kind.UNLOCK);
         return null;
     }
 

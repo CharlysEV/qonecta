@@ -135,4 +135,47 @@ class CarCommandTest {
         assertEquals(CarCommand.Kind.UNLOCK, kind("desbloquea el coche"))
         assertEquals(CarCommand.Kind.CLIMATE_OFF, kind("quita el aire"))
     }
+
+    @Test
+    fun autoIsTheCarNotTheClimate() {
+        // #151: «apri l'auto» / «chiudi l'auto» encendían el clima porque «auto» se leía como «clima automático».
+        assertEquals(CarCommand.Kind.UNLOCK, kind("Apri l'auto"))
+        assertEquals(CarCommand.Kind.LOCK, kind("Chiudi l'auto"))
+        assertEquals(CarCommand.Kind.UNLOCK, kind("Öffne das Auto"))
+        assertEquals(CarCommand.Kind.LOCK, kind("Schließ das Auto ab"))
+        assertEquals(CarCommand.Kind.UNLOCK, kind("Schließ das Auto auf"))
+        assertEquals(CarCommand.Kind.LOCK, kind("Mach das Auto zu"))
+        assertEquals(CarCommand.Kind.UNLOCK, kind("abre o carro"))
+        assertEquals(CarCommand.Kind.LOCK, kind("tranca o carro"))
+        // El modo automático sigue entendiéndose cuando se habla del clima.
+        assertEquals(CarCommand.Mode.AUTO, CarCommand.parse("clima automático", 22, CarCommand.Mode.HEAT)!!.mode)
+        assertEquals(CarCommand.Mode.AUTO, CarCommand.parse("pon el clima en auto", 22, CarCommand.Mode.HEAT)!!.mode)
+        assertEquals(CarCommand.Mode.AUTO, CarCommand.parse("Klima auf Automatik", 22, CarCommand.Mode.HEAT)!!.mode)
+        // «Clima dell'auto» no cambia el modo guardado.
+        assertEquals(CarCommand.Mode.HEAT, CarCommand.parse("accendi il clima dell'auto", 22, CarCommand.Mode.HEAT)!!.mode)
+    }
+
+    @Test
+    fun italianGermanAndPortuguese() {
+        assertEquals(CarCommand.Kind.TRUNK_OPEN, kind("apri il bagagliaio"))
+        assertEquals(CarCommand.Kind.TRUNK_CLOSE, kind("chiudi il bagagliaio"))
+        assertEquals(CarCommand.Kind.TRUNK_OPEN, kind("Kofferraum öffnen"))
+        assertEquals(CarCommand.Kind.TRUNK_CLOSE, kind("mach den Kofferraum zu"))
+        assertEquals(CarCommand.Kind.TRUNK_OPEN, kind("abre o porta-malas"))
+        assertEquals(CarCommand.Kind.CLIMATE_ON, kind("accendi il clima a 21"))
+        assertEquals(21, CarCommand.parse("accendi il clima a 21")!!.tempC)
+        assertEquals(CarCommand.Kind.CLIMATE_OFF, kind("spegni il clima"))
+        assertEquals(CarCommand.Kind.CLIMATE_OFF, kind("Klima aus"))
+        assertEquals(CarCommand.Kind.CLIMATE_OFF, kind("desliga o ar condicionado"))
+        assertEquals(CarCommand.Mode.HEAT, CarCommand.parse("riscalda l'auto")!!.mode)
+        assertEquals(CarCommand.Mode.COLD, CarCommand.parse("Auto kühlen auf 20 Grad")!!.mode)
+        assertEquals(CarCommand.Kind.DEFROST, kind("sbrina il parabrezza"))
+        assertEquals(CarCommand.Kind.FIND, kind("dov'è l'auto"))
+        assertEquals(CarCommand.Kind.FIND, kind("Wo ist mein Auto"))
+        assertEquals(CarCommand.Kind.FIND, kind("onde está o carro"))
+        assertEquals(CarCommand.Kind.CABLE_UNLOCK, kind("sblocca il cavo di ricarica"))
+        assertEquals(CarCommand.Kind.CABLE_UNLOCK, kind("Ladekabel entriegeln"))
+        // El castellano no cambia: «fecha» no es una orden.
+        assertEquals(null, kind("qué fecha es hoy"))
+    }
 }

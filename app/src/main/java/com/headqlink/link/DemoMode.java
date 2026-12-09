@@ -38,6 +38,8 @@ final class DemoMode {
     private static volatile String cloudState = "";
     /** La demostración es de un C10 REEV (con depósito de gasolina). */
     private static volatile boolean reev;
+    /** «frio»: la batería a 3 °C, con el aviso de batería fría (para ver que nada se monta, #8). */
+    private static volatile boolean cold;
 
     // Nube de la demostración: C10 Life, 84 % al salir, 20,5 kWh/100 km reales y 12 480 km en el cuentakilómetros.
     static final double CLOUD_CAP_KWH = CarCloudStore.KWH_C10_LIFE;
@@ -138,6 +140,7 @@ final class DemoMode {
         trips = "sin_viajes".equals(state) ? new ArrayList<>() : defaultTrips;
         cloudState = "sin_nube".equals(state) || "cargando".equals(state) ? state : "";
         reev = "reev".equals(state);
+        cold = "frio".equals(state);
         // «exceso»: 70; en Instrumentos (78 km/h) sale el halo ámbar y en Conducción (118), el rojo.
         limitOverride = "sin_limite".equals(state) ? RoadInfo.UNLIMITED : "exceso".equals(state) ? 70 : -99;
         replan = "replan".equals(state);
@@ -414,7 +417,7 @@ final class DemoMode {
             sig.put("1200", charging ? (int) Math.round(ChargePlanner.minutes(soc, 100, CHARGE_KW, RoutePlanner.carPeakKw(cap), cap)) : 0);
             sig.put("1177", volts);
             sig.put("1178", Math.round(kw * 1000 / volts * 10) / 10.0);
-            sig.put("1182", charging ? 31 : 27);
+            sig.put("1182", cold ? 3 : charging ? 31 : 27);
             sig.put("1186", charging ? 1 : 0);
             sig.put("1318", (long) Math.floor(CLOUD_ODO0 + km));
             sig.put("1319", Math.round(speed));

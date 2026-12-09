@@ -222,13 +222,27 @@ final class CarStatusTab implements CarScreen {
             if (s.batteryThermalRequest != null && s.batteryThermalRequest == 1) t.append(" · ").append(Str.get(R.string.hql_cloud_thermal_on));
         }
         float ty = r.bottom - (s.coldBattery() ? 64 : 4);
-        if (t.length() > 0) {
+        if (t.length() > 0 && tempLineFits(ty, contentBottom)) {
             CarIcons.thermo(cv, r.left + 12, ty - 10, 28, CarKit.DIM, p);
             p.setTypeface(CarKit.MEDIUM);
             p.setTextSize(23);
             CarKit.text(cv, CarKit.ellipsize(t.toString(), r.width() - 36, p), r.left + 34, ty, 23, CarKit.DIM, CarKit.MEDIUM, p, Paint.Align.LEFT);
+        } else if (t.length() > 0) {
+            // Sin sitio abajo (aviso de batería fría en dos líneas): se montaba sobre los kWh (#8). Arriba a la
+            // derecha, junto al anillo, queda libre: ahí va la temperatura sola.
+            String shortT = num(s.minBatteryTempC, 0) + " °C";
+            p.setTypeface(CarKit.MEDIUM);
+            p.setTextSize(23);
+            float w = p.measureText(shortT);
+            CarIcons.thermo(cv, r.right - w - 20, r.top + 16, 28, CarKit.DIM, p);
+            CarKit.text(cv, shortT, r.right, r.top + 26, 23, CarKit.DIM, CarKit.MEDIUM, p, Paint.Align.RIGHT);
         }
         if (s.coldBattery()) alert.draw(cv, Str.get(R.string.hql_cloud_cold_battery), r.left, r.bottom - 52, (int) r.width(), false);
+    }
+
+    /** Puro: la línea de temperatura (23 px, base en ty) cabe debajo del contenido que acaba en contentBottom. */
+    static boolean tempLineFits(float ty, float contentBottom) {
+        return ty - 24 > contentBottom + 4;
     }
 
     /** REEV: el depósito (barra con el %), los litros y la autonomía con gasolina; debajo, la autonomía total. */
