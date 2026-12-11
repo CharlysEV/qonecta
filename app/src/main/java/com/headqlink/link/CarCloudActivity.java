@@ -381,8 +381,14 @@ public class CarCloudActivity extends Activity {
 
     static String describe(Exception e) {
         if (e instanceof LeapApi.SessionExpiredException) return Str.get(R.string.hql_cloud_err_expired);
+        if (e instanceof LeapApi.SessionShakyException) return Str.get(R.string.hql_cloud_err_shaky);
         if (e instanceof CarCloudSession.NotConfiguredException) return Str.get(R.string.hql_cloud_err_not_configured);
-        if (e instanceof LeapApi.ApiException) return ((LeapApi.ApiException) e).serverMessage;
+        if (e instanceof LeapApi.ApiException) {
+            LeapApi.ApiException a = (LeapApi.ApiException) e;
+            if (a.apiCode == LeapApi.BAD_CREDENTIALS_CODE) return Str.get(R.string.hql_cloud_err_bad_login);
+            if ("Error occurred".equalsIgnoreCase(a.serverMessage.trim())) return Str.get(R.string.hql_cloud_err_login_refused);
+            return a.serverMessage;
+        }
         if (e instanceof GeneralSecurityException) return Str.get(R.string.hql_cloud_err_p12, e.getClass().getSimpleName());
         if (e instanceof IOException) return Str.get(R.string.hql_cloud_err_network);
         return e.getClass().getSimpleName();

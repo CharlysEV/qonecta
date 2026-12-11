@@ -207,11 +207,31 @@ public final class CarControlActivity extends AppCompatActivity {
                 .setNegativeButton(R.string.hql_cc_climate_off, (d, w) -> send(new CarCommand(CarCommand.Kind.CLIMATE_OFF))));
     }
 
+    /**
+     * El idioma en el que se escucha: el de los textos que se ven en la app (Ajustes → Idioma, o el del sistema). #151:
+     * se usaba Locale.getDefault(), que un ajuste antiguo de idioma podía dejar en inglés con la app en italiano.
+     */
+    private String voiceLanguage() {
+        Locale ui = null;
+        if (android.os.Build.VERSION.SDK_INT >= 24) {
+            android.os.LocaleList l = getResources().getConfiguration().getLocales();
+            if (!l.isEmpty()) ui = l.get(0);
+        } else {
+            //noinspection deprecation
+            ui = getResources().getConfiguration().locale;
+        }
+        String tag = ui == null || ui.getLanguage().isEmpty() ? Locale.getDefault().toLanguageTag() : ui.toLanguageTag();
+        L.i("widget «Coche»: voz en " + tag);
+        return tag;
+    }
+
     /** La voz de Android (Google), en el idioma de la app; el resultado llega a onActivityResult. */
     private void listen() {
+        String lang = voiceLanguage();
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toLanguageTag())
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang)
                 .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
                 .putExtra(RecognizerIntent.EXTRA_PROMPT, Str.get(R.string.hql_cc_voice_prompt));
         try {
@@ -268,7 +288,8 @@ public final class CarControlActivity extends AppCompatActivity {
                 f = CarCloudSession.readPosition(this);
             } catch (Exception e) {
                 L.w("widget «Coche»: «Localizar» fallido: " + Http.safeError(e));
-                error = e instanceof LeapApi.SessionExpiredException ? Str.get(R.string.hql_cc_session_closed) : Http.safeError(e);
+                error = e instanceof LeapApi.SessionExpiredException ? Str.get(R.string.hql_cc_session_closed)
+                        : e instanceof LeapApi.SessionShakyException ? Str.get(R.string.hql_cloud_err_shaky) : Http.safeError(e);
             }
             double[] me = RoutePlanner.lastKnown(this);
             CarCloudSession.Found found = f;
@@ -385,6 +406,7 @@ public final class CarControlActivity extends AppCompatActivity {
     static String failureText(CarCommand c, Exception e) {
         if (e instanceof LeapApi.SessionExpiredException) return Str.get(R.string.hql_cc_failed_closed, c.label());
         if (e instanceof CarCloudStore.PinLockedException) return Str.get(R.string.hql_pin_locked);
+        if (e instanceof LeapApi.SessionShakyException) return Str.get(R.string.hql_cc_failed, c.label(), Str.get(R.string.hql_cloud_err_shaky));
         return Str.get(R.string.hql_cc_failed, c.label(), Http.safeError(e));
     }
 

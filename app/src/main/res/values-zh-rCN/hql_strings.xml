@@ -1507,4 +1507,11 @@
     <string name="hql_radio_search_none">没有与“%1$s”匹配的电台。</string>
     <string name="hql_radio_search_clear">清除</string>
     <string name="hql_radio_search_count">%1$d / %2$d 个电台</string>
+    <string name="hql_car_own">我的</string>
+    <string name="hql_car_own_title">你的车辆照片</string>
+    <string name="hql_car_own_take">📸 拍照</string>
+    <string name="hql_car_own_pick">🖼️ 从相册选择</string>
+    <string name="hql_car_own_remove">🗑️ 删除我的照片</string>
+    <string name="hql_car_own_hint">最好横向拍摄并让车辆居中：照片会被裁成宽屏，只保存在这部手机上。</string>
+    <string name="hql_car_own_error">无法读取照片</string>
 </resources>

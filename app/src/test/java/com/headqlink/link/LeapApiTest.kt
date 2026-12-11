@@ -170,13 +170,15 @@ class LeapApiTest {
             if (c.path == LeapApi.PATH_REFRESH) LeapApi.Response(200, """{"code":1001,"message":"refresh token invalid"}""")
             else LeapApi.Response(401, """{"code":401,"message":"unauthorized"}""")
         }
+        LeapApi.refreshRetryDelayMs = 0
         try {
             a.status("VIN000000000000A1", "C10")
             fail("debía caducar")
         } catch (e: LeapApi.SessionExpiredException) {
-            // bien: hay que volver a entrar
+            // bien: rechazada (con el código, para SessionRejectPolicy)
+            assertEquals(1001, e.apiCode)
         }
-        assertEquals("un solo refresco, sin bucles", 1, fake.calls.count { it.path == LeapApi.PATH_REFRESH })
+        assertEquals("un refresco y un reintento, sin bucles", 2, fake.calls.count { it.path == LeapApi.PATH_REFRESH })
         assertEquals(1, fake.calls.count { it.path != LeapApi.PATH_REFRESH })
     }
 

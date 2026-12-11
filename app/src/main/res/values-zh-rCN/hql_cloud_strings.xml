@@ -258,4 +258,7 @@
     <string name="hql_cc_mode_cold">制冷</string>
     <string name="hql_cc_mode_heat">制热</string>
     <string name="hql_cc_on">开启</string>
+    <string name="hql_cloud_err_shaky">Leapmotor 暂时无法续期会话，正在自动重试。如果你在其他应用中登录了此账号，请在这里重新登录</string>
+    <string name="hql_cloud_err_bad_login">Leapmotor 拒绝了邮箱或密码。请在官方应用中核对，不要多次重试：Leapmotor 会限制尝试次数。</string>
+    <string name="hql_cloud_err_login_refused">Leapmotor 现在不接受登录（连续多次尝试后常会这样）。请稍等一会儿，只再试一次。</string>
 </resources>

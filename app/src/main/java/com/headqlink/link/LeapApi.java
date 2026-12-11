@@ -39,10 +39,20 @@ import java.util.Random;
 final class LeapApi {
     static final String HOST = "appgateway.leapmotor-international.de";
     static final String BASE_URL = "https://" + HOST;
-    /** Protocolo nuevo (solo la prueba de laboratorio CloudV2Probe): servidor global, login y ruta del coche. */
+    /**
+     * Protocolo nuevo (el de la app oficial V1.16.4-1, contratos de leapmotor-mate, AGPL-3.0): servidor global para el
+     * login, la renovación y la lista de coches. Lo demás va a las rutas de siempre con sus cabeceras y su firma.
+     */
     static final String V2_GLOBAL_ORIGIN = "https://app-gw-global-master.leapmotor-international.de";
     static final String V2_PATH_LOGIN = "/base/base-user/account/v1/login";
+    static final String V2_PATH_REFRESH = "/base/base-user/token/v1/refresh";
+    static final String V2_PATH_VEHICLES = "/app/app-global-service/v1/vehicle/list";
     static final String V2_PATH_ROUTE = "/app/app-global-service/v1/vehicle/getCarRoute";
+    /** Las rutas del servidor global que se piden. */
+    static final List<String> V2_GLOBAL_PATHS = Collections.unmodifiableList(java.util.Arrays.asList(
+            V2_PATH_LOGIN, V2_PATH_REFRESH, V2_PATH_VEHICLES, V2_PATH_ROUTE));
+    /** «Session unavailable» del protocolo nuevo (leapmotor-mate): la sesión ya no vale. */
+    static final int V2_SESSION_GONE_CODE = 302002004;
 
     static final String PATH_LOGIN = "/carownerservice/oversea/acct/v1/login";
     static final String PATH_REFRESH = "/carownerservice/oversea/acct/v1/token/refresh";
@@ -128,6 +138,12 @@ final class LeapApi {
      */
     interface Transport {
         Response post(LeapTls.Identity identity, String path, Map<String, String> headers, String body) throws IOException;
+
+        /** Protocolo nuevo: GET o POST (JSON) a origin + pathAndQuery, solo el servidor global (V2_GLOBAL_PATHS). */
+        default Response send(LeapTls.Identity identity, String method, String origin, String pathAndQuery,
+                              Map<String, String> headers, String body) throws IOException {
+            throw new IOException("este transporte no habla el protocolo nuevo");
+        }
     }
 
     // ------------------------------------------------------------------ errores
@@ -145,9 +161,13 @@ final class LeapApi {
             this.serverMessage = serverMessage;
         }
 
-        /** Como withTokenRetry de LMB10: el mensaje habla del token (o la nube contesta 401). */
+        /**
+         * Como esErrorDeToken de LMB10: el mensaje habla del token, la nube contesta 401, o el código 17 (su «sesión no
+         * válida» genérico, que no siempre lleva «token» en el mensaje).
+         */
         boolean tokenProblem() {
-            return httpCode == 401 || serverMessage.toLowerCase(Locale.ROOT).contains("token");
+            return httpCode == 401 || apiCode == TOKEN_ERROR_CODE || apiCode == V2_SESSION_GONE_CODE
+                    || serverMessage.toLowerCase(Locale.ROOT).contains("token");
         }
 
         /**
@@ -159,9 +179,35 @@ final class LeapApi {
         }
     }
 
-    /** La sesión ya no vale (el refresco falló): hay que volver a entrar con el correo y la contraseña. */
+    /** «Token generation error»: sesión no válida o, a veces, un fallo pasajero del servidor (SessionRejectPolicy). */
+    static final int TOKEN_ERROR_CODE = 17;
+
+    /** «Incorrect account or password» al entrar. */
+    static final int BAD_CREDENTIALS_CODE = 302010108;
+
+    /**
+     * La sesión ya no vale (el refresco falló): hay que volver a entrar con el correo y la contraseña. apiCode es el código
+     * con el que la nube rechazó la renovación, o -1 si no lo rechazó ella (no había con qué renovar).
+     */
     static final class SessionExpiredException extends IOException {
+        final int apiCode;
+
         SessionExpiredException(String why) {
+            this(why, -1);
+        }
+
+        SessionExpiredException(String why, int apiCode) {
+            super(why);
+            this.apiCode = apiCode;
+        }
+    }
+
+    /**
+     * La nube rechazó la renovación, pero todavía no lo bastante como para dar la sesión por cerrada (SessionRejectPolicy):
+     * error pasajero, se reintenta y la sesión guardada sigue en pie.
+     */
+    static final class SessionShakyException extends IOException {
+        SessionShakyException(String why) {
             super(why);
         }
     }
@@ -180,6 +226,14 @@ final class LeapApi {
         String accountId = "";
         String uid = "";
         String base64Cert = "";
+        /** 1: el protocolo de siempre (signIkm). 2: el nuevo (la clave sale del token y de r2 y r3). */
+        int proto = 1;
+        String r2 = "";
+        String r3 = "";
+
+        boolean v2() {
+            return proto == 2;
+        }
 
         JSONObject toJson() throws JSONException {
             JSONObject o = new JSONObject();
@@ -193,6 +247,11 @@ final class LeapApi {
             o.put("accountId", accountId);
             o.put("uid", uid);
             o.put("base64Cert", base64Cert);
+            if (proto == 2) {
+                o.put("proto", 2);
+                o.put("r2", r2);
+                o.put("r3", r3);
+            }
             return o;
         }
 
@@ -208,11 +267,15 @@ final class LeapApi {
             s.accountId = o.optString("accountId");
             s.uid = o.optString("uid");
             s.base64Cert = o.optString("base64Cert");
+            s.proto = o.optInt("proto", 1) == 2 ? 2 : 1;
+            s.r2 = o.optString("r2");
+            s.r3 = o.optString("r3");
             return s;
         }
 
         boolean usable() {
-            return !userId.isEmpty() && !token.isEmpty() && !base64Cert.isEmpty() && !signIkm.isEmpty();
+            if (userId.isEmpty() || token.isEmpty() || base64Cert.isEmpty()) return false;
+            return proto == 2 ? !r2.isEmpty() && !r3.isEmpty() : !signIkm.isEmpty();
         }
     }
 
@@ -331,15 +394,81 @@ final class LeapApi {
         return s;
     }
 
+    /**
+     * ¿Merece la pena probar el login nuevo tras este fallo del antiguo? Sí cuando la nube contesta pero no ha mirado la
+     * contraseña (su «Error occurred», -1); no si dice que el correo o la contraseña están mal, ni si es un fallo suyo.
+     */
+    static boolean triesNewLogin(ApiException e) {
+        return e != null && e.httpCode == 200 && e.apiCode != BAD_CREDENTIALS_CODE;
+    }
+
+    /** Para el log tras loginV2: los nombres de los campos que trajo la respuesta (nunca sus valores). */
+    String lastLoginShape = "";
+
+    /**
+     * Entra con el protocolo nuevo: servidor global, cuerpo JSON y «sign» SHA-256. La sesión que deja es del protocolo
+     * nuevo (proto 2): todo lo demás se firma con su clave y lleva sus cabeceras. La contraseña no se guarda.
+     */
+    Session loginV2(String email, String password) throws IOException, GeneralSecurityException {
+        Map<String, String> body = new LinkedHashMap<>();
+        body.put("identifier", email);
+        body.put("identifierType", "2");
+        body.put("security", password);
+        Map<String, String> core = v2Core();
+        Map<String, String> signed = new LinkedHashMap<>(core);
+        signed.putAll(body);
+        Map<String, String> h = new LinkedHashMap<>(core);
+        h.put("sign", LeapCrypto.loginSignV2(signed));
+        h.put("carvin", "");
+        h.put("cartype", "");
+        v2Extra(h, true);
+        JSONObject data = parse(http.send(clientIdentity, "POST", V2_GLOBAL_ORIGIN, V2_PATH_LOGIN, h,
+                new JSONObject(body).toString()), "login nuevo", true);
+        JSONObject d = data.optJSONObject("data");
+        if (d == null) throw new ApiException(200, 0, "login nuevo sin datos");
+        JSONObject sp = d.optJSONObject("signParam");
+        lastLoginShape = "campos " + keys(d) + (sp == null ? ", sin signParam" : ", signParam " + keys(sp));
+        Session s = new Session();
+        s.proto = 2;
+        s.token = str(d, "accessToken");
+        if (s.token.isEmpty()) s.token = str(d, "token");
+        s.refreshToken = str(d, "refreshToken");
+        s.accountId = str(d, "accountId");
+        if (s.accountId.isEmpty()) s.accountId = str(d, "id");
+        s.userId = s.accountId;
+        s.uid = str(d, "uid");
+        s.base64Cert = str(d, "base64Cert");
+        s.r2 = sp == null ? "" : str(sp, "r2");
+        s.r3 = sp == null ? "" : str(sp, "r3");
+        s.deviceId = LeapCrypto.sessionDeviceId(s.token, deviceId);
+        if (s.token.isEmpty() || s.accountId.isEmpty()) throw new ApiException(200, 0, "login nuevo sin token o sin cuenta");
+        if (s.r2.isEmpty() || s.r3.isEmpty()) throw new ApiException(200, 0, "login nuevo sin clave de firma");
+        if (s.base64Cert.isEmpty()) throw new ApiException(200, 0, "login nuevo sin certificado de cuenta");
+        restore(s);
+        return s;
+    }
+
+    /** Los nombres de los campos, ordenados (nunca sus valores). */
+    static String keys(JSONObject o) {
+        List<String> k = new ArrayList<>();
+        for (java.util.Iterator<String> it = o.keys(); it.hasNext(); ) k.add(it.next());
+        Collections.sort(k);
+        return k.toString();
+    }
+
     /** Sigue con una sesión guardada sin volver a entrar (carga el PKCS#12 de cuenta con su contraseña derivada). */
     void restore(Session s) throws GeneralSecurityException, IOException {
         byte[] p12 = android.util.Base64.decode(s.base64Cert, android.util.Base64.DEFAULT);
         char[] pw = LeapCrypto.accountP12Password(s.accountId, s.uid).toCharArray();
         LeapTls.Identity acct = LeapTls.loadPkcs12(p12, pw);
-        signKey = LeapCrypto.signKey(s.signIkm, s.signSalt, s.signInfo);
+        byte[] k = s.proto == 2 ? LeapCrypto.signKeyV2(s.token, s.r2, s.r3) : LeapCrypto.signKey(s.signIkm, s.signSalt, s.signInfo);
+        if (k == null) throw new GeneralSecurityException("sin clave de firma del protocolo nuevo");
+        signKey = k;
         accountIdentity = acct;
         session = s;
         deviceId = s.deviceId;
+        // El protocolo nuevo no sincroniza el certificado antes de una orden (leapmotor-mate).
+        if (s.proto == 2) certSynced = true;
         sessionVersion++;
     }
 
@@ -347,32 +476,88 @@ final class LeapApi {
     void refresh() throws IOException {
         Session s = requireSession();
         if (s.refreshToken.isEmpty()) throw new SessionExpiredException("sin refreshToken");
-        Map<String, String> params = new LinkedHashMap<>();
-        params.put("refreshToken", s.refreshToken);
-        Map<String, String> h = signedHeaders(null, params);
-        h.putAll(authHeaders(s));
         JSONObject res;
         try {
-            res = parse(call(accountIdentity, PATH_REFRESH, h, "refreshToken=" + LeapCrypto.encodeComponent(s.refreshToken)),
-                    "token refresh");
-        } catch (ApiException e) {
+            res = refreshCall(s);
+        } catch (ApiException first) {
             // Un fallo del servidor no cierra la sesión (antes, un 502 o una página de mantenimiento al renovar pedía
             // volver a entrar): sale como un error de red y se reintenta.
-            if (e.serverTrouble()) throw e;
-            // Para el log: lo que contestó la nube al refresco y a la llamada que lo pidió (qué significa el 17).
-            String why = lastTokenProblem;
-            throw new SessionExpiredException("refresco rechazado (" + e.apiCode + ", HTTP " + e.httpCode
-                    + (e.serverMessage.isEmpty() ? "" : ": " + shortMessage(e.serverMessage)) + ")"
-                    + (why == null ? "" : " tras «" + why + "»"));
+            if (first.serverTrouble()) throw first;
+            // Como LMB10 beta.40: el 17 a veces es pasajero; otra vez a los pocos segundos antes de darlo por rechazo.
+            ApiException e = first;
+            try {
+                sleepQuietly(refreshRetryDelayMs);
+                res = refreshCall(s);
+                e = null;
+            } catch (ApiException again) {
+                if (again.serverTrouble()) throw again;
+                e = again;
+                res = null;
+            }
+            if (e != null) {
+                // Para el log: lo que contestó la nube al refresco y a la llamada que lo pidió (qué significa el 17).
+                String why = lastTokenProblem;
+                throw new SessionExpiredException("refresco rechazado dos veces (" + e.apiCode + ", HTTP " + e.httpCode
+                        + (e.serverMessage.isEmpty() ? "" : ": " + shortMessage(e.serverMessage)) + ")"
+                        + (why == null ? "" : " tras «" + why + "»"), e.apiCode);
+            }
         }
         JSONObject d = res.optJSONObject("data");
-        String token = d == null ? "" : str(d, "token");
+        String token = d == null ? "" : str(d, s.proto == 2 ? "accessToken" : "token");
+        if (token.isEmpty() && d != null) token = str(d, "token");
         if (token.isEmpty()) throw new SessionExpiredException("refresco sin token");
+        if (s.proto == 2) {
+            // La renovación trae una sesión entera: token, renovación y los parámetros de la firma (leapmotor-mate, 27-09).
+            JSONObject sp = d.optJSONObject("signParam");
+            String r2 = sp == null ? "" : str(sp, "r2");
+            String r3 = sp == null ? "" : str(sp, "r3");
+            byte[] k = LeapCrypto.signKeyV2(token, r2, r3);
+            if (k == null) throw new SessionExpiredException("refresco sin clave de firma");
+            s.r2 = r2;
+            s.r3 = r3;
+            signKey = k;
+            s.deviceId = LeapCrypto.sessionDeviceId(token, s.deviceId);
+            deviceId = s.deviceId;
+        }
         s.token = token;
         // LMB10 lo deja vacío si no llega otro; aquí se conserva el anterior.
         String rt = str(d, "refreshToken");
         if (!rt.isEmpty()) s.refreshToken = rt;
         sessionVersion++;
+    }
+
+    /** Espera antes de repetir una renovación rechazada (en las pruebas, 0). */
+    static volatile long refreshRetryDelayMs = 4_000L;
+
+    private JSONObject refreshCall(Session s) throws IOException {
+        Map<String, String> params = new LinkedHashMap<>();
+        params.put("refreshToken", s.refreshToken);
+        Map<String, String> h = signedHeaders(null, params);
+        h.putAll(authHeaders(s));
+        if (s.proto == 2) {
+            h.put("cartype", "");
+            h.put("Content-Type", "application/json");
+            JSONObject body = new JSONObject();
+            try {
+                body.put("refreshToken", s.refreshToken);
+            } catch (JSONException e) {
+                throw new IOException(e);
+            }
+            return parse(http.send(accountIdentity, "POST", V2_GLOBAL_ORIGIN, V2_PATH_REFRESH, h, body.toString()),
+                    "token refresh", true);
+        }
+        return parse(call(accountIdentity, PATH_REFRESH, h, "refreshToken=" + LeapCrypto.encodeComponent(s.refreshToken)),
+                "token refresh");
+    }
+
+    private static void sleepQuietly(long ms) throws IOException {
+        if (ms <= 0) return;
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+            throw new java.io.InterruptedIOException("renovación interrumpida");
+        }
     }
 
     /** Coches de la cuenta: los propios (bindcars) y los compartidos (sharedcars). */
@@ -381,7 +566,14 @@ final class LeapApi {
             Session s = requireSession();
             Map<String, String> h = signedHeaders(null, null);
             h.putAll(authHeaders(s));
-            JSONObject res = parse(call(accountIdentity, PATH_VEHICLES, h, ""), "vehicle list");
+            JSONObject res;
+            if (s.proto == 2) {
+                // Protocolo nuevo: la lista está en el servidor global (GET); los mismos «bindcars» y «sharedcars».
+                h.put("Content-Type", "application/json");
+                res = parse(http.send(accountIdentity, "GET", V2_GLOBAL_ORIGIN, V2_PATH_VEHICLES, h, ""), "vehicle list", true);
+            } else {
+                res = parse(call(accountIdentity, PATH_VEHICLES, h, ""), "vehicle list");
+            }
             JSONObject d = res.optJSONObject("data");
             List<Vehicle> out = new ArrayList<>();
             if (d == null) return out;
@@ -403,6 +595,8 @@ final class LeapApi {
     JSONObject status(String vin, String carType) throws IOException {
         return withTokenRetry(() -> {
             Session s = requireSession();
+            // Protocolo nuevo: la cabecera «cartype» lleva el modelo del coche (desde aquí, en todas las lecturas).
+            if (carType != null && !carType.trim().isEmpty()) carTypeHeader = carType.trim().toUpperCase(Locale.ROOT);
             Map<String, String> h = signedHeaders(vin, null);
             h.putAll(authHeaders(s));
             JSONObject res = parse(call(accountIdentity, PATH_STATUS + Vehicle.statusPath(carType), h,
@@ -682,8 +876,54 @@ final class LeapApi {
         return h;
     }
 
+    /** ¿La sesión cargada es del protocolo nuevo? */
+    boolean v2() {
+        return session != null && session.proto == 2;
+    }
+
+    /** Protocolo nuevo, cabecera «cartype»: el modelo del coche leído; hasta entonces «B10», como leapmotor-mate. */
+    private String carTypeHeader = "B10";
+
+    /** Protocolo nuevo: las cabeceras que se firman (las de la app oficial V1.16.4-1). */
+    private Map<String, String> v2Core() {
+        Map<String, String> c = new LinkedHashMap<>();
+        c.put("source", LeapCrypto.SOURCE);
+        c.put("channel", LeapCrypto.CHANNEL);
+        c.put("acceptLanguage", LeapCrypto.LANGUAGE_V2);
+        c.put("version", LeapCrypto.APP_VERSION_V2);
+        c.put("deviceType", LeapCrypto.DEVICE_TYPE_V2);
+        c.put("nonce", LeapCrypto.nonce(rnd));
+        c.put("timestamp", String.valueOf(clockMs.nowMs()));
+        c.put("deviceId", deviceId);
+        return c;
+    }
+
+    /** Protocolo nuevo: las cabeceras fijas. */
+    private static void v2Extra(Map<String, String> h, boolean json) {
+        h.put("Content-Type", json ? "application/json" : "application/x-www-form-urlencoded");
+        h.put("x-region", "EU");
+        h.put("x-api-signature-version", "2.0");
+        h.put("X-P12_ENC_ALG", LeapCrypto.P12_ENC_ALG);
+    }
+
+    /** Protocolo nuevo: HMAC con la clave nueva de las cabeceras firmadas, el VIN y los campos del cuerpo. */
+    private Map<String, String> signedHeadersV2(String vin, Map<String, String> bodyParams) {
+        Map<String, String> core = v2Core();
+        Map<String, String> f = new LinkedHashMap<>(core);
+        if (vin != null) f.put("vin", vin);
+        if (bodyParams != null) f.putAll(bodyParams);
+        Map<String, String> h = new LinkedHashMap<>(core);
+        h.put("sign", LeapCrypto.sign(signKey, f));
+        String car = vin != null ? vin : bodyParams == null ? null : bodyParams.get("carvin");
+        h.put("carvin", car == null ? "" : car);
+        h.put("cartype", carTypeHeader);
+        v2Extra(h, false);
+        return h;
+    }
+
     /** Cabeceras firmadas (_signedHeaders): HMAC de los campos comunes, el VIN y los del cuerpo. */
     Map<String, String> signedHeaders(String vin, Map<String, String> bodyParams) {
+        if (v2()) return signedHeadersV2(vin, bodyParams);
         String nonce = LeapCrypto.nonce(rnd);
         String ts = String.valueOf(clockMs.nowMs());
         Map<String, String> f = new LinkedHashMap<>();
@@ -719,7 +959,8 @@ final class LeapApi {
         } catch (JSONException e) {
             throw new ApiException(r.code, -1, label + ": la respuesta no es JSON");
         }
-        Object code = o.opt("code");
+        // El servidor global del protocolo nuevo puede traer «result» en vez de «code».
+        Object code = o.has("code") ? o.opt("code") : o.opt("result");
         // El historial de viajes puede mandar el código como texto («0»): solo ahí se admite (leapmotor-mate).
         if (textCodeOk && code instanceof String && ((String) code).trim().matches("-?[0-9]{1,12}")) {
             code = Long.parseLong(((String) code).trim());

@@ -258,4 +258,7 @@
     <string name="hql_cc_mode_cold">Kühlen</string>
     <string name="hql_cc_mode_heat">Heizen</string>
     <string name="hql_cc_on">Einschalten</string>
+    <string name="hql_cloud_err_shaky">Leapmotor erneuert die Sitzung gerade nicht; es wird automatisch erneut versucht. Wenn du dich mit diesem Konto in einer anderen App angemeldet hast, melde dich hier neu an</string>
+    <string name="hql_cloud_err_bad_login">Leapmotor lehnt die E-Mail oder das Passwort ab. Prüfe sie in der offiziellen App und versuche es nicht oft hintereinander: Leapmotor begrenzt die Versuche.</string>
+    <string name="hql_cloud_err_login_refused">Leapmotor lässt die Anmeldung gerade nicht zu (oft nach mehreren Versuchen hintereinander). Warte eine Weile und versuche es nur einmal.</string>
 </resources>

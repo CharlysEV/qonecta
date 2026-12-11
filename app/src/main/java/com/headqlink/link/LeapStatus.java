@@ -48,6 +48,7 @@ final class LeapStatus {
         m.put("1186", "batteryThermalRequest");
         m.put("1318", "totalMileage");
         m.put("1319", "speed");
+        m.put("1010", "gear");
         m.put("1349", "interiorTemp");
         m.put("1298", "driverDoorLockStatus");
         m.put("1277", "lbcmDriverDoorStatus");
@@ -105,6 +106,8 @@ final class LeapStatus {
     final Integer batteryThermalRequest;
     final double odometerKm;
     final double speedKmh;
+    /** Marcha (señal 1010): 1, 2 y 3 son D, R y N, como en Companion; null si el coche no la manda. */
+    final Integer gear;
     final double interiorTempC;
     /** Cerrado con llave (señal 1298, 1 = cerrado). */
     final Boolean locked;
@@ -146,6 +149,7 @@ final class LeapStatus {
         batteryThermalRequest = asIntObj(m.get("batteryThermalRequest"));
         odometerKm = asDouble(asIntObj(m.get("totalMileage")));
         speedKmh = asDouble(m.get("speed"));
+        gear = asIntObj(m.get("gear"));
         interiorTempC = asDouble(m.get("interiorTemp"));
         locked = asBool(m.get("driverDoorLockStatus"));
         doorsOpen = new Boolean[4];
@@ -436,8 +440,37 @@ final class LeapStatus {
         return (rangeEmpty || rangeIsCombined) ? electric : rangeKm;
     }
 
-    /** Enchufado: entrada de CA (lenta) o de CC (rápida) activa. */
+    /**
+     * C10 REEV y eléctrico (#104 en Companion, #165 aquí): la nube deja {@code acInputSlowCharge} a true con el cable quitado, mientras
+     * el propio coche dice «no conectado» (chargeState 0), sin tiempo restante y sin corriente. En ese caso la señal CA no
+     * vale: Qonecta+ lo daba por enchufado siempre, incluso circulando, y así no veía cargas nuevas ni avisaba.
+     */
+    private boolean stuckAcInput() {
+        if (!Boolean.TRUE.equals(acCharge) || Boolean.TRUE.equals(dcCharge)) return false;
+        if (chargeState == null || chargeState != 0) return false;
+        if (!Double.isNaN(chargeRemainMin) && chargeRemainMin > 0.0) return false;
+        return Double.isNaN(batteryCurrent) || Math.abs(batteryCurrent) < 1.0;
+    }
+
+    /** En movimiento o con marcha puesta (D/R/N): el cable no puede estar enchufado. */
+    boolean driving() {
+        if (gear != null && (gear == 1 || gear == 2 || gear == 3)) return true;
+        return !Double.isNaN(speedKmh) && speedKmh > 0.0;
+    }
+
+    /** Enchufado: entrada de CA (lenta) o de CC (rápida) activa, con el coche parado y sin la señal CA atascada del REEV. */
     boolean pluggedIn() {
+        if (driving() || stuckAcInput()) return false;
+        return Boolean.TRUE.equals(acCharge) || Boolean.TRUE.equals(dcCharge);
+    }
+
+    /**
+     * Enchufado o quizá enchufado esperando una carga programada. En un eléctrico, «CA activa, sin carga y sin corriente»
+     * es igual aparcado sin cable (señal atascada, #165) que enchufado esperando la hora barata: la carga barata y la
+     * antigüedad del % siguen como antes y solo descartan la señal atascada en el REEV.
+     */
+    boolean pluggedInOrWaiting() {
+        if (driving() || (reev() && stuckAcInput())) return false;
         return Boolean.TRUE.equals(acCharge) || Boolean.TRUE.equals(dcCharge);
     }
 

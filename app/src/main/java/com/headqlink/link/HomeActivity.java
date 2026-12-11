@@ -1389,6 +1389,10 @@ public class HomeActivity extends Activity implements LinkState.Listener {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        // «Mía» en Mi coche: la foto propia, de la cámara o de la galería.
+        if (OwnCarPhoto.onResult(this, req, res, data, () -> {
+            if (phoneCar != null) phoneCar.refreshStage();
+        })) return;
         if (req == REQ_CHECKLIST) {
             // «Conectar» o «Conectar igualmente» en la comprobación.
             if (res == RESULT_OK && !LinkState.running) LinkControl.start(this, "pantalla principal", null);

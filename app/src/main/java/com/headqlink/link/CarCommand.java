@@ -209,6 +209,8 @@ final class CarCommand {
                 " apri", " aprire", " sblocca",
                 " offne", " oeffne", " offnen", " oeffnen", " aufschliess", " entriegel", " entsperr", " aufsperr",
                 " destranca", " desbloqueia");
+        // #151: la voz de Google oye a menudo «chiedi l'auto» por «chiudi l'auto».
+        if (!close && has(t, " chiedi") && has(t, " auto ", " macchina", " vettura", " portiere", " porte ")) close = true;
         // Verbos separables del alemán: «schließ das Auto auf» abre, «mach den Kofferraum zu» cierra.
         if (has(t, " auf ") && has(t, " schliess", " sperr", " mach", " riegel")) {
             close = false;

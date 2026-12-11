@@ -1510,4 +1510,11 @@ It needs your own Anthropic API key (console.anthropic.com › API Keys). Each q
     <string name="hql_radio_search_none">No station matches “%1$s”.</string>
     <string name="hql_radio_search_clear">Clear</string>
     <string name="hql_radio_search_count">%1$d of %2$d stations</string>
+    <string name="hql_car_own">Mine</string>
+    <string name="hql_car_own_title">Your car\'s photo</string>
+    <string name="hql_car_own_take">📸 Take a photo</string>
+    <string name="hql_car_own_pick">🖼️ Choose from gallery</string>
+    <string name="hql_car_own_remove">🗑️ Remove my photo</string>
+    <string name="hql_car_own_hint">Best taken landscape with the car in the middle: it is cropped to widescreen. It stays on this phone.</string>
+    <string name="hql_car_own_error">Could not read the photo</string>
 </resources>

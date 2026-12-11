@@ -135,14 +135,26 @@ final class CarCloudSession {
      * La nube rechaza la sesión (la renovación del token, o no hay con qué): se apunta, con el porqué en el log, y no se
      * le vuelve a pedir nada hasta entrar de nuevo (ni renovaciones en bucle). La sesión guardada no se borra.
      */
-    private static LeapApi.SessionExpiredException closed(CarCloudStore st, LeapApi.SessionExpiredException e) {
+    private static IOException closed(CarCloudStore st, LeapApi.SessionExpiredException e) {
         LeapApi.Session s = api == null ? null : api.session();
         long exp = s == null ? 0 : LeapCrypto.tokenExpiryMs(s.token);
         api = null;
         saved = null;
         if (st.reloginReason() != null) return e;
-        st.markRelogin(e.getMessage());
         long now = System.currentTimeMillis();
+        if (e.apiCode >= 0) {
+            // Lo rechazó la nube con un código (el 17, casi siempre): puede ser un fallo suyo pasajero. Hasta que la
+            // racha no dure (SessionRejectPolicy), error pasajero y se reintenta; la sesión guardada sigue en pie.
+            SessionRejectPolicy.Run run = SessionRejectPolicy.next(st.rejectRun(), now);
+            st.saveRejectRun(run);
+            if (!SessionRejectPolicy.closes(run)) {
+                L.w("nube Leapmotor: la nube rechazó la renovación (" + e.getMessage() + "); rechazo " + run.count
+                        + " en " + run.spanMs() / 60_000 + " min, se conserva la sesión y se reintenta");
+                return new LeapApi.SessionShakyException(e.getMessage());
+            }
+            L.w("nube Leapmotor: " + run.count + " rechazos en " + run.spanMs() / 60_000 + " min");
+        }
+        st.markRelogin(e.getMessage());
         String age = exp <= 0 ? "" : exp <= now
                 ? String.format(java.util.Locale.US, "; el token había caducado hace %.1f h", (now - exp) / 3_600_000.0)
                 : String.format(java.util.Locale.US, "; al token le quedaban %d min", (exp - now) / 60_000);
@@ -572,7 +584,25 @@ final class CarCloudSession {
         saved = null;
         refreshFailedAtMs = 0;
         LeapApi a = newApi(st, deviceId);
-        a.login(email, password);
+        // Como la app oficial: sin espacios en los bordes y 16 caracteres como mucho (LeapPassword).
+        String mail = email.trim();
+        String pw = LeapPassword.asTheAppSends(password);
+        try {
+            a.login(mail, pw);
+        } catch (LeapApi.ApiException e) {
+            L.w("nube Leapmotor: falla el paso «login»: " + e.getMessage() + "; " + LeapPassword.shape(password));
+            // La nube contesta sin mirar la contraseña (su «Error occurred»): el inicio de la app oficial de ahora.
+            if (!LeapApi.triesNewLogin(e)) throw e;
+            try {
+                a.loginV2(mail, pw);
+                L.i("nube Leapmotor: entra con el protocolo nuevo (" + a.lastLoginShape + ")");
+            } catch (IOException | GeneralSecurityException | RuntimeException e2) {
+                L.w("nube Leapmotor: falla también el paso «login nuevo»: " + e2.getClass().getSimpleName()
+                        + (e2 instanceof LeapApi.ApiException ? " (" + e2.getMessage() + ")" : "")
+                        + (a.lastLoginShape.isEmpty() ? "" : " (" + a.lastLoginShape + ")"));
+                throw e2;
+            }
+        }
         List<LeapApi.Vehicle> cars = a.vehicles();
         CarCloudStore.Saved s = new CarCloudStore.Saved();
         s.session = a.session();

@@ -74,6 +74,39 @@ class LeapStatusTest {
         assertEquals(7.851, s.powerKw(), 1e-3)
     }
 
+    /** #165: C10 REEV con la señal CA atascada a true: ni circulando ni aparcado sin cable cuenta como enchufado. */
+    @Test
+    fun reevStuckAcInputAndDrivingAreNotPlugged() {
+        fun reev(vararg kv: Pair<String, Any>) = JSONObject(sample).apply {
+            val sig = getJSONObject("signal")
+            sig.put("3235", 60) // gasolina: es un REEV
+            kv.forEach { (k, v) -> sig.put(k, v) }
+        }
+        // Aparcado, CA «1» pero el coche dice no conectado (chargeState 0), sin tiempo restante ni corriente.
+        val stuck = LeapStatus.parse(reev("1149" to 0, "1200" to 0, "1178" to 0.0))
+        assertFalse(stuck.pluggedIn())
+        assertFalse(stuck.pluggedInOrWaiting())
+        assertFalse(stuck.charging())
+        // Circulando con la misma señal atascada: tampoco.
+        assertFalse(LeapStatus.parse(reev("1319" to 87.0)).pluggedIn())
+        assertFalse(LeapStatus.parse(reev("1010" to 1, "1319" to 0.0)).pluggedIn())
+        // Cargando de verdad un REEV (chargeState 1, tiempo restante y corriente): sí.
+        val real = LeapStatus.parse(reev())
+        assertTrue(real.pluggedIn())
+        assertTrue(real.charging())
+        // #165: un C10 eléctrico (sin gasolina) recibe la misma señal CA atascada: tampoco está enchufado.
+        val bevStuck = LeapStatus.parse(JSONObject(sample).apply {
+            val sig = getJSONObject("signal")
+            sig.put("1149", 0); sig.put("1200", 0); sig.put("1178", 0.0)
+        })
+        assertFalse(bevStuck.pluggedIn())
+        assertFalse(bevStuck.charging())
+        // Pero puede ser un BEV enchufado esperando la hora barata: la carga programada lo sigue tratando como enchufado.
+        assertTrue(bevStuck.pluggedInOrWaiting())
+        // En P (marcha 0) y parado, un BEV enchufado sigue enchufado.
+        assertTrue(LeapStatus.parse(JSONObject(sample).apply { getJSONObject("signal").put("1010", 0) }).pluggedIn())
+    }
+
     @Test
     fun doorsLockBootAndPower() {
         val s = LeapStatus.parse(JSONObject(sample))

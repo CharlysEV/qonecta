@@ -321,7 +321,8 @@ final class CarCloudStore {
             throw new IOException("no se pudo guardar la sesión");
         }
         // Guardar una sesión nueva (entrar, o un token renovado) es la prueba de que vale: fuera el «vuelve a entrar».
-        sp.edit().putString(K_CAR_TYPE, s.carType).putString(K_EMAIL_MASKED, maskEmail(s.email)).remove(K_RELOGIN).apply();
+        sp.edit().putString(K_CAR_TYPE, s.carType).putString(K_EMAIL_MASKED, maskEmail(s.email)).remove(K_RELOGIN)
+                .remove(K_REJECT_COUNT).remove(K_REJECT_FIRST).remove(K_REJECT_LAST).apply();
     }
 
     /**
@@ -339,6 +340,21 @@ final class CarCloudStore {
     void markRelogin(String why) {
         String w = why == null || why.isEmpty() ? "sin motivo" : why;
         sp.edit().putString(K_RELOGIN, w.length() > 200 ? w.substring(0, 200) : w).apply();
+    }
+
+    /** Racha de renovaciones rechazadas sin cerrar aún la sesión (SessionRejectPolicy), en claro: solo cuentas y horas. */
+    private static final String K_REJECT_COUNT = "reject_count";
+    private static final String K_REJECT_FIRST = "reject_first_ms";
+    private static final String K_REJECT_LAST = "reject_last_ms";
+
+    SessionRejectPolicy.Run rejectRun() {
+        int n = sp.getInt(K_REJECT_COUNT, 0);
+        if (n <= 0) return null;
+        return new SessionRejectPolicy.Run(n, sp.getLong(K_REJECT_FIRST, 0), sp.getLong(K_REJECT_LAST, 0));
+    }
+
+    void saveRejectRun(SessionRejectPolicy.Run r) {
+        sp.edit().putInt(K_REJECT_COUNT, r.count).putLong(K_REJECT_FIRST, r.firstMs).putLong(K_REJECT_LAST, r.lastMs).apply();
     }
 
     /**
@@ -505,7 +521,8 @@ final class CarCloudStore {
         wipeFile(F_HISTORY);
         wipeFile(F_PIN);
         wipeFile(F_PIN_AUTH);
-        sp.edit().remove(K_CAR_TYPE).remove(K_EMAIL_MASKED).remove(K_RELOGIN).apply();
+        sp.edit().remove(K_CAR_TYPE).remove(K_EMAIL_MASKED).remove(K_RELOGIN)
+                .remove(K_REJECT_COUNT).remove(K_REJECT_FIRST).remove(K_REJECT_LAST).apply();
     }
 
     /** «Cerrar sesión y borrar datos»: todo, incluidos el certificado, los ajustes y la clave del Keystore. */

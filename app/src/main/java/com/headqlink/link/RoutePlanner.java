@@ -1943,9 +1943,10 @@ final class RoutePlanner {
         boolean hasKm = !Double.isNaN(km) && km > 0;
         for (int q = 0; q < queries.size() && pl == null; q++) {
             try {
-                List<Place> found = PlaceSearch.geocoder(ctx, queries.get(q), lat, lon);
-                boolean fromPhone = !found.isEmpty();
-                if (!fromPhone) found = PlaceSearch.photon(queries.get(q), lat, lon);
+                // #165: los dos buscadores a la vez y con tope; antes el del móvil sin límite (hasta 55 s).
+                PlaceSearch.Both both = PlaceSearch.both(ctx, queries.get(q), lat, lon, PlaceSearch.CARD_TIMEOUT_MS);
+                boolean fromPhone = !both.phone.isEmpty();
+                List<Place> found = fromPhone ? both.phone : both.photon;
                 for (Place f : found) {
                     if (!hasKm || DestGuess.fitsDistance(RoadInfo.dist(lat, lon, f.lat, f.lon) / 1000.0, km)) {
                         pl = f;
@@ -1956,12 +1957,7 @@ final class RoutePlanner {
                 // Otro sitio para la misma búsqueda (otro resultado u otro buscador), por si luego no cuadra con Google.
                 if (pl != null && hasKm) {
                     List<Place> others = new ArrayList<>(found);
-                    if (fromPhone) {
-                        try {
-                            others.addAll(PlaceSearch.photon(queries.get(q), lat, lon));
-                        } catch (Exception ignored) {
-                        }
-                    }
+                    if (fromPhone) others.addAll(both.photon);
                     alt = alternativeTo(pl, others, lat, lon, km);
                     if (alt != null) {
                         L.i(String.format(Locale.US, "ruta: hay otro sitio para el destino de la tarjeta, a %.1f km del elegido: lo guardo "

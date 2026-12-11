@@ -87,6 +87,7 @@ class CarCloudSessionTest {
         CarCloudStore.boxForTest = MemBox()
         cloud = Cloud()
         CarCloudSession.setTransportForTest(cloud)
+        LeapApi.refreshRetryDelayMs = 0
         CarCloudStore(ctx).saveIdentity(LeapTls.Identity(TestCerts.ec.private, arrayOf(TestCerts.selfSigned(TestCerts.ec, "cliente"))))
     }
 
@@ -128,11 +129,31 @@ class CarCloudSessionTest {
     }
 
     @Test
-    fun aRejectedRenewalClosesTheSessionOnceAndNeverLoops() {
+    fun aSingleRejectedRenewalIsTransientAndKeepsTheSession() {
+        // El 17 a veces es un fallo pasajero de la nube (LMB10 beta.40, Z212): un rechazo suelto no pide volver a entrar.
         signIn(-3 * 3_600_000L)
+        cloud.refresh = { LeapApi.Response(200, """{"code":17,"message":"Token generation error"}""") }
+        try {
+            CarCloudSession.vehicles(ctx)
+            fail("sin token válido no se lee")
+        } catch (e: LeapApi.SessionShakyException) {
+            // bien: error pasajero
+        }
+        assertEquals("renovación y un reintento", 2, cloud.count(LeapApi.PATH_REFRESH))
+        assertNull(store().reloginReason())
+        assertEquals(1, store().rejectRun()!!.count)
+        assertTrue(store().hasSession())
+    }
+
+    @Test
+    fun rejectionsLastingAnHourCloseTheSessionOnceAndNeverLoop() {
+        signIn(-3 * 3_600_000L)
+        val now = System.currentTimeMillis()
+        // Ya iban dos rechazos desde hace dos horas: el tercero cierra la sesión.
+        store().saveRejectRun(SessionRejectPolicy.Run(2, now - 2 * 3_600_000L, now - 30 * 60_000L))
         cloud.refresh = { LeapApi.Response(200, """{"code":17,"message":"refresh token invalid"}""") }
         CarCloudSession.keepAlive(ctx)
-        assertEquals(1, cloud.count(LeapApi.PATH_REFRESH))
+        assertEquals(2, cloud.count(LeapApi.PATH_REFRESH))
         val why = store().reloginReason()
         assertNotNull(why)
         assertTrue(why, why!!.contains("17"))
@@ -154,10 +175,11 @@ class CarCloudSessionTest {
         } catch (e: LeapApi.SessionExpiredException) {
         }
         assertEquals(emptyList<String>(), cloud.paths.filter { it != LeapApi.PATH_REFRESH })
-        assertEquals(1, cloud.count(LeapApi.PATH_REFRESH))
+        assertEquals(2, cloud.count(LeapApi.PATH_REFRESH))
         // Volver a entrar lo arregla todo.
         signIn(2 * 3_600_000L)
         assertNull(store().reloginReason())
+        assertNull(store().rejectRun())
         CarCloudSession.vehicles(ctx)
         assertEquals(listOf(LeapApi.PATH_VEHICLES), cloud.paths)
     }
@@ -170,7 +192,7 @@ class CarCloudSessionTest {
         // El token vale aún media hora: se sigue con él, sin cerrar la sesión ni reintentar en cada lectura (cada 90 s).
         assertNull(store().reloginReason())
         repeat(5) { CarCloudSession.vehicles(ctx) }
-        assertEquals(1, cloud.count(LeapApi.PATH_REFRESH))
+        assertEquals("renovación y un reintento, nada más", 2, cloud.count(LeapApi.PATH_REFRESH))
         assertEquals(5, cloud.count(LeapApi.PATH_VEHICLES))
         // Y el despertador, para dentro de 15 min (no antes).
         val at = alarms().nextScheduledAlarm!!.triggerAtMs

@@ -79,7 +79,7 @@ final class CarOrders {
     static boolean cableShown(Context c) {
         CarCloud.Snapshot s = CarCloud.car();
         if (s == null || !s.hasData() || s.status == null) return false;
-        return cableShown(s.status.pluggedIn(), s.carType.isEmpty() ? new CarCloudStore(c).carType() : s.carType);
+        return cableShown(s.status.pluggedInOrWaiting(), s.carType.isEmpty() ? new CarCloudStore(c).carType() : s.carType);
     }
 
     /** Puro: enchufado y no un T03 (no tiene la orden). */

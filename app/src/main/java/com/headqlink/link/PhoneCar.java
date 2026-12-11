@@ -70,6 +70,10 @@ final class PhoneCar {
     /** Los cinco colores de Leapmotor España del C10 (los mismos que assets/car3d.html), o los tres del T03. */
     private static final int[] C10_PAINTS = {0xFF123C29, 0xFFE6E8E6, 0xFF121316, 0xFF34393F, 0xFF8C8A82};
     private LinearLayout colorRow;
+    /** Alto de la foto real del coche, en dp (#155: más pequeña que el 3D). */
+    private static final int PHOTO_DP = 120;
+    /** Donde va el coche: la foto real del modelo o el 3D (#155). */
+    private FrameLayout stage;
     private LinearLayout healthBody;
     private LinearLayout climateBody;
     private String lastShape = "";
@@ -223,12 +227,12 @@ final class PhoneCar {
         lockText.setPadding(dp(8), dp(6), 0, 0);
         top.addView(lockText);
         in.addView(top);
-        FrameLayout stage = new FrameLayout(act);
-        setup3d(stage);
+        stage = new FrameLayout(act);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(250));
         slp.topMargin = dp(6);
         in.addView(stage, slp);
         in.addView(colors());
+        fillStage();
         stateText = text("", com.google.android.material.R.style.TextAppearance_Material3_BodyMedium, PhoneCharts.DIM);
         stateText.setGravity(Gravity.CENTER);
         in.addView(stateText);
@@ -237,6 +241,127 @@ final class PhoneCar {
         in.addView(ageText);
         card.addView(in);
         return card;
+    }
+
+    /** Lo elegido con 📷 / Mía / 3D: "photo", "own" o "3d"; sin elegir, el T03 en foto y el C10 en 3D. */
+    private String carView() {
+        String v = new Config(act).carView();
+        if (v.equals("own") && !OwnCarPhoto.exists(act)) v = "";
+        return v.isEmpty() ? (CarSpec.current().isT03() ? "photo" : "3d") : v;
+    }
+
+    /** Desde HomeActivity, al volver de la cámara o la galería con la foto propia. */
+    void refreshStage() {
+        fillStage();
+    }
+
+    /** Rellena el hueco del coche (foto oficial, la propia o el 3D) y pone el selector 📷 / Mía / 3D. */
+    private void fillStage() {
+        if (stage == null) return;
+        drop3d();
+        stage.removeAllViews();
+        String view = carView();
+        boolean own = view.equals("own") && addOwnPhoto(stage);
+        boolean photo = own || (view.equals("photo") && addPhoto(stage));
+        if (!photo) setup3d(stage);
+        // La foto es apaisada: el hueco toma su forma (el coche entero); el 3D sigue con su alto de siempre.
+        ViewGroup.LayoutParams slp = stage.getLayoutParams();
+        if (slp != null) {
+            slp.height = photo ? ViewGroup.LayoutParams.WRAP_CONTENT : dp(250);
+            if (slp instanceof ViewGroup.MarginLayoutParams) ((ViewGroup.MarginLayoutParams) slp).bottomMargin = photo ? dp(10) : 0;
+            stage.setLayoutParams(slp);
+        }
+        if (colorRow != null) colorRow.setVisibility(photo ? View.GONE : View.VISIBLE);
+        LinearLayout toggle = new LinearLayout(act);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xCC0B1118);
+        bg.setCornerRadius(dp(16));
+        bg.setStroke(dp(1), 0x33EAF2F7);
+        toggle.setBackground(bg);
+        toggle.setPadding(dp(3), dp(3), dp(3), dp(3));
+        toggle.addView(viewChip("📷", photo && !own, "photo"));
+        toggle.addView(viewChip(Str.get(R.string.hql_car_own), own, "own"));
+        toggle.addView(viewChip("3D", !photo, "3d"));
+        stage.addView(toggle, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END));
+    }
+
+    private View viewChip(String label, boolean on, String view) {
+        TextView t = new TextView(act);
+        t.setText(label);
+        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12f);
+        t.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD));
+        t.setTextColor(on ? 0xFF06221C : PhoneCharts.DIM);
+        if (on) {
+            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+            g.setColor(PhoneCharts.ACCENT);
+            g.setCornerRadius(dp(13));
+            t.setBackground(g);
+        }
+        t.setPadding(dp(10), dp(4), dp(10), dp(4));
+        t.setOnClickListener(v -> {
+            // «Mía»: sin foto todavía, o tocándola ya elegida, el menú para hacerla, elegirla o quitarla.
+            if (view.equals("own") && (on || !OwnCarPhoto.exists(act))) {
+                OwnCarPhoto.menu(act, this::fillStage);
+                return;
+            }
+            if (on) return;
+            new Config(act).setCarView(view);
+            L.i("mi coche: vista " + view);
+            fillStage();
+        });
+        return t;
+    }
+
+    /** La foto real del modelo (Wikimedia Commons, con su autor y licencia). false si no se pudo cargar. */
+    private boolean addPhoto(FrameLayout into) {
+        boolean t03 = CarSpec.current().isT03();
+        android.graphics.Bitmap bmp;
+        try (java.io.InputStream is = act.getAssets().open("car_photos/" + (t03 ? "t03" : "c10") + ".webp")) {
+            bmp = android.graphics.BitmapFactory.decodeStream(is);
+        } catch (Exception e) {
+            L.w("mi coche: sin foto (" + e.getClass().getSimpleName() + ")");
+            return false;
+        }
+        if (bmp == null) return false;
+        photoBox(into, bmp, "📷 Alexander Migl · CC BY-SA 4.0 · Wikimedia Commons");
+        return true;
+    }
+
+    /** La foto del propio coche (OwnCarPhoto). false si no hay o no se pudo leer. */
+    private boolean addOwnPhoto(FrameLayout into) {
+        android.graphics.Bitmap bmp = OwnCarPhoto.load(act);
+        if (bmp == null) return false;
+        photoBox(into, bmp, null);
+        return true;
+    }
+
+    /**
+     * La foto, más pequeña que el hueco (11-12): centrada, de ~120 dp de alto, debajo del selector (no tapada por él)
+     * y con el crédito debajo, si lo lleva.
+     */
+    private void photoBox(FrameLayout into, android.graphics.Bitmap bmp, String creditText) {
+        LinearLayout box = new LinearLayout(act);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.setPadding(0, dp(40), 0, 0);
+        com.google.android.material.imageview.ShapeableImageView img = new com.google.android.material.imageview.ShapeableImageView(act);
+        img.setImageBitmap(bmp);
+        img.setAdjustViewBounds(true);
+        img.setMaxHeight(dp(PHOTO_DP));
+        img.setMaxWidth(dp(PHOTO_DP * 2));
+        img.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        img.setShapeAppearanceModel(img.getShapeAppearanceModel().toBuilder().setAllCornerSizes(dp(12)).build());
+        box.addView(img, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        if (creditText != null) {
+            TextView credit = new TextView(act);
+            credit.setText(creditText);
+            credit.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 9f);
+            credit.setTextColor(PhoneCharts.FAINT);
+            credit.setGravity(Gravity.CENTER);
+            credit.setPadding(0, dp(4), 0, 0);
+            box.addView(credit);
+        }
+        into.addView(box, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
     /**
@@ -769,7 +894,7 @@ final class PhoneCar {
         chargeState.setTextColor(s.charging() ? PhoneCharts.ACCENT_2 : PhoneCharts.DIM);
         // Cargando o ya cargado con el cable puesto: soltarlo desde aquí (el T03 no tiene la orden).
         if (cableButton != null) {
-            boolean show = CarOrders.cableShown(plugged, new CarCloudStore(act).carType());
+            boolean show = CarOrders.cableShown(plugged || s.pluggedInOrWaiting(), new CarCloudStore(act).carType());
             cableButton.setVisibility(show ? View.VISIBLE : View.GONE);
         }
     }

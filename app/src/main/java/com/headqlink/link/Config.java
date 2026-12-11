@@ -886,6 +886,20 @@ final class Config {
         return c.matches("#[0-9a-f]{6}") ? c : "";
     }
 
+    /**
+     * Cómo se ve el coche en «Mi coche» (#155): "photo" (la foto real del modelo), "own" (la del propio coche,
+     * OwnCarPhoto) o "3d". Sin elegir, el T03 sale en foto (su 3D es de bloques) y el C10 en 3D.
+     */
+    String carView() {
+        String v = sp.getString("car_view", "");
+        return v.equals("photo") || v.equals("own") || v.equals("3d") ? v : "";
+    }
+
+    void setCarView(String view) {
+        String v = "photo".equals(view) || "own".equals(view) ? view : "3d";
+        sp.edit().putString("car_view", v).apply();
+    }
+
     void setCarColor(String hex) {
         if (hex != null && hex.matches("#[0-9a-fA-F]{6}")) sp.edit().putString("car_color", hex.toLowerCase(java.util.Locale.ROOT)).apply();
     }

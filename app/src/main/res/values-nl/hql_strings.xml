@@ -1505,4 +1505,11 @@ Hiervoor heb je een eigen API-sleutel van Anthropic nodig (console.anthropic.com
     <string name="hql_radio_search_none">Geen zender past bij ‘%1$s’.</string>
     <string name="hql_radio_search_clear">Wissen</string>
     <string name="hql_radio_search_count">%1$d van %2$d zenders</string>
+    <string name="hql_car_own">Mijn</string>
+    <string name="hql_car_own_title">Foto van je auto</string>
+    <string name="hql_car_own_take">📸 Foto maken</string>
+    <string name="hql_car_own_pick">🖼️ Kiezen uit galerij</string>
+    <string name="hql_car_own_remove">🗑️ Mijn foto verwijderen</string>
+    <string name="hql_car_own_hint">Liefst liggend met de auto in het midden: hij wordt breedbeeld bijgesneden. Hij blijft alleen op deze telefoon.</string>
+    <string name="hql_car_own_error">Foto kon niet worden gelezen</string>
 </resources>

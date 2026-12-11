@@ -258,4 +258,7 @@
     <string name="hql_cc_mode_cold">Freddo</string>
     <string name="hql_cc_mode_heat">Caldo</string>
     <string name="hql_cc_on">Accendi</string>
+    <string name="hql_cloud_err_shaky">Leapmotor non rinnova la sessione in questo momento; riprova da sola. Se hai effettuato l\'accesso con questo account in un\'altra app, accedi di nuovo qui</string>
+    <string name="hql_cloud_err_bad_login">Leapmotor rifiuta l’e-mail o la password. Controllale nell’app ufficiale e non riprovare molte volte: Leapmotor limita i tentativi.</string>
+    <string name="hql_cloud_err_login_refused">Leapmotor ora non accetta l’accesso (succede spesso dopo vari tentativi di seguito). Aspetta un po’ e prova una sola volta.</string>
 </resources>

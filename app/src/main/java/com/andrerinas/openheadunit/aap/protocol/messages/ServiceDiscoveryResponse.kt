@@ -44,6 +44,10 @@ internal class ServiceDiscoveryResponse(context: Context, audioConfig: AudioSess
                     sources.addSensors(makeSensorType(Sensors.SensorType.NIGHT))
                     AppLog.i("[ServiceDiscovery] Announcing NIGHT sensor support. Strategy: ${settings.nightMode}")
 
+                    // #8: tell Google Maps it's an EV with CCS2 + Type 2 plugs (and petrol on the REEV).
+                    val reev = com.headqlink.link.AaEnergyTraits.currentIsReev()
+                    sources.setUnknownFields(com.headqlink.link.AaEnergyTraits.unknownFields(reev))
+                    AppLog.i("[ServiceDiscovery] Announcing fuel ${if (reev) "electric + petrol" else "electric"}, plugs CCS2 + Type 2")
                 }.build()
             }.build()
 

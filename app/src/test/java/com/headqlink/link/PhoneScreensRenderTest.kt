@@ -147,6 +147,59 @@ class PhoneScreensRenderTest {
         }
     }
 
+    /** «Mi coche» del T03 (#155): la foto real (lo que sale sin elegir) y, al tocar «3D», el modelo en 3D. */
+    @Test
+    fun renderMyCarT03() {
+        assumeTrue(System.getProperty("hql.preview") == "1")
+        val dir = File(System.getProperty("hql.preview.dir")!!)
+        dir.mkdirs()
+        Locale.setDefault(Locale.forLanguageTag("es-ES"))
+        val app = org.robolectric.RuntimeEnvironment.getApplication()
+        Str.init(app)
+        CarSpec.use(CarSpec.T03)
+        // Una cuenta «configurada» (como PhoneCarLoadTest): sin ella sale «Conectar la cuenta».
+        val acc = File(app.noBackupFilesDir, "carcloud")
+        acc.mkdirs()
+        for (n in listOf("identity.bin", "session.bin")) File(acc, n).writeBytes(byteArrayOf(1, 2, 3, 4))
+        try {
+            CarCloud.publish(app, LeapStatus.parse(org.json.JSONObject("""{"signal":{"1204":70}}""")), 0)
+            val act = Robolectric.buildActivity(Activity::class.java).setup().get()
+            act.setTheme(com.andrerinas.openheadunit.R.style.Theme_HeadQLink)
+            val car = PhoneCar(act)
+            car.view().setBackgroundColor(0xFF111821.toInt())
+            act.setContentView(car.view())
+            car.show()
+            idle(500)
+            save(car.view(), File(dir, "movil_mi_coche_t03_foto.png"))
+            println("PhoneScreensRender: movil_mi_coche_t03_foto OK")
+            // Tocar «3D»: el selector cambia y vuelven los colores (el 3D es un WebView, en el PC sale vacío).
+            fun find(v: View, text: String): View? {
+                if (v is android.widget.TextView && v.text.toString() == text) return v
+                if (v is android.view.ViewGroup) for (i in 0 until v.childCount) find(v.getChildAt(i), text)?.let { return it }
+                return null
+            }
+            find(car.view(), "3D")!!.performClick()
+            idle(300)
+            save(car.view(), File(dir, "movil_mi_coche_t03_3d.png"))
+            // «Mía»: una foto propia (inventada, de colores) en lugar de la oficial.
+            val own = Bitmap.createBitmap(1280, 720, Bitmap.Config.ARGB_8888)
+            Canvas(own).apply {
+                drawColor(0xFF2E4A62.toInt())
+                drawRect(200f, 300f, 1080f, 560f, android.graphics.Paint().apply { color = 0xFFD0D6DC.toInt() })
+            }
+            FileOutputStream(OwnCarPhoto.file(app)).use { own.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+            Config(app).setCarView("own")
+            car.refreshStage()
+            idle(300)
+            save(car.view(), File(dir, "movil_mi_coche_propia.png"))
+            OwnCarPhoto.file(app).delete()
+            Config(app).setCarView("photo")
+            car.hide()
+        } finally {
+            CarSpec.use(CarSpec.C10)
+        }
+    }
+
     private fun idle(ms: Long) {
         var left = ms
         while (left > 0) {

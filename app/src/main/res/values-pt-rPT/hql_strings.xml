@@ -1506,4 +1506,11 @@ Precisa da sua própria chave de API da Anthropic (console.anthropic.com › API
     <string name="hql_radio_search_none">Nenhuma estação corresponde a “%1$s”.</string>
     <string name="hql_radio_search_clear">Limpar</string>
     <string name="hql_radio_search_count">%1$d de %2$d estações</string>
+    <string name="hql_car_own">Minha</string>
+    <string name="hql_car_own_title">A foto do teu carro</string>
+    <string name="hql_car_own_take">📸 Tirar uma foto</string>
+    <string name="hql_car_own_pick">🖼️ Escolher da galeria</string>
+    <string name="hql_car_own_remove">🗑️ Remover a minha foto</string>
+    <string name="hql_car_own_hint">De preferência na horizontal e com o carro ao centro: é recortada em panorâmico. Fica só neste telemóvel.</string>
+    <string name="hql_car_own_error">Não foi possível ler a foto</string>
 </resources>

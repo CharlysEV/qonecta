@@ -709,6 +709,6 @@ final class CarCloud {
      */
     static boolean socStale(Snapshot s, long nowMs) {
         if (s == null || !s.hasData() || Double.isNaN(s.soc(nowMs, SOC_MAX_AGE_MS))) return false;
-        return s.ageMs(nowMs) > SOC_STALE_MS && !s.status.charging() && !s.status.pluggedIn();
+        return s.ageMs(nowMs) > SOC_STALE_MS && !s.status.charging() && !s.status.pluggedInOrWaiting();
     }
 }

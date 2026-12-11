@@ -1505,4 +1505,11 @@ Dafür brauchst du einen eigenen API-Schlüssel von Anthropic (console.anthropic
     <string name="hql_radio_search_none">Kein Sender passt zu „%1$s“.</string>
     <string name="hql_radio_search_clear">Löschen</string>
     <string name="hql_radio_search_count">%1$d von %2$d Sendern</string>
+    <string name="hql_car_own">Meins</string>
+    <string name="hql_car_own_title">Foto deines Autos</string>
+    <string name="hql_car_own_take">📸 Foto aufnehmen</string>
+    <string name="hql_car_own_pick">🖼️ Aus der Galerie wählen</string>
+    <string name="hql_car_own_remove">🗑️ Mein Foto entfernen</string>
+    <string name="hql_car_own_hint">Am besten quer und mit dem Auto in der Mitte: es wird im Querformat zugeschnitten. Es bleibt nur auf diesem Handy.</string>
+    <string name="hql_car_own_error">Foto konnte nicht gelesen werden</string>
 </resources>

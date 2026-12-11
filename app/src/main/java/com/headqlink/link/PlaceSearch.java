@@ -73,6 +73,67 @@ final class PlaceSearch {
         return merge(got[0], got[1], lat, lon, MAX_RESULTS);
     }
 
+    /** Lo que encuentra cada buscador para la misma búsqueda: el del móvil (Android) y Photon. */
+    static final class Both {
+        final List<RoutePlanner.Place> phone;
+        final List<RoutePlanner.Place> photon;
+
+        Both(List<RoutePlanner.Place> phone, List<RoutePlanner.Place> photon) {
+            this.phone = phone;
+            this.photon = photon;
+        }
+    }
+
+    /** La tarjeta de Maps espera a cada buscador como mucho esto: el de Android, sin límite, tardaba hasta 55 s (#165). */
+    static final long CARD_TIMEOUT_MS = 6000;
+
+    /**
+     * Los dos buscadores a la vez, cada uno por separado y como mucho {@code timeoutMs} (llamar fuera del hilo principal).
+     * El que no llega a tiempo cuenta como sin resultados. La tarjeta de Maps prefería el de Android y lo esperaba sin
+     * límite: el geocoder del móvil a veces tarda casi un minuto y la ruta salía con medio minuto o más de retraso (#165).
+     */
+    static Both both(Context ctx, String q, double lat, double lon, long timeoutMs) {
+        List<RoutePlanner.Place> at = byCoords(q);
+        if (at != null) return new Both(at, new ArrayList<>());
+        final List<RoutePlanner.Place>[] got = newLists(2);
+        CountDownLatch done = new CountDownLatch(2);
+        new Thread(() -> {
+            try {
+                List<RoutePlanner.Place> r = geocoder(ctx, q, lat, lon);
+                synchronized (got) {
+                    got[0] = r;
+                }
+            } catch (Exception e) {
+                L.i("buscar: el de Android falló: " + Http.safeError(e));
+            } finally {
+                done.countDown();
+            }
+        }, "search-android").start();
+        new Thread(() -> {
+            try {
+                List<RoutePlanner.Place> r = photon(q, lat, lon);
+                synchronized (got) {
+                    got[1] = r;
+                }
+            } catch (Exception e) {
+                L.i("buscar: Photon falló: " + Http.safeError(e));
+            } finally {
+                done.countDown();
+            }
+        }, "search-photon").start();
+        boolean all = false;
+        try {
+            all = done.await(timeoutMs, TimeUnit.MILLISECONDS);
+        } catch (InterruptedException ignored) {
+            Thread.currentThread().interrupt();
+        }
+        synchronized (got) {
+            if (!all) L.i("buscar: un buscador no contesta en " + timeoutMs + " ms: sigo con lo que hay (Android "
+                    + got[0].size() + ", Photon " + got[1].size() + ")");
+            return new Both(new ArrayList<>(got[0]), new ArrayList<>(got[1]));
+        }
+    }
+
     /**
      * Coordenadas escritas (CoordText): el sitio exacto, sin buscar. Un buscador las tomaba por una dirección y daba
      * un sitio cualquiera cerca (LPMFF #416). null si el texto no son coordenadas.

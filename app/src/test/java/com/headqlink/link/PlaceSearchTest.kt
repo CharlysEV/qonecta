@@ -88,4 +88,16 @@ class PlaceSearchTest {
         assertEquals(PlaceSearch.MAX_RECENT, PlaceSearch.recents(json).size)
         assertTrue(PlaceSearch.recents("basura").isEmpty())
     }
+
+    /** #165: la tarjeta de Maps busca con tope; unas coordenadas escritas salen al momento y sin preguntar a nadie. */
+    @Test
+    fun bothAnswersCoordinatesAtOnceAndHasACap() {
+        val t0 = System.currentTimeMillis()
+        val r = PlaceSearch.both(org.robolectric.RuntimeEnvironment.getApplication(), "40.4168, -3.7038", 40.0, -3.0, 50)
+        assertEquals(1, r.phone.size)
+        assertTrue(r.photon.isEmpty())
+        assertEquals(40.4168, r.phone[0].lat, 1e-6)
+        assertTrue(System.currentTimeMillis() - t0 < 1000)
+        assertTrue(PlaceSearch.CARD_TIMEOUT_MS in 3000..10000)
+    }
 }

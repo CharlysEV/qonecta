@@ -314,7 +314,7 @@ final class CheapCharge {
         State st = State.load(ctx);
         LeapStatus s = cs.status;
         boolean on = cfg.cheapCharge();
-        boolean plugged = s.pluggedIn();
+        boolean plugged = s.pluggedInOrWaiting();
         double soc = s.socBest();
         // «Desenchufado» solo vale si el dato es posterior al del enchufado con el que se planificó.
         boolean unplugged = !plugged && cs.dataTimeMs() > st.plugDataMs;
@@ -936,7 +936,7 @@ final class CheapCharge {
         }
         // IDLE.
         String restored = st.restoredAtMs > 0 && now - st.restoredAtMs < RESTORED_SHOWN_MS ? Str.get(R.string.hql_cb_st_restored) : "";
-        boolean plugged = s != null && s.pluggedIn() && !s.dcPlugged();
+        boolean plugged = s != null && s.pluggedInOrWaiting() && !s.dcPlugged();
         if (plugged && !Double.isNaN(s.socBest()) && s.socBest() >= cfg.cheapTarget() - TARGET_SLACK) {
             return new Status(Str.get(R.string.hql_cb_st_at_target, cfg.cheapTarget()), restored, 0, false, st);
         }

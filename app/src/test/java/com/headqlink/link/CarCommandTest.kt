@@ -141,6 +141,11 @@ class CarCommandTest {
         // #151: «apri l'auto» / «chiudi l'auto» encendían el clima porque «auto» se leía como «clima automático».
         assertEquals(CarCommand.Kind.UNLOCK, kind("Apri l'auto"))
         assertEquals(CarCommand.Kind.LOCK, kind("Chiudi l'auto"))
+        // La voz entiende a veces «chiedi» por «chiudi».
+        assertEquals(CarCommand.Kind.LOCK, kind("chiedi l'auto"))
+        assertEquals(CarCommand.Kind.LOCK, kind("chiedi la macchina"))
+        assertEquals(CarCommand.Kind.LOCK, kind("chiudere l'auto"))
+        assertEquals(CarCommand.Kind.UNLOCK, kind("aprire l'auto"))
         assertEquals(CarCommand.Kind.UNLOCK, kind("Öffne das Auto"))
         assertEquals(CarCommand.Kind.LOCK, kind("Schließ das Auto ab"))
         assertEquals(CarCommand.Kind.UNLOCK, kind("Schließ das Auto auf"))
