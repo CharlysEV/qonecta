@@ -82,6 +82,19 @@ class PanelIconsTest {
         assertFalse(CarUi.panelIconSize(48, false) > 48)
     }
 
+    /** #171: en el T03 (interfaz al 60 %) los iconos de la barra llenan el botón en vez de quedarse en 50 px. */
+    @Test
+    fun iconsGrowOnTheScaledDownInterface() {
+        assertEquals(72, CarUi.panelIconSize(80, true, 0.6f))
+        assertEquals(60, CarUi.panelIconSize(80, false, 0.6f))
+        assertEquals(57, CarUi.panelIconSize(65, true, 0.6f))
+        assertEquals(32, CarUi.panelIconSize(40, true, 0.6f))
+        assertTrue(CarUi.panelIconSize(80, true, 0.6f) <= 96 - 12)
+        // El C10 (sin reducir) queda igual.
+        assertEquals(50, CarUi.panelIconSize(72, true, 1f))
+        assertEquals(48, CarUi.panelIconSize(72, false, 1f))
+    }
+
     @Test
     fun renderIconSheetWhenPreviewEnabled() {
         if (System.getProperty("hql.preview") != "1") return

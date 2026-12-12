@@ -194,6 +194,10 @@
     <string name="hql_cc_climate_off">Spegnere il clima</string>
     <string name="hql_cc_defrost">Sbrinare</string>
     <string name="hql_cc_find">Clacson e luci</string>
+    <string name="hql_cc_windows_open">Aprire i finestrini</string>
+    <string name="hql_cc_windows_half">Aprire i finestrini a metà</string>
+    <string name="hql_cc_windows_vent">Aprire un po\' i finestrini</string>
+    <string name="hql_cc_windows_close">Chiudere i finestrini</string>
     <string name="hql_cc_disabled_title">Comandi all\'auto disattivati</string>
     <string name="hql_cc_disabled_text">Attivali in ⚙ › Auto › Dati dell\'auto, con il PIN dell\'auto salvato.</string>
     <string name="hql_cc_open_settings">Apri impostazioni</string>

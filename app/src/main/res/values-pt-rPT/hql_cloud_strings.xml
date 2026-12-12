@@ -194,6 +194,10 @@
     <string name="hql_cc_climate_off">Desligar o clima</string>
     <string name="hql_cc_defrost">Desembaciar</string>
     <string name="hql_cc_find">Buzina e luzes</string>
+    <string name="hql_cc_windows_open">Abrir os vidros</string>
+    <string name="hql_cc_windows_half">Abrir os vidros a meio</string>
+    <string name="hql_cc_windows_vent">Abrir um pouco os vidros</string>
+    <string name="hql_cc_windows_close">Fechar os vidros</string>
     <string name="hql_cc_disabled_title">Comandos ao carro desativados</string>
     <string name="hql_cc_disabled_text">Ative em ⚙ › Carro › Dados do carro, com o PIN do carro guardado.</string>
     <string name="hql_cc_open_settings">Abrir definições</string>

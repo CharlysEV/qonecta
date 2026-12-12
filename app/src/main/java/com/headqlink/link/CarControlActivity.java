@@ -354,9 +354,12 @@ public final class CarControlActivity extends AppCompatActivity {
             return;
         }
         boolean cable = c.kind == CarCommand.Kind.CABLE_UNLOCK;
-        MaterialAlertDialogBuilder b = new MaterialAlertDialogBuilder(this)
-                .setTitle(c.kind == CarCommand.Kind.UNLOCK ? R.string.hql_cc_confirm_unlock
-                        : cable ? R.string.hql_cc_confirm_cable : R.string.hql_cc_confirm_trunk)
+        MaterialAlertDialogBuilder b = new MaterialAlertDialogBuilder(this);
+        // #168: las ventanillas, con lo que se va a hacer («Abrir las ventanillas a la mitad»).
+        if (c.kind == CarCommand.Kind.WINDOWS_OPEN) b.setTitle(c.label());
+        else b.setTitle(c.kind == CarCommand.Kind.UNLOCK ? R.string.hql_cc_confirm_unlock
+                        : cable ? R.string.hql_cc_confirm_cable : R.string.hql_cc_confirm_trunk);
+        b
                 .setPositiveButton(cable ? R.string.hql_cc_cable_unlock : R.string.hql_cc_confirm_yes, (d, w) -> send(c))
                 .setNegativeButton(android.R.string.cancel, (d, w) -> finish());
         if (cable) b.setMessage(R.string.hql_cc_confirm_cable_text);

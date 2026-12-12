@@ -194,6 +194,10 @@
     <string name="hql_cc_climate_off">Klimaat uitzetten</string>
     <string name="hql_cc_defrost">Ontwasemen</string>
     <string name="hql_cc_find">Claxon en lichten</string>
+    <string name="hql_cc_windows_open">Ramen openen</string>
+    <string name="hql_cc_windows_half">Ramen half openen</string>
+    <string name="hql_cc_windows_vent">Ramen op een kier zetten</string>
+    <string name="hql_cc_windows_close">Ramen sluiten</string>
     <string name="hql_cc_disabled_title">Opdrachten aan de auto staan uit</string>
     <string name="hql_cc_disabled_text">Zet ze aan in ⚙ › Auto › Autogegevens, met de pincode van de auto opgeslagen.</string>
     <string name="hql_cc_open_settings">Instellingen openen</string>

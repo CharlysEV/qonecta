@@ -756,7 +756,7 @@ final class CarUi {
                     ? radioMini.getLayoutParams().height + 6 : 0);
             buttonHeight = navButtonHeight(CarStyle.uiScale(), false, height - 40 - footer, buttons);
         }
-        int iconSz = panelIconSize(buttonHeight, rail);
+        int iconSz = panelIconSize(buttonHeight, rail, CarStyle.uiScale());
         for (LinearLayout button : labelledButtons()) {
             LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) button.getLayoutParams();
             if (lp.height != buttonHeight) {
@@ -778,7 +778,17 @@ final class CarUi {
 
     /** Puro: lado de la ficha de icono (px) dentro de un botón de buttonHeight px, dejando aire para el halo activo. */
     static int panelIconSize(int buttonHeight, boolean rail) {
-        return Math.max(30, Math.min(rail ? 50 : 48, buttonHeight - (rail ? 12 : 16)));
+        return panelIconSize(buttonHeight, rail, 1f);
+    }
+
+    /**
+     * Puro: como panelIconSize(buttonHeight, rail), con la escala de la interfaz. Reducida (scale < 1, el T03) los
+     * iconos se quedaban en 50 px del lienzo, unos 30 de la pantalla, aunque el botón midiera 80: demasiado pequeños
+     * (#171). Ahí llenan el botón: hasta 72 en la barra (mide 96 de ancho) y 60 en el panel completo.
+     */
+    static int panelIconSize(int buttonHeight, boolean rail, float scale) {
+        if (scale >= 1f || scale <= 0f) return Math.max(30, Math.min(rail ? 50 : 48, buttonHeight - (rail ? 12 : 16)));
+        return Math.max(30, Math.min(rail ? 72 : 60, buttonHeight - 8));
     }
 
     private static void resizeButtonIcon(LinearLayout button, int iconSz) {

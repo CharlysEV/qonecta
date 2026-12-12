@@ -194,6 +194,10 @@
     <string name="hql_cc_climate_off">Apagar el clima</string>
     <string name="hql_cc_defrost">Desempañar</string>
     <string name="hql_cc_find">Pitar y luces</string>
+    <string name="hql_cc_windows_open">Abrir las ventanillas</string>
+    <string name="hql_cc_windows_half">Abrir las ventanillas a la mitad</string>
+    <string name="hql_cc_windows_vent">Abrir un poco las ventanillas</string>
+    <string name="hql_cc_windows_close">Cerrar las ventanillas</string>
     <string name="hql_cc_disabled_title">Órdenes al coche desactivadas</string>
     <string name="hql_cc_disabled_text">Actívalas en ⚙ › Coche › Datos del coche, con el PIN del coche guardado.</string>
     <string name="hql_cc_open_settings">Abrir ajustes</string>

@@ -9,16 +9,16 @@ import java.util.regex.Pattern;
 
 /**
  * Una orden al coche por la nube de Leapmotor (widget «Coche» y voz): cerrar, abrir, maletero, clima, desempañar,
- * apagar el clima, localizar y desbloquear el cable de carga. Los cmdId y cuerpos son los documentados por
+ * apagar el clima, localizar, desbloquear el cable de carga y ventanillas (#168). Los cmdId y cuerpos son los documentados por
  * leapmotor-api (markoceri, AGPL-3.0, docs/api.md «Remote Commands»); el del cable, por leapmotor-ha (kerniger, MIT).
- * Abrir el coche, el maletero y soltar el cable piden confirmación (por si la voz entiende mal).
+ * Abrir el coche, el maletero, las ventanillas y soltar el cable piden confirmación (por si la voz entiende mal).
  *
  * Calentar la batería (BATTERY_HEAT_ON/OFF, orden 160 de leapmotor-mate y leapmotor-ha) no sale del widget ni de la voz:
  * la manda sola «Batería caliente para el cargador» (BatteryHeat) antes de una parada de carga rápida.
  */
 final class CarCommand {
     enum Kind { LOCK, UNLOCK, TRUNK_OPEN, TRUNK_CLOSE, CLIMATE_ON, CLIMATE_OFF, DEFROST, FIND, CABLE_UNLOCK, BATTERY_HEAT_ON,
-        BATTERY_HEAT_OFF }
+        BATTERY_HEAT_OFF, WINDOWS_OPEN, WINDOWS_CLOSE }
 
     /** Clima: automático (el coche decide), frío o calefacción. */
     enum Mode { AUTO, COLD, HEAT }
@@ -32,6 +32,8 @@ final class CarCommand {
     final int tempC;
     /** Clima: el modo. */
     final Mode mode;
+    /** Ventanillas: cuánto se abren (%): del todo 100, a la mitad 50, un poco 20 (#168). */
+    final int openPct;
 
     CarCommand(Kind kind) {
         this(kind, TEMP_DEFAULT, Mode.AUTO);
@@ -42,14 +44,38 @@ final class CarCommand {
     }
 
     CarCommand(Kind kind, int tempC, Mode mode) {
+        this(kind, tempC, mode, 100);
+    }
+
+    private CarCommand(Kind kind, int tempC, Mode mode, int openPct) {
         this.kind = kind;
         this.tempC = Math.max(TEMP_MIN, Math.min(TEMP_MAX, tempC));
         this.mode = mode == null ? Mode.AUTO : mode;
+        this.openPct = Math.max(0, Math.min(100, openPct));
+    }
+
+    /** Abrir las ventanillas un pct % (100 del todo, 50 a la mitad, 20 un poco). */
+    static CarCommand windowsOpen(int pct) {
+        return new CarCommand(Kind.WINDOWS_OPEN, TEMP_DEFAULT, Mode.AUTO, pct);
+    }
+
+    /**
+     * Modelos cuyas ventanillas leen 0-10 y solo mueven el cristal con 2, 5 o 10 (B10 y C10: «5» abre la mitad, «50» o
+     * «100» no hacen nada; #142, un C10 REEV se abrió del todo con «10»). Solo el T03 lee %. Igual que en Companion.
+     */
+    static boolean tenStepWindows(String carType) {
+        return !CarCloudStore.isT03(carType);
+    }
+
+    /** El valor para abrir un pct %: el escalón que mueve el cristal (2/5/10), o el % en un T03. */
+    static String windowValue(String carType, int pct) {
+        if (!tenStepWindows(carType)) return Integer.toString(pct);
+        return pct <= 30 ? "2" : pct <= 70 ? "5" : "10";
     }
 
     /** Lo que se abre pide un toque de confirmación. */
     boolean needsConfirm() {
-        return kind == Kind.UNLOCK || kind == Kind.TRUNK_OPEN || kind == Kind.CABLE_UNLOCK;
+        return kind == Kind.UNLOCK || kind == Kind.TRUNK_OPEN || kind == Kind.CABLE_UNLOCK || kind == Kind.WINDOWS_OPEN;
     }
 
     String cmdId() {
@@ -67,6 +93,9 @@ final class CarCommand {
             case BATTERY_HEAT_ON:
             case BATTERY_HEAT_OFF:
                 return LeapApi.CMD_BATTERY_HEAT;
+            case WINDOWS_OPEN:
+            case WINDOWS_CLOSE:
+                return LeapApi.CMD_WINDOWS;
             default:
                 return LeapApi.CMD_CLIMATE;
         }
@@ -94,6 +123,10 @@ final class CarCommand {
                 return "{\"value\":\"ptcon\"}";
             case BATTERY_HEAT_OFF:
                 return "{\"value\":\"ptcoff\"}";
+            case WINDOWS_OPEN:
+                return "{\"value\":\"" + windowValue(carType, openPct) + "\"}";
+            case WINDOWS_CLOSE:
+                return "{\"value\":\"0\"}";
             case DEFROST:
                 return climate("in", "hot", 32, 7, 1);
             case CLIMATE_OFF:
@@ -145,6 +178,11 @@ final class CarCommand {
                 return Str.get(R.string.hql_cc_battery_heat_on);
             case BATTERY_HEAT_OFF:
                 return Str.get(R.string.hql_cc_battery_heat_off);
+            case WINDOWS_OPEN:
+                return Str.get(openPct >= 100 ? R.string.hql_cc_windows_open
+                        : openPct >= 50 ? R.string.hql_cc_windows_half : R.string.hql_cc_windows_vent);
+            case WINDOWS_CLOSE:
+                return Str.get(R.string.hql_cc_windows_close);
             default:
                 return Str.get(mode == Mode.COLD ? R.string.hql_cc_climate_cold : mode == Mode.HEAT ? R.string.hql_cc_climate_heat
                         : R.string.hql_cc_climate_on, tempC);
@@ -154,6 +192,7 @@ final class CarCommand {
     /** Para el log (sin traducir). */
     @Override
     public String toString() {
+        if (kind == Kind.WINDOWS_OPEN) return "WINDOWS_OPEN " + openPct + " %";
         return kind == Kind.CLIMATE_ON ? "CLIMATE_ON " + mode + " " + tempC + " °C" : kind.name();
     }
 
@@ -227,6 +266,19 @@ final class CarCommand {
                 && has(t, " desbloque", " suelta", " soltar", " libera", " quita", " unlock", " release",
                 " sblocca", " rilascia", " stacca", " entriegel", " freigeb", " entsperr", " losen", " solta", " liberta")) {
             return new CarCommand(Kind.CABLE_UNLOCK);
+        }
+        // #168: las ventanillas, del todo, a la mitad o un poco («ventila»).
+        if (has(t, " ventanill", " ventana", " cristal", " window", " finestrin", " finestr", " fenster", " vidro",
+                " vidros", " janela")) {
+            boolean up = has(t, " sube", " subir", " roll up", " raise", " alza", " solleva", " hoch", " sobe", " subir");
+            boolean down = has(t, " baja", " bajar", " roll down", " lower", " abbassa", " runter", " baixa", " baixar");
+            if (close || (up && !down)) return new CarCommand(Kind.WINDOWS_CLOSE);
+            if (down) open = true;
+            boolean vent = has(t, " ventila", " un poco", " poquito", " a bit", " a little", " crack", " vent ",
+                    " un po", " arieggia", " spiraglio", " etwas", " bisschen", " spalt", " luften", " lueften",
+                    " um pouco", " pouco", " areja");
+            boolean half = has(t, " mitad", " medio", " half", " meta", " mezz", " halb", " meio", " metade");
+            if (open || vent || half) return windowsOpen(vent ? 20 : half ? 50 : 100);
         }
         if (has(t, " maleter", " porton", " trunk", " boot ", " tailgate",
                 " bagagliaio", " baule", " portellone", " kofferraum", " heckklappe", " porta malas", " bagageira")) {

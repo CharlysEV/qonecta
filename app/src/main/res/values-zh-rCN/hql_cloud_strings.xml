@@ -194,6 +194,10 @@
     <string name="hql_cc_climate_off">关闭空调</string>
     <string name="hql_cc_defrost">除雾</string>
     <string name="hql_cc_find">鸣笛和闪灯</string>
+    <string name="hql_cc_windows_open">打开车窗</string>
+    <string name="hql_cc_windows_half">车窗开一半</string>
+    <string name="hql_cc_windows_vent">车窗开一条缝</string>
+    <string name="hql_cc_windows_close">关闭车窗</string>
     <string name="hql_cc_disabled_title">车辆指令已关闭</string>
     <string name="hql_cc_disabled_text">请在 ⚙ › 车辆 › 车辆数据 中开启，并保存车辆 PIN。</string>
     <string name="hql_cc_open_settings">打开设置</string>

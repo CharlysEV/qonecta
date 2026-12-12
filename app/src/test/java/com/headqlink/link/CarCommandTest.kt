@@ -98,7 +98,7 @@ class CarCommandTest {
 
     @Test
     fun onlyTheseCommandsCanBeSent() {
-        assertEquals(listOf("110", "120", "130", "170", "192", "190", "160"), LeapApi.COMMANDS)
+        assertEquals(listOf("110", "120", "130", "170", "192", "190", "160", "230"), LeapApi.COMMANDS)
     }
 
     @Test
@@ -182,5 +182,32 @@ class CarCommandTest {
         assertEquals(CarCommand.Kind.CABLE_UNLOCK, kind("Ladekabel entriegeln"))
         // El castellano no cambia: «fecha» no es una orden.
         assertEquals(null, kind("qué fecha es hoy"))
+    }
+
+    @Test
+    fun windowsByVoice() {
+        // #168: abrir pide confirmación; cerrar va directo.
+        val open = CarCommand.parse("abre las ventanillas")!!
+        assertEquals(CarCommand.Kind.WINDOWS_OPEN, open.kind)
+        assertEquals(100, open.openPct)
+        assertTrue(open.needsConfirm())
+        assertEquals("230", open.cmdId())
+        assertEquals("{\"value\":\"10\"}", open.content("C10", Double.NaN))
+        assertEquals("{\"value\":\"100\"}", open.content("T03", Double.NaN))
+        val close = CarCommand.parse("chiudi i finestrini")!!
+        assertEquals(CarCommand.Kind.WINDOWS_CLOSE, close.kind)
+        assertEquals("{\"value\":\"0\"}", close.content("C10", Double.NaN))
+        assertEquals(false, close.needsConfirm())
+        assertEquals(50, CarCommand.parse("apri i finestrini a metà")!!.openPct)
+        assertEquals("{\"value\":\"5\"}", CarCommand.parse("Fenster halb öffnen")!!.content("B10", Double.NaN))
+        assertEquals(20, CarCommand.parse("ventila un po' i finestrini")!!.openPct)
+        assertEquals(CarCommand.Kind.WINDOWS_OPEN, kind("baja las ventanillas"))
+        assertEquals(CarCommand.Kind.WINDOWS_CLOSE, kind("sube las ventanillas"))
+        assertEquals(CarCommand.Kind.WINDOWS_CLOSE, kind("close the windows"))
+        assertEquals(CarCommand.Kind.WINDOWS_OPEN, kind("abre os vidros"))
+        // Lo de antes sigue igual.
+        assertEquals(CarCommand.Kind.UNLOCK, kind("apri l'auto"))
+        assertEquals(CarCommand.Kind.LOCK, kind("chiudi l'auto"))
+        assertEquals(CarCommand.Kind.DEFROST, kind("desempaña la luna"))
     }
 }

@@ -194,6 +194,10 @@
     <string name="hql_cc_climate_off">Éteindre la clim</string>
     <string name="hql_cc_defrost">Désembuer</string>
     <string name="hql_cc_find">Klaxon et feux</string>
+    <string name="hql_cc_windows_open">Ouvrir les vitres</string>
+    <string name="hql_cc_windows_half">Ouvrir les vitres à moitié</string>
+    <string name="hql_cc_windows_vent">Entrouvrir les vitres</string>
+    <string name="hql_cc_windows_close">Fermer les vitres</string>
     <string name="hql_cc_disabled_title">Commandes de la voiture désactivées</string>
     <string name="hql_cc_disabled_text">Activez-les dans ⚙ › Voiture › Données de la voiture, avec le code PIN enregistré.</string>
     <string name="hql_cc_open_settings">Ouvrir les réglages</string>

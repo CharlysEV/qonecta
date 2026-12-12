@@ -194,6 +194,10 @@
     <string name="hql_cc_climate_off">Klima ausschalten</string>
     <string name="hql_cc_defrost">Enteisen</string>
     <string name="hql_cc_find">Hupe und Licht</string>
+    <string name="hql_cc_windows_open">Fenster öffnen</string>
+    <string name="hql_cc_windows_half">Fenster halb öffnen</string>
+    <string name="hql_cc_windows_vent">Fenster einen Spalt öffnen</string>
+    <string name="hql_cc_windows_close">Fenster schließen</string>
     <string name="hql_cc_disabled_title">Befehle an das Auto sind aus</string>
     <string name="hql_cc_disabled_text">Schalte sie in ⚙ › Auto › Fahrzeugdaten ein, mit gespeicherter Auto-PIN.</string>
     <string name="hql_cc_open_settings">Einstellungen öffnen</string>

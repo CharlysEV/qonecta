@@ -105,9 +105,15 @@ final class LeapApi {
      * de leapmotor-mate y leapmotor-ha (MIT). Sin probar aún en el coche; el que no la tiene contesta «No such permission».
      */
     static final String CMD_BATTERY_HEAT = "160";
+    /**
+     * Las ventanillas (#168): {"value":"0"} las cierra; para abrir, B10 y C10 leen 0-10 y solo mueven el cristal con 2, 5
+     * o 10, el T03 lee %. De Companion (#142, leapmotor-ha discussion #47).
+     */
+    static final String CMD_WINDOWS = "230";
     /** Las únicas órdenes que se mandan. */
     static final List<String> COMMANDS = Collections.unmodifiableList(java.util.Arrays.asList(
-            CMD_LOCK, CMD_FIND, CMD_TRUNK, CMD_CLIMATE, CMD_CHARGE_CABLE, CMD_CHARGE_PLAN, CMD_BATTERY_HEAT));
+            CMD_LOCK, CMD_FIND, CMD_TRUNK, CMD_CLIMATE, CMD_CHARGE_CABLE, CMD_CHARGE_PLAN, CMD_BATTERY_HEAT,
+            CMD_WINDOWS));
 
     /** true si la ruta es una de las de lectura (el estado, con el modelo detrás: /status/get/c10). */
     static boolean allowed(String path) {

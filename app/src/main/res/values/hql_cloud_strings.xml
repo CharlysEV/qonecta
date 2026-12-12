@@ -194,6 +194,10 @@
     <string name="hql_cc_climate_off">Turn off climate</string>
     <string name="hql_cc_defrost">Defrost</string>
     <string name="hql_cc_find">Horn and lights</string>
+    <string name="hql_cc_windows_open">Open the windows</string>
+    <string name="hql_cc_windows_half">Open the windows halfway</string>
+    <string name="hql_cc_windows_vent">Open the windows a little</string>
+    <string name="hql_cc_windows_close">Close the windows</string>
     <string name="hql_cc_disabled_title">Car commands are off</string>
     <string name="hql_cc_disabled_text">Turn them on in ⚙ › Car › Car data, with the car PIN saved.</string>
     <string name="hql_cc_open_settings">Open settings</string>
