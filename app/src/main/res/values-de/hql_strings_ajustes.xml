@@ -12,6 +12,11 @@
     <string name="hql_aj_ui_scale_auto">Automatisch (%1$d %% im T03)</string>
     <string name="hql_aj_percent">%1$d %%</string>
     <string name="hql_aj_ui_scale_help">Größe der Qonecta+-Oberfläche (Leiste und eigene Bildschirme) auf dem Fahrzeugbildschirm, nur bei Auto erweitert. Automatisch: unverändert im C10 und kleiner auf kleinen Bildschirmen wie dem des T03. Gilt nach dem erneuten Verbinden.</string>
+    <string name="hql_aj_rail_icons">Symbolgröße der Seitenleiste</string>
+    <string name="hql_aj_rail_icons_0">Normal</string>
+    <string name="hql_aj_rail_icons_1">Groß</string>
+    <string name="hql_aj_rail_icons_2">Sehr groß</string>
+    <string name="hql_aj_rail_icons_help">Größe der Symbole in der Seitenleiste auf dem Fahrzeugbildschirm, nur bei Auto erweitert. Mit größeren Symbolen wird die Leiste breiter; passen nicht alle Tasten hinein, die Leiste nach oben oder unten schieben. Gilt sofort.</string>
     <string name="hql_aj_ext_only">Nur bei Auto erweitert</string>
     <string name="hql_aj_panel_help">Farbe, Transparenz und Tasten der Leiste wählst du in den Einstellungen auf dem Fahrzeugbildschirm.</string>
     <string name="hql_aj_keep_screen">Bildschirm anlassen</string>

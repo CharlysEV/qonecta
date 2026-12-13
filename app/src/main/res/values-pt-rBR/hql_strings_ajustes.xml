@@ -12,6 +12,11 @@
     <string name="hql_aj_ui_scale_auto">Automático (%1$d %% no T03)</string>
     <string name="hql_aj_percent">%1$d %%</string>
     <string name="hql_aj_ui_scale_help">O tamanho da interface do Qonecta+ (painel e telas próprias) na tela do carro, só no Auto estendido. Automático: igual no C10 e menor em telas pequenas como a do T03. Aplica-se ao reconectar.</string>
+    <string name="hql_aj_rail_icons">Tamanho dos ícones da barra</string>
+    <string name="hql_aj_rail_icons_0">Normal</string>
+    <string name="hql_aj_rail_icons_1">Grande</string>
+    <string name="hql_aj_rail_icons_2">Muito grande</string>
+    <string name="hql_aj_rail_icons_help">O tamanho dos ícones da barra lateral na tela do carro, só no Auto estendido. Maiores, a barra fica mais larga; se os botões não couberem todos, deslize a barra para cima ou para baixo. Vale na hora.</string>
     <string name="hql_aj_ext_only">Só no Auto estendido</string>
     <string name="hql_aj_panel_help">A cor, a transparência e os botões do painel são escolhidos em Configurações na tela do carro.</string>
     <string name="hql_aj_keep_screen">Manter a tela ligada</string>

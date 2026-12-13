@@ -12,6 +12,11 @@
     <string name="hql_aj_ui_scale_auto">自动（T03 上为 %1$d %%）</string>
     <string name="hql_aj_percent">%1$d %%</string>
     <string name="hql_aj_ui_scale_help">Qonecta+ 界面（面板及其自有页面）在车机屏幕上的大小，仅限 Auto 扩展模式。自动：在 C10 上保持原样，在 T03 等小屏幕上缩小。重新连接后生效。</string>
+    <string name="hql_aj_rail_icons">侧边栏图标大小</string>
+    <string name="hql_aj_rail_icons_0">标准</string>
+    <string name="hql_aj_rail_icons_1">大</string>
+    <string name="hql_aj_rail_icons_2">特大</string>
+    <string name="hql_aj_rail_icons_help">车机屏幕侧边栏图标的大小，仅限 Auto 扩展模式。图标越大，侧边栏越宽；按钮放不下时，可上下滑动侧边栏。立即生效。</string>
     <string name="hql_aj_ext_only">仅限 Auto 扩展模式</string>
     <string name="hql_aj_panel_help">面板的颜色、透明度和按钮请在车机屏幕的“设置”中选择。</string>
     <string name="hql_aj_keep_screen">保持屏幕常亮</string>

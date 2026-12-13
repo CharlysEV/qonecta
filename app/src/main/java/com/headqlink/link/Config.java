@@ -1252,6 +1252,21 @@ final class Config {
         sp.edit().putInt(UI_SCALE, pct).apply();
     }
 
+    /**
+     * Tamaño de los iconos de la barra lateral del coche (#171): 0 normal, 1 grande, 2 muy grande. Más grandes, la
+     * barra es más ancha y sus botones más altos; si no caben todos, la barra se desliza (CarUi.railWidth).
+     */
+    static final String RAIL_ICONS = "rail_icons";
+    static final int[] RAIL_ICONS_CHOICES = {0, 1, 2};
+
+    int railIcons() {
+        return Math.max(0, Math.min(2, sp.getInt(RAIL_ICONS, 0)));
+    }
+
+    void setRailIcons(int level) {
+        sp.edit().putInt(RAIL_ICONS, Math.max(0, Math.min(2, level))).apply();
+    }
+
     /** Transparencia del panel (0-100): cuanta más, más se funde con el negro de la pantalla. */
     static final String PANEL_ALPHA = "panel_alpha";
 

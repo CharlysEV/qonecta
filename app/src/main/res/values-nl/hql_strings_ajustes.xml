@@ -12,6 +12,11 @@
     <string name="hql_aj_ui_scale_auto">Automatisch (%1$d %% in de T03)</string>
     <string name="hql_aj_percent">%1$d %%</string>
     <string name="hql_aj_ui_scale_help">De grootte van de Qonecta+-interface (paneel en eigen schermen) op het autoscherm, alleen bij Android Auto uitgebreid. Automatisch: ongewijzigd in de C10 en kleiner op kleine schermen zoals dat van de T03. Geldt na opnieuw verbinden.</string>
+    <string name="hql_aj_rail_icons">Grootte van de pictogrammen in de balk</string>
+    <string name="hql_aj_rail_icons_0">Normaal</string>
+    <string name="hql_aj_rail_icons_1">Groot</string>
+    <string name="hql_aj_rail_icons_2">Extra groot</string>
+    <string name="hql_aj_rail_icons_help">De grootte van de pictogrammen in de zijbalk op het autoscherm, alleen bij Android Auto uitgebreid. Met grotere pictogrammen wordt de balk breder; passen niet alle knoppen, schuif de balk dan omhoog of omlaag. Werkt meteen.</string>
     <string name="hql_aj_ext_only">Alleen bij Android Auto uitgebreid</string>
     <string name="hql_aj_panel_help">De kleur, transparantie en knoppen van het paneel kies je in Instellingen op het autoscherm.</string>
     <string name="hql_aj_keep_screen">Scherm aan houden</string>

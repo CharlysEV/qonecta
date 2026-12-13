@@ -82,6 +82,53 @@ class PanelIconsTest {
         assertFalse(CarUi.panelIconSize(48, false) > 48)
     }
 
+    /** #171: «Tamaño de los iconos de la barra» en Ajustes: Normal no cambia nada; Grande y Muy grande, en cualquier coche. */
+    @Test
+    fun chosenIconSizeWidensTheRailAndGrowsButtonsAndIcons() {
+        // Normal: exactamente lo de siempre.
+        assertEquals(96, CarUi.railWidth(0))
+        assertEquals(CarUi.panelIconSize(72, true, 1f), CarUi.panelIconSize(72, true, 1f, 0))
+        assertEquals(CarUi.panelIconSize(65, true, 0.6f), CarUi.panelIconSize(65, true, 0.6f, 0))
+        assertEquals(CarUi.navButtonHeight(1f, true, 660, 10), CarUi.navButtonHeight(1f, true, 660, 10, 0))
+        assertEquals(CarUi.navButtonHeight(0.6f, false, 720, 10), CarUi.navButtonHeight(0.6f, false, 720, 10, 0))
+        for (level in 1..2) {
+            val rail = CarUi.railWidth(level)
+            assertTrue(rail > CarUi.railWidth(level - 1))
+            for (scale in floatArrayOf(1f, 0.6f)) {
+                // No se encogen aunque no quepan (10 botones en 300 px): la lista se desliza.
+                val h = CarUi.navButtonHeight(scale, true, 300, 10, level)
+                assertEquals(h, CarUi.navButtonHeight(scale, true, 5000, 10, level))
+                val icon = CarUi.panelIconSize(h, true, scale, level)
+                // Más grande que el mayor de «Normal» (72, en el T03) y dentro de la barra con su margen (12 por lado).
+                assertTrue(icon > CarUi.panelIconSize(h, true, scale, level - 1))
+                assertTrue(icon > 72)
+                assertTrue(icon <= rail - 24)
+                assertTrue(icon <= h - 12)
+                // En el T03 (al 60 %) el botón sigue pasando del mínimo táctil de 48 px de pantalla.
+                assertTrue(h * scale >= CarStyle.MIN_TOUCH_PX)
+                // El panel desplegado: iconos mayores también, sin salirse del botón.
+                val full = CarUi.navButtonHeight(scale, false, 300, 10, level)
+                assertTrue(CarUi.panelIconSize(full, false, scale, level) > CarUi.panelIconSize(80, false, scale, 0))
+                assertTrue(CarUi.panelIconSize(full, false, scale, level) <= full - 12)
+            }
+        }
+        assertEquals(88, CarUi.panelIconSize(100, true, 0.6f, 1))
+        assertEquals(112, CarUi.panelIconSize(124, true, 1f, 2))
+        // Un botón más bajo de lo previsto nunca recorta el icono.
+        assertEquals(48, CarUi.panelIconSize(60, true, 1f, 2))
+    }
+
+    /** Con iconos grandes la lista de la barra se desliza: el botón activo queda a la vista con el menor movimiento. */
+    @Test
+    fun activeButtonIsScrolledIntoView() {
+        // Ya se ve entero: no se mueve.
+        assertEquals(40, CarUi.navScrollFor(100, 224, 40, 400))
+        // Cortado por abajo: sube lo justo. Cortado por arriba: baja lo justo.
+        assertEquals(224, CarUi.navScrollFor(500, 624, 0, 400))
+        assertEquals(100, CarUi.navScrollFor(100, 224, 300, 400))
+        assertEquals(0, CarUi.navScrollFor(0, 124, 90, 400))
+    }
+
     /** #171: en el T03 (interfaz al 60 %) los iconos de la barra llenan el botón en vez de quedarse en 50 px. */
     @Test
     fun iconsGrowOnTheScaledDownInterface() {

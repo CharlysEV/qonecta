@@ -216,6 +216,9 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
         View scale = row(Str.get(R.string.hql_aj_ui_scale), () -> uiScaleLabel(cfg.uiScalePercent()));
         scale.setOnClickListener(v -> pickUiScale());
         visibleWhen(scale, this::extended);
+        View icons = row(Str.get(R.string.hql_aj_rail_icons), () -> railIconsLabel(cfg.railIcons()));
+        icons.setOnClickListener(v -> pickRailIcons());
+        visibleWhen(icons, this::extended);
         switchRow(Str.get(R.string.hql_autohide_panel), this::extOnlyNote, cfg::panelAutoHide, on -> {
             cfg.putBool(Config.PANEL_AUTOHIDE, on);
             L.i("panel lateral: ocultarse solo " + (on ? "sí" : "no"));
@@ -735,6 +738,19 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
                 });
     }
 
+    private void pickRailIcons() {
+        int[] choices = Config.RAIL_ICONS_CHOICES;
+        CharSequence[] items = new CharSequence[choices.length];
+        for (int i = 0; i < items.length; i++) items[i] = railIconsLabel(choices[i]);
+        choose(Str.get(R.string.hql_aj_rail_icons), items, SettingsRows.indexOf(choices, cfg.railIcons()),
+                Str.get(R.string.hql_aj_rail_icons_help), i -> {
+                    cfg.setRailIcons(choices[i]);
+                    L.i("iconos de la barra: " + (choices[i] >= 2 ? "muy grandes" : choices[i] == 1 ? "grandes" : "normales"));
+                    // Sin reconectar: la barra cambia de ancho y Android Auto se recoloca.
+                    CarUi.applyRailIcons(choices[i]);
+                });
+    }
+
     private void pickCarWait() {
         // «Esperar al coche»: una opción por minuto de Config.CAR_WAIT_CHOICES; la de por defecto, marcada.
         int[] choices = Config.CAR_WAIT_CHOICES;
@@ -807,6 +823,12 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
 
     private static String uiScaleLabel(int pct) {
         return pct <= 0 ? Str.get(R.string.hql_aj_ui_scale_auto, SettingsRows.uiScaleAutoT03()) : Str.get(R.string.hql_aj_percent, pct);
+    }
+
+    /** «Tamaño de los iconos de la barra» (Config.railIcons): Normal, Grande o Muy grande. */
+    static String railIconsLabel(int level) {
+        return Str.get(level >= 2 ? R.string.hql_aj_rail_icons_2 : level == 1 ? R.string.hql_aj_rail_icons_1
+                : R.string.hql_aj_rail_icons_0);
     }
 
     private static String carWaitLabel(int min) {

@@ -12,6 +12,11 @@
     <string name="hql_aj_ui_scale_auto">Automatique (%1$d %% sur la T03)</string>
     <string name="hql_aj_percent">%1$d %%</string>
     <string name="hql_aj_ui_scale_help">La taille de l\'interface de Qonecta+ (panneau et écrans propres) sur l\'écran de la voiture, en Auto étendu uniquement. Automatique : telle quelle sur la C10 et plus petite sur les petits écrans comme celui de la T03. S\'applique à la reconnexion.</string>
+    <string name="hql_aj_rail_icons">Taille des icônes de la barre</string>
+    <string name="hql_aj_rail_icons_0">Normale</string>
+    <string name="hql_aj_rail_icons_1">Grande</string>
+    <string name="hql_aj_rail_icons_2">Très grande</string>
+    <string name="hql_aj_rail_icons_help">La taille des icônes de la barre latérale sur l\'écran de la voiture, uniquement en Auto étendu. Plus grandes, la barre est plus large ; si tous les boutons ne tiennent pas, faites glisser la barre vers le haut ou le bas. S\'applique tout de suite.</string>
     <string name="hql_aj_ext_only">En Auto étendu uniquement</string>
     <string name="hql_aj_panel_help">La couleur, la transparence et les boutons du panneau se choisissent dans Réglages depuis l\'écran de la voiture.</string>
     <string name="hql_aj_keep_screen">Garder l\'écran allumé</string>

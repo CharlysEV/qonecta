@@ -101,6 +101,9 @@ final class CarUi {
     private final List<LinearLayout> haButtons = new ArrayList<>();
     /** Ancho del panel reducido (solo iconos) mientras algo ocupa la pantalla grande. */
     private static final int COMPACT_W = 96;
+    /** «Tamaño de los iconos de la barra» (Config.railIcons: 0 normal, 1 grande, 2 muy grande) y el ancho que da. */
+    private int railIcons;
+    private int railPx = COMPACT_W;
     private boolean compact;
     /**
      * Juego a pantalla completa (Juegos › consola › «Pantalla completa»): ni panel ni barra de iconos, y nuestra pantalla
@@ -391,6 +394,8 @@ final class CarUi {
         this.panelGray = cfg.panelColor();
         this.panelColor = CarTheme.panelColor(panelGray);
         this.autoHide = cfg.panelAutoHide();
+        this.railIcons = cfg.railIcons();
+        this.railPx = railWidth(railIcons);
         // Sesión nueva: sin partir, hasta aceptar otra vez el aviso.
         split = false;
     }
@@ -463,6 +468,24 @@ final class CarUi {
             L.i("CarUi: panel a la " + (right ? "derecha" : "izquierda"));
             if (ui.pres != null) ui.rebuild();
         });
+    }
+
+    /** «Tamaño de los iconos de la barra» (Ajustes): la barra cambia de ancho, la interfaz se rehace y AA se recoloca. */
+    static void applyRailIcons(int level) {
+        CarUi ui = current;
+        if (ui != null) ui.main.post(() -> {
+            if (ui.railIcons == level) return;
+            ui.railIcons = level;
+            ui.railPx = railWidth(level);
+            L.i("CarUi: iconos de la barra " + (level >= 2 ? "muy grandes" : level == 1 ? "grandes" : "normales")
+                    + " (barra de " + ui.railPx + " px)");
+            if (ui.pres != null) ui.rebuild();
+        });
+    }
+
+    /** Puro: ancho de la barra de iconos (px del lienzo) para cada tamaño de iconos: 0 normal, 1 grande, 2 muy grande. */
+    static int railWidth(int level) {
+        return level >= 2 ? 144 : level == 1 ? 120 : COMPACT_W;
     }
 
     /** «Android Auto a la derecha» de la pantalla partida (Ajustes): AA cambia de mitad al momento, sin rehacerse. */
@@ -657,7 +680,7 @@ final class CarUi {
 
     /** Ancho de la barra o del panel tal como se colocan ahora (con la pantalla partida, la barra de iconos). */
     private int layoutPanelW() {
-        return splitActive() ? COMPACT_W : currentPanelW();
+        return splitActive() ? railPx : currentPanelW();
     }
 
     /** Barra de iconos: con una pantalla propia a lo grande (compact) o con el panel minimizado (hidden). */
@@ -666,7 +689,7 @@ final class CarUi {
     }
 
     private int currentPanelW() {
-        return rail() ? COMPACT_W : panelW;
+        return rail() ? railPx : panelW;
     }
 
     /**
@@ -684,7 +707,7 @@ final class CarUi {
      */
     private int sideW() {
         if (immersive) return 0;
-        return panelOverAa() ? COMPACT_W : layoutPanelW();
+        return panelOverAa() ? railPx : layoutPanelW();
     }
 
     /** Recoloca panel y contenido y pone el panel como barra de iconos o completo. */
@@ -747,16 +770,18 @@ final class CarUi {
             railInfo.measure(View.MeasureSpec.makeMeasureSpec(Math.max(1, panelWidth - 24), View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
             int footer = railInfo.getMeasuredHeight() + (hidden ? CarStyle.touch(72) : 0);
-            buttonHeight = navButtonHeight(CarStyle.uiScale(), true, height - 40 - footer, buttons);
+            buttonHeight = navButtonHeight(CarStyle.uiScale(), true, height - 40 - footer, buttons, railIcons);
         } else if (CarStyle.scaled()) {
             // Interfaz reducida (T03): los botones crecen hasta el mínimo táctil si caben (con la batería y la radio).
             battery.measure(View.MeasureSpec.makeMeasureSpec(Math.max(1, panelWidth - 40), View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
             int footer = battery.getMeasuredHeight() + (radioMini != null && radioMini.getVisibility() == View.VISIBLE
                     ? radioMini.getLayoutParams().height + 6 : 0);
-            buttonHeight = navButtonHeight(CarStyle.uiScale(), false, height - 40 - footer, buttons);
+            buttonHeight = navButtonHeight(CarStyle.uiScale(), false, height - 40 - footer, buttons, railIcons);
+        } else if (railIcons > 0) {
+            buttonHeight = navButtonHeight(1f, false, height, buttons, railIcons);
         }
-        int iconSz = panelIconSize(buttonHeight, rail, CarStyle.uiScale());
+        int iconSz = panelIconSize(buttonHeight, rail, CarStyle.uiScale(), railIcons);
         for (LinearLayout button : labelledButtons()) {
             LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) button.getLayoutParams();
             if (lp.height != buttonHeight) {
@@ -791,6 +816,17 @@ final class CarUi {
         return Math.max(30, Math.min(rail ? 72 : 60, buttonHeight - 8));
     }
 
+    /**
+     * Puro: como panelIconSize(buttonHeight, rail, scale), con el tamaño elegido en Ajustes (#171). Normal (0), lo de
+     * siempre. Grande (1) y muy grande (2): 88 y 112 px en la barra (que mide 120 y 144) y 72 y 84 en el panel
+     * completo, en cualquier pantalla; nunca más que el botón menos el aire del halo.
+     */
+    static int panelIconSize(int buttonHeight, boolean rail, float scale, int level) {
+        if (level <= 0) return panelIconSize(buttonHeight, rail, scale);
+        int want = rail ? (level >= 2 ? 112 : 88) : (level >= 2 ? 84 : 72);
+        return Math.max(30, Math.min(want, buttonHeight - 12));
+    }
+
     private static void resizeButtonIcon(LinearLayout button, int iconSz) {
         View icon = button.getChildAt(0);
         if (icon == null) return;
@@ -811,6 +847,16 @@ final class CarUi {
         int fit = avail / Math.max(1, buttons) - 6;
         if (scale >= 1f) return rail ? Math.max(40, Math.min(72, fit)) : 72;
         return Math.max(40, Math.min(CarStyle.touch(scale, 72), fit));
+    }
+
+    /**
+     * Puro: como navButtonHeight(scale, rail, avail, buttons), con el tamaño de iconos elegido en Ajustes (#171). Normal
+     * (0), lo de siempre. Grande y muy grande: el botón que pide ese icono (100 y 124 en la barra, 84 y 96 en el panel
+     * completo) aunque no quepan todos: no se encogen, la lista se desliza.
+     */
+    static int navButtonHeight(float scale, boolean rail, int avail, int buttons, int level) {
+        if (level <= 0) return navButtonHeight(scale, rail, avail, buttons);
+        return rail ? (level >= 2 ? 124 : 100) : (level >= 2 ? 96 : 84);
     }
 
     /** Botón «Partir pantalla» de la barra: solo en las pantallas que lo admiten; marcado con la pantalla partida. */
@@ -986,7 +1032,7 @@ final class CarUi {
      * AA no cambia de tamaño (solo el trozo de nuestra capa que el relay pinta encima).
      */
     private void slidePanel(boolean hide) {
-        int from = slideW >= 0 ? slideW : hidden ? COMPACT_W : panelW;
+        int from = slideW >= 0 ? slideW : hidden ? railPx : panelW;
         stopPanelSlide();
         slideW = from;
         if (!hide) {
@@ -997,8 +1043,8 @@ final class CarUi {
         clipPanel(from);
         slideHide = hide;
         slideFrom = from;
-        slideTo = hide ? COMPACT_W : panelW;
-        slideMs = Math.max(60, PANEL_SLIDE_MS * Math.abs(slideTo - from) / Math.max(1, panelW - COMPACT_W));
+        slideTo = hide ? railPx : panelW;
+        slideMs = Math.max(60, PANEL_SLIDE_MS * Math.abs(slideTo - from) / Math.max(1, panelW - railPx));
         slideStart = SystemClock.uptimeMillis();
         sliding = true;
         main.post(slideTick);
@@ -1343,7 +1389,7 @@ final class CarUi {
             int a;
             // Panel minimizado: deslizar hacia la derecha desde la barra lo despliega (con un juego a pantalla completa no
             // hay barra: ese borde es del juego).
-            boolean atEdge = panelRight ? x > width - COMPACT_W : x < COMPACT_W;
+            boolean atEdge = panelRight ? x > width - railPx : x < railPx;
             if (action == 1) swipeX = hidden && !immersive && atEdge ? x : -1;
             if (action == 3 && swipeX >= 0 && (panelRight ? swipeX - x : x - swipeX) > 70) {
                 swipeX = -1;
@@ -2236,6 +2282,8 @@ final class CarUi {
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         scroll.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        // Al cambiar de alto (barra o panel, iconos más grandes), el botón de la pantalla abierta sigue a la vista.
+        scroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> showActiveNav());
         // Peso 1: ocupa lo que dejan «Ajustes» y el pie; si la lista es más corta, el hueco queda abajo (como el spacer).
         // El hueco de 6 entre el último botón de la lista y «Ajustes» lo daba el margen inferior de ese botón; dentro
         // de la lista ya no separa, así que va en la propia lista.
@@ -2933,6 +2981,31 @@ final class CarUi {
         }
         if (expand instanceof ImageView) updateIconTile((ImageView) expand, false, false, dark);
         if (radioMini != null) radioMini.setBackground(CarStyle.round(CarStyle.lighter(panelColor, 14), 24));
+        if (panelScroll != null) panelScroll.post(this::showActiveNav);
+    }
+
+    /**
+     * Con los iconos grandes (#171) no caben todos los botones y la lista se desliza: el de la pantalla abierta, a la
+     * vista. Con el tamaño normal no se toca nada (la lista cabe o se queda donde la dejó el dedo, como siempre).
+     */
+    private void showActiveNav() {
+        android.widget.ScrollView scroll = panelScroll;
+        if (scroll == null || railIcons <= 0 || screenName == null || scroll.getHeight() <= 0) return;
+        for (LinearLayout b : navButtons) {
+            // «Ajustes» va fuera de la lista (fijo abajo): siempre se ve.
+            if (!screenName.equals(b.getTag()) || !(b.getParent() instanceof View)
+                    || ((View) b.getParent()).getParent() != scroll) continue;
+            int y = navScrollFor(b.getTop(), b.getBottom(), scroll.getScrollY(), scroll.getHeight());
+            if (y != scroll.getScrollY()) scroll.scrollTo(0, y);
+            return;
+        }
+    }
+
+    /** Puro: adónde desplazar una lista de alto view (ahora en scrollY) para que se vea entero lo que va de top a bottom. */
+    static int navScrollFor(int top, int bottom, int scrollY, int view) {
+        if (top < scrollY) return Math.max(0, top);
+        if (bottom > scrollY + view) return Math.max(0, bottom - view);
+        return scrollY;
     }
 
     /** La última pantalla que se vio junto a AA con la pantalla partida: «Auto» vuelve a ella (AA no cambia de tamaño). */
@@ -2997,7 +3070,7 @@ final class CarUi {
         if (factory != null) {
             screen = factory.get();
             // Con la pantalla partida, la sección Coche se dibuja ancha y se escala (ver narrowScale).
-            contentScale = split && splitCapable(name) ? narrowScale(name, width - COMPACT_W - splitAaWidth(width, height, COMPACT_W, dpi)) : 1f;
+            contentScale = split && splitCapable(name) ? narrowScale(name, width - railPx - splitAaWidth(width, height, railPx, dpi)) : 1f;
             View v;
             try {
                 v = screen.create(host);

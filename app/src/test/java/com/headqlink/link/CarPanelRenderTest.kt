@@ -62,6 +62,10 @@ class CarPanelRenderTest {
         CW = UiScale.canvas(W, scale)
         CH = UiScale.canvas(H, scale)
         // Con su escala, como en el coche: los mínimos de tamaño (CarStyle.touch, textPx) cuentan en la pantalla pequeña.
+        // Con -PpreviewRailIcons=1 o 2, la barra con los iconos «Grande» o «Muy grande» (#171).
+        val railAsked = (System.getProperty("hql.preview.railIcons") ?: "").toIntOrNull()
+        val railIcons = railAsked ?: 0
+        com.headqlink.link.Config(act).setRailIcons(railIcons)
         val ui = CarUi(act, CW, CH, 320, 200, scale) { }
         try {
             val container = FrameLayout(act)
@@ -80,6 +84,16 @@ class CarPanelRenderTest {
                 ui.showForPreview(shot.screen)
                 idle(shot.waitMs)
                 save(root, File(dir, shot.name + suffix + ".png"))
+                if (railAsked != null) {
+                    // Y con el panel minimizado: la barra de iconos, que es lo que cambia ese ajuste.
+                    val hide = CarUi::class.java.getDeclaredMethod("setHidden", Boolean::class.javaPrimitiveType)
+                        .apply { isAccessible = true }
+                    hide.invoke(ui, true)
+                    idle(800)
+                    save(root, File(dir, shot.name + "_barra" + suffix + ".png"))
+                    hide.invoke(ui, false)
+                    idle(800)
+                }
             }
         } finally {
             ui.stop()

@@ -405,6 +405,7 @@ final class SettingsScreen implements CarScreen {
             CarUi.applySplitAaRight(on);
         }));
         col.addView(ui, cardLp());
+        col.addView(railIconsCard(c), cardLp());
 
         LinearLayout color = card(c, Str.get(R.string.hql_panel_color));
         color.addView(panelColorRow(c));
@@ -413,6 +414,42 @@ final class SettingsScreen implements CarScreen {
         LinearLayout buttons = card(c, Str.get(R.string.hql_panel_buttons));
         buttons.addView(panelButtonsRows(c));
         col.addView(buttons, cardLp());
+    }
+
+    /**
+     * «Tamaño de los iconos de la barra» (#171): Normal, Grande o Muy grande. Se aplica al tocar: la barra cambia de ancho
+     * y la interfaz se rehace (CarUi.applyRailIcons), así que la opción elegida se marca al crear la tarjeta.
+     */
+    private View railIconsCard(Context c) {
+        LinearLayout card = card(c, Str.get(R.string.hql_aj_rail_icons));
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(0, 14, 0, 4);
+        int now = cfg.railIcons();
+        int[] choices = Config.RAIL_ICONS_CHOICES;
+        for (int i = 0; i < choices.length; i++) {
+            int level = choices[i];
+            boolean sel = now == level;
+            TextView p = CarStyle.pill(c, (sel ? "✓ " : "") + SettingsActivity.railIconsLabel(level));
+            p.setPadding(16, 22, 16, 22);
+            twoLinesIfScaled(p);
+            p.setGravity(Gravity.CENTER);
+            p.setBackground(sel ? CarStyle.accent(28) : CarStyle.round(CarStyle.PILL_BG, 28));
+            p.setTextColor(sel ? CarStyle.ON_ACCENT : CarStyle.TEXT);
+            p.setOnClickListener(v -> {
+                if (cfg.railIcons() == level) return;
+                cfg.setRailIcons(level);
+                CarUi.applyRailIcons(level);
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (i < choices.length - 1) lp.rightMargin = 14;
+            row.addView(p, lp);
+        }
+        card.addView(row);
+        TextView note = CarStyle.text(c, Str.get(R.string.hql_aj_rail_icons_help), 20, CarStyle.TEXT_DIM);
+        note.setPadding(4, 4, 0, 0);
+        card.addView(note);
+        return card;
     }
 
     /**
