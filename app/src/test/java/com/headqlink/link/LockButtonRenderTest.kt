@@ -26,6 +26,7 @@ import java.util.Locale
  * Dibuja en el PC la fila de órdenes de «Mi coche» (a letra normal y a 1,3) y el widget 4x3 con el coche cerrado,
  * abierto, sin saberlo y mandando una orden, para ver el botón de abrir/cerrar sin el móvil:
  *   gradlew :app:testGithubDebugUnitTest --tests "*LockButtonRender*" -Ppreview [-PpreviewSuffix=_despues]
+ * (con un sufijo que lleve «dos», con «Dos botones: Cerrar y Abrir» encendido)
  * PNG en app/build/preview/cierre_*.png. Sin -Ppreview se salta.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -54,6 +55,8 @@ class LockButtonRenderTest {
         val sending = CarOrders::class.java.getDeclaredField("sending").apply { isAccessible = true }
         try {
             Config(app).putBool(CarOrders.K_ENABLED, true)
+            // -PpreviewSuffix=_dos: con «Dos botones: Cerrar y Abrir» (#165).
+            Config(app).putBool(CarOrders.K_TWO_BUTTONS, suffix.contains("dos"))
             CarCloudStore(app).savePin("1234")
             for (scale in listOf(1.0f, 1.3f)) {
                 RuntimeEnvironment.setFontScale(scale)

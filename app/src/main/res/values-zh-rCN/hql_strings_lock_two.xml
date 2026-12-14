@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Dos botones: Cerrar y Abrir» en Datos del coche (#165). -->
+<resources>
+    <string name="hql_lock_two_title">两个按钮：上锁和解锁</string>
+    <string name="hql_lock_two_detail">在小组件和“我的车”中始终显示两个按钮，当前状态以颜色标示。关闭时：只有一个切换按钮。</string>
+</resources>

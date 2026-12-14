@@ -1267,6 +1267,21 @@ final class Config {
         sp.edit().putInt(RAIL_ICONS, Math.max(0, Math.min(2, level))).apply();
     }
 
+    /**
+     * Tamaño del teclado del coche (#177): 0 normal, 1 grande, 2 muy grande. Teclas más altas y letras más grandes
+     * (CarKeyboard.rowPx); el teclado nunca pasa de CarKeyboard.MAX_SHARE de su pantalla.
+     */
+    static final String KEYBOARD_SIZE = "car_keyboard_size";
+    static final int[] KEYBOARD_SIZE_CHOICES = {0, 1, 2};
+
+    int keyboardSize() {
+        return Math.max(0, Math.min(2, sp.getInt(KEYBOARD_SIZE, 0)));
+    }
+
+    void setKeyboardSize(int level) {
+        sp.edit().putInt(KEYBOARD_SIZE, Math.max(0, Math.min(2, level))).apply();
+    }
+
     /** Transparencia del panel (0-100): cuanta más, más se funde con el negro de la pantalla. */
     static final String PANEL_ALPHA = "panel_alpha";
 

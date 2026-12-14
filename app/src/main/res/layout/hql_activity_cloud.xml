@@ -429,6 +429,23 @@
                         android:layout_marginTop="2dp"
                         android:text="@string/hql_cloud_add_widget" />
 
+                    <!-- «Dos botones: Cerrar y Abrir» (#165): apagado de serie (un solo botón que cambia). -->
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/hql_cloud_two_buttons"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:minHeight="48dp"
+                        android:text="@string/hql_lock_two_title" />
+
+                    <TextView
+                        android:id="@+id/hql_cloud_two_buttons_detail"
+                        style="@style/HQL.Text.RowDetail"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/hql_lock_two_detail" />
+
                     <!-- «Proteger el PIN con huella» (#134): apagado de serie; encendido, las órdenes piden huella o código. -->
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/hql_cloud_pin_lock"

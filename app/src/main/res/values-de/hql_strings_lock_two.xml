@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Dos botones: Cerrar y Abrir» en Datos del coche (#165). -->
+<resources>
+    <string name="hql_lock_two_title">Zwei Tasten: Zu und Auf</string>
+    <string name="hql_lock_two_detail">Zeigt im Widget und in «Mein Auto» immer beide Tasten, der aktuelle Zustand farbig. Aus: eine einzige Taste, die umschaltet.</string>
+</resources>

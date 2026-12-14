@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Dos botones: Cerrar y Abrir» en Datos del coche (#165). -->
+<resources>
+    <string name="hql_lock_two_title">Due pulsanti: Chiudi e Apri</string>
+    <string name="hql_lock_two_detail">Mostra sempre entrambi i pulsanti nel widget e in La mia auto, con lo stato attuale a colori. Spento: un solo pulsante che cambia.</string>
+</resources>

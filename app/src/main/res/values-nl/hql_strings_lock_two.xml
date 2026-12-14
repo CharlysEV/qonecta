@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Dos botones: Cerrar y Abrir» en Datos del coche (#165). -->
+<resources>
+    <string name="hql_lock_two_title">Twee knoppen: Vergrendelen en Ontgrendelen</string>
+    <string name="hql_lock_two_detail">Toont altijd beide knoppen in de widget en in Mijn auto, met de huidige status in kleur. Uit: één knop die wisselt.</string>
+</resources>

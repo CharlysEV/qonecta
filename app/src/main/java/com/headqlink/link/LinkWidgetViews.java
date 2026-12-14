@@ -148,6 +148,7 @@ final class LinkWidgetViews {
      * y el color del estado: coche cerrado, «Abrir» con el candado cerrado en verde tenue; abierto, «Cerrar» con el
      * candado abierto en rojo tenue. Sin saberlo, los dos de siempre. Mientras se manda la orden, su botón enseña el
      * progreso en lugar del icono (el toque sigue puesto: si el proceso muere a medias, el botón no se queda muerto).
+     * Con «Dos botones» (K_TWO_BUTTONS, #165), siempre los dos y el del estado del coche coloreado.
      */
     private static void lockButtons(Context c, RemoteViews rv, CarOrders.LockButton lock) {
         boolean one = lock.single();
@@ -161,6 +162,21 @@ final class LinkWidgetViews {
         rv.setTextColor(R.id.hql_w_car_lock_label, color);
         rv.setContentDescription(R.id.hql_w_car_lock, c.getString(one ? lock.description() : R.string.hql_cw_lock));
         rv.setContentDescription(R.id.hql_w_car_unlock, c.getString(R.string.hql_cw_unlock));
+        if (lock.two) {
+            // Los dos siempre (#165): el del estado del coche, con su color y su fondo; el otro, sin color.
+            boolean lockNow = lock.current("lock");
+            boolean unlockNow = lock.current("unlock");
+            rv.setInt(R.id.hql_w_car_lock, "setBackgroundResource", lockNow ? lock.widgetBackground() : R.drawable.hql_w_seg_off);
+            rv.setInt(R.id.hql_w_car_lock_icon, "setColorFilter", lockNow ? lock.color() : text);
+            rv.setTextColor(R.id.hql_w_car_lock_label, lockNow ? lock.color() : text);
+            rv.setInt(R.id.hql_w_car_unlock, "setBackgroundResource", unlockNow ? lock.widgetBackground() : R.drawable.hql_w_seg_off);
+            rv.setInt(R.id.hql_w_car_unlock_icon, "setColorFilter", unlockNow ? lock.color() : text);
+            rv.setTextColor(R.id.hql_w_car_unlock_label, unlockNow ? lock.color() : text);
+        } else {
+            rv.setInt(R.id.hql_w_car_unlock, "setBackgroundResource", R.drawable.hql_w_seg_off);
+            rv.setInt(R.id.hql_w_car_unlock_icon, "setColorFilter", text);
+            rv.setTextColor(R.id.hql_w_car_unlock_label, text);
+        }
         boolean busyLock = lock.busy("lock");
         boolean busyUnlock = !one && lock.busy("unlock");
         rv.setViewVisibility(R.id.hql_w_car_lock_icon, busyLock ? View.GONE : View.VISIBLE);

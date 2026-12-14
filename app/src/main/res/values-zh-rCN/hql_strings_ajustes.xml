@@ -17,6 +17,8 @@
     <string name="hql_aj_rail_icons_1">大</string>
     <string name="hql_aj_rail_icons_2">特大</string>
     <string name="hql_aj_rail_icons_help">车机屏幕侧边栏图标的大小，仅限 Auto 扩展模式。图标越大，侧边栏越宽；按钮放不下时，可上下滑动侧边栏。立即生效。</string>
+    <string name="hql_aj_keyboard">键盘大小</string>
+    <string name="hql_aj_keyboard_help">车机屏幕上键盘按键的大小（路线、网页、电台），仅在 Auto 扩展模式下。键盘越大，占用的屏幕越多：点「隐藏」即可查看结果。打开键盘时生效。</string>
     <string name="hql_aj_ext_only">仅限 Auto 扩展模式</string>
     <string name="hql_aj_panel_help">面板的颜色、透明度和按钮请在车机屏幕的“设置”中选择。</string>
     <string name="hql_aj_keep_screen">保持屏幕常亮</string>

@@ -17,6 +17,12 @@ final class CarOrders {
     /** Config: el ajuste y el resultado de la última orden. */
     static final String K_ENABLED = "car_orders";
     static final String K_LAST = "car_orders_last";
+    /**
+     * «Dos botones: Cerrar y Abrir» (#165): siempre los dos, aunque se sepa cómo está el coche (el del estado, con su
+     * color). Apagado de serie: un solo botón que cambia. Con el cierre desfasado (abierto con la llave), el botón único
+     * mandaba la orden equivocada y había que tocar dos veces.
+     */
+    static final String K_TWO_BUTTONS = "car_lock_two_buttons";
     private static final int RC_BASE = 7800;
     /** Config: el clima encendido desde el widget, «MODO,hora de pared» («» apagado). */
     static final String K_CLIMATE = "car_climate_on";
@@ -186,14 +192,31 @@ final class CarOrders {
         /** La orden que se está mandando («lock», «unlock») o null: su botón enseña el progreso. */
         final String sending;
 
+        /** «Cerrar» y «Abrir» siempre a la vista (K_TWO_BUTTONS), con el del estado coloreado. */
+        final boolean two;
+
         LockButton(Lock state, String sending) {
+            this(state, sending, false);
+        }
+
+        LockButton(Lock state, String sending, boolean two) {
             this.state = state == null ? Lock.UNKNOWN : state;
             this.sending = sending;
+            this.two = two;
         }
 
         /** ¿Un solo botón? (si no, «Cerrar» y «Abrir» como siempre) */
         boolean single() {
-            return state != Lock.UNKNOWN;
+            return !two && state != Lock.UNKNOWN;
+        }
+
+        /**
+         * Con los dos botones: ¿es what («lock», «unlock») el del estado del coche? (cerrado, «Cerrar» en verde;
+         * abierto, «Abrir» en rojo). Con un solo botón o sin saberlo, ninguno.
+         */
+        boolean current(String what) {
+            if (!two || state == Lock.UNKNOWN) return false;
+            return state == Lock.LOCKED ? "lock".equals(what) : "unlock".equals(what);
         }
 
         /** La orden del botón único: la contraria al estado. */
@@ -236,7 +259,7 @@ final class CarOrders {
 
         /** Lo que se ve: si no cambia, no hay que repintar ("" con los dos botones quietos, como antes). */
         String key() {
-            return (state == Lock.UNKNOWN ? "" : state.name()) + (sending == null ? "" : "…" + sending);
+            return (two ? "2" : "") + (state == Lock.UNKNOWN ? "" : state.name()) + (sending == null ? "" : "…" + sending);
         }
     }
 
@@ -282,7 +305,8 @@ final class CarOrders {
      */
     static LockButton lockButton(Context c) {
         if (!enabled(c) || sessionClosed(c)) return LockButton.UNKNOWN;
-        return new LockButton(lockState(lockPrefs(c).getString(K_LOCK, ""), System.currentTimeMillis()), sending);
+        return new LockButton(lockState(lockPrefs(c).getString(K_LOCK, ""), System.currentTimeMillis()), sending,
+                new Config(c).getBool(K_TWO_BUTTONS));
     }
 
     /**

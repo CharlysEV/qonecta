@@ -66,6 +66,8 @@ class CarPanelRenderTest {
         val railAsked = (System.getProperty("hql.preview.railIcons") ?: "").toIntOrNull()
         val railIcons = railAsked ?: 0
         com.headqlink.link.Config(act).setRailIcons(railIcons)
+        // Con -PpreviewKeyboard=1 o 2, el teclado «Grande» o «Muy grande» (#177), en coche_ruta_buscar, por ejemplo.
+        com.headqlink.link.Config(act).setKeyboardSize((System.getProperty("hql.preview.keyboard") ?: "").toIntOrNull() ?: 0)
         val ui = CarUi(act, CW, CH, 320, 200, scale) { }
         try {
             val container = FrameLayout(act)

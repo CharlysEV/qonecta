@@ -64,6 +64,18 @@ final class CarKeyboard extends LinearLayout {
     /** Contraseña: cuánto se ve la última letra escrita antes de pasar a punto. */
     private static final long REVEAL_MS = 1200;
     private static final int KEY_LIT = 0xFF00E5C7;
+    /** Alto de una fila de teclas, de la línea de lo escrito y tamaño de sus letras, en «Normal» (px del lienzo). */
+    static final int ROW_PX = 72;
+    private static final int ECHO_PX = 62;
+    private static final int KEY_TEXT_PX = 28;
+    private static final int ECHO_TEXT_PX = 30;
+    /** «Tamaño del teclado» (Config.keyboardSize, #177): Normal, Grande y Muy grande. */
+    static final float[] SIZE_FACTORS = {1f, 1.2f, 1.4f};
+    /**
+     * Con teclas más grandes, el teclado no pasa de esta parte del alto que le dan (la pantalla donde está): así no se
+     * corta la fila de abajo (Ir, Ocultar) y queda sitio para la caja de búsqueda.
+     */
+    static final float MAX_SHARE = 0.72f;
     private static final char DOT = '•';
 
     private final Listener listener;
@@ -79,6 +91,12 @@ final class CarKeyboard extends LinearLayout {
     private TextView accentsKey;
     /** Lo escrito, encima de las teclas (oculto hasta el primer showText). */
     private final TextView echo;
+    private final LayoutParams echoLp;
+    /** Las cinco filas de teclas (números, las tres de la capa y la de abajo), para su alto (onMeasure). */
+    private final LinearLayout[] keyRows = new LinearLayout[5];
+    /** El tamaño elegido ahora (Config.keyboardSize); -1 hasta leerlo. */
+    private int sizeLevel = -1;
+    private float sizeFactor = 1f;
     /** Contraseña: vuelve a poner el punto en la última letra. */
     private Runnable hideLast;
 
@@ -86,18 +104,19 @@ final class CarKeyboard extends LinearLayout {
         super(c);
         this.listener = listener;
         setOrientation(VERTICAL);
+        readSize();
         // Con los colores del tema (día o noche): CarUi rehace las vistas al cambiar.
         setBackgroundColor(CarTheme.night() ? 0xFF15181C : CarStyle.BG);
         setPadding(10, 10, 10, 10);
-        echo = CarStyle.text(c, "", 30, CarStyle.TEXT);
+        echo = CarStyle.text(c, "", scaled(ECHO_TEXT_PX), CarStyle.TEXT);
         echo.setSingleLine(true);
         echo.setEllipsize(android.text.TextUtils.TruncateAt.START);
         echo.setGravity(Gravity.CENTER_VERTICAL);
         echo.setPadding(22, 0, 22, 0);
         echo.setVisibility(GONE);
-        LayoutParams elp = new LayoutParams(LayoutParams.MATCH_PARENT, 62);
-        elp.setMargins(4, 0, 4, 6);
-        addView(echo, elp);
+        echoLp = new LayoutParams(LayoutParams.MATCH_PARENT, scaled(ECHO_PX));
+        echoLp.setMargins(4, 0, 4, 6);
+        addView(echo, echoLp);
 
         LinearLayout digits = row();
         for (char ch : DIGITS.toCharArray()) {
@@ -105,9 +124,11 @@ final class CarKeyboard extends LinearLayout {
             digits.addView(key(s, 1f, () -> listener.onText(s)));
         }
         addView(digits);
+        keyRows[0] = digits;
         for (int r = 0; r < layerRows.length; r++) {
             layerRows[r] = row();
             addView(layerRows[r]);
+            keyRows[r + 1] = layerRows[r];
         }
         shiftKey = key("⇧", 1.5f, this::onShift);
 
@@ -125,13 +146,81 @@ final class CarKeyboard extends LinearLayout {
         bottom.addView(key(Str.get(R.string.hql_go), 1.2f, listener::onEnter));
         bottom.addView(key(Str.get(R.string.hql_hide), 1.4f, listener::onHide));
         addView(bottom);
+        keyRows[4] = bottom;
         buildRows();
+    }
+
+    /** Puro: el alto de una fila de teclas con ese tamaño (0 normal, 1 grande, 2 muy grande). */
+    static int rowPx(int level) {
+        return Math.round(ROW_PX * SIZE_FACTORS[Math.max(0, Math.min(SIZE_FACTORS.length - 1, level))]);
+    }
+
+    /**
+     * Puro: el alto de fila que cabe. En «Normal» (wanted ≤ ROW_PX), tal cual, como siempre; más grande, sin que el
+     * teclado pase de MAX_SHARE de availPx (fixedPx: márgenes y la línea de lo escrito), y nunca menos que ROW_PX.
+     */
+    static int fitRowPx(int wanted, int availPx, int fixedPx, int rows) {
+        if (wanted <= ROW_PX || availPx <= 0 || rows <= 0) return wanted;
+        int cap = (Math.round(availPx * MAX_SHARE) - fixedPx) / rows;
+        return Math.max(ROW_PX, Math.min(wanted, cap));
+    }
+
+    private int scaled(int px) {
+        return Math.round(px * sizeFactor);
+    }
+
+    /** Lee el tamaño elegido; true si ha cambiado. */
+    private boolean readSize() {
+        int level = new Config(getContext()).keyboardSize();
+        if (level == sizeLevel) return false;
+        sizeLevel = level;
+        sizeFactor = SIZE_FACTORS[level];
+        return true;
+    }
+
+    /** Si se ha cambiado el tamaño en Ajustes mientras este teclado ya existía (Web, Radio): letras y altos nuevos. */
+    private void refreshSize() {
+        if (!readSize()) return;
+        echo.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, CarStyle.textPx(scaled(ECHO_TEXT_PX)));
+        echoLp.height = scaled(ECHO_PX);
+        int keyText = CarStyle.textPx(scaled(KEY_TEXT_PX));
+        for (LinearLayout row : keyRows) {
+            for (int i = 0; i < row.getChildCount(); i++) {
+                if (row.getChildAt(i) instanceof TextView) {
+                    ((TextView) row.getChildAt(i)).setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, keyText);
+                }
+            }
+        }
+        requestLayout();
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        refreshSize();
+    }
+
+    @Override
+    protected void onVisibilityChanged(android.view.View changedView, int visibility) {
+        super.onVisibilityChanged(changedView, visibility);
+        if (changedView == this && visibility == VISIBLE && keyRows[4] != null) refreshSize();
+    }
+
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        // Las filas, del alto del tamaño elegido; Grande y Muy grande, sin pasar de MAX_SHARE de lo que hay (fitRowPx).
+        int avail = MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED ? 0 : MeasureSpec.getSize(heightMeasureSpec);
+        int fixed = getPaddingTop() + getPaddingBottom()
+                + (echo.getVisibility() == GONE ? 0 : echoLp.height + echoLp.topMargin + echoLp.bottomMargin);
+        int rowH = fitRowPx(rowPx(sizeLevel), avail, fixed, keyRows.length);
+        for (LinearLayout row : keyRows) row.getLayoutParams().height = rowH;
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
     }
 
     private LinearLayout row() {
         LinearLayout row = new LinearLayout(getContext());
         row.setOrientation(HORIZONTAL);
-        row.setLayoutParams(new LayoutParams(LayoutParams.MATCH_PARENT, 72));
+        row.setLayoutParams(new LayoutParams(LayoutParams.MATCH_PARENT, rowPx(sizeLevel)));
         return row;
     }
 
@@ -252,7 +341,7 @@ final class CarKeyboard extends LinearLayout {
     }
 
     private TextView key(String label, float weight, Runnable action) {
-        TextView k = CarStyle.text(getContext(), label, 28, CarStyle.TEXT);
+        TextView k = CarStyle.text(getContext(), label, scaled(KEY_TEXT_PX), CarStyle.TEXT);
         k.setGravity(Gravity.CENTER);
         k.setBackground(keyBackground());
         LayoutParams lp = new LayoutParams(0, LayoutParams.MATCH_PARENT, weight);

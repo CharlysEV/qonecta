@@ -17,6 +17,8 @@
     <string name="hql_aj_rail_icons_1">Groot</string>
     <string name="hql_aj_rail_icons_2">Extra groot</string>
     <string name="hql_aj_rail_icons_help">De grootte van de pictogrammen in de zijbalk op het autoscherm, alleen bij Android Auto uitgebreid. Met grotere pictogrammen wordt de balk breder; passen niet alle knoppen, schuif de balk dan omhoog of omlaag. Werkt meteen.</string>
+    <string name="hql_aj_keyboard">Grootte van het toetsenbord</string>
+    <string name="hql_aj_keyboard_help">Grootte van de toetsen van het toetsenbord op het autoscherm (Route, Web, Radio), alleen in Auto uitgebreid. Een groter toetsenbord neemt meer ruimte in: tik op «Verbergen» om de resultaten te zien. Geldt bij het openen van het toetsenbord.</string>
     <string name="hql_aj_ext_only">Alleen bij Android Auto uitgebreid</string>
     <string name="hql_aj_panel_help">De kleur, transparantie en knoppen van het paneel kies je in Instellingen op het autoscherm.</string>
     <string name="hql_aj_keep_screen">Scherm aan houden</string>

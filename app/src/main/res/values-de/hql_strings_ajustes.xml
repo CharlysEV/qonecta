@@ -17,6 +17,8 @@
     <string name="hql_aj_rail_icons_1">Groß</string>
     <string name="hql_aj_rail_icons_2">Sehr groß</string>
     <string name="hql_aj_rail_icons_help">Größe der Symbole in der Seitenleiste auf dem Fahrzeugbildschirm, nur bei Auto erweitert. Mit größeren Symbolen wird die Leiste breiter; passen nicht alle Tasten hinein, die Leiste nach oben oder unten schieben. Gilt sofort.</string>
+    <string name="hql_aj_keyboard">Tastaturgröße</string>
+    <string name="hql_aj_keyboard_help">Größe der Tasten der Tastatur auf dem Autobildschirm (Route, Web, Radio), nur in Auto erweitert. Eine größere Tastatur nimmt mehr Platz ein: Tippe auf «Ausblenden», um die Ergebnisse zu sehen. Gilt beim Öffnen der Tastatur.</string>
     <string name="hql_aj_ext_only">Nur bei Auto erweitert</string>
     <string name="hql_aj_panel_help">Farbe, Transparenz und Tasten der Leiste wählst du in den Einstellungen auf dem Fahrzeugbildschirm.</string>
     <string name="hql_aj_keep_screen">Bildschirm anlassen</string>

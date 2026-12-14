@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Dos botones: Cerrar y Abrir» en Datos del coche (#165). -->
+<resources>
+    <string name="hql_lock_two_title">Two buttons: Lock and Unlock</string>
+    <string name="hql_lock_two_detail">Always show both buttons in the widget and in My car, with the car\'s current state in colour. Off: a single button that switches.</string>
+</resources>

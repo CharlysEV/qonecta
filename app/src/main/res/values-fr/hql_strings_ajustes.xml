@@ -17,6 +17,8 @@
     <string name="hql_aj_rail_icons_1">Grande</string>
     <string name="hql_aj_rail_icons_2">Très grande</string>
     <string name="hql_aj_rail_icons_help">La taille des icônes de la barre latérale sur l\'écran de la voiture, uniquement en Auto étendu. Plus grandes, la barre est plus large ; si tous les boutons ne tiennent pas, faites glisser la barre vers le haut ou le bas. S\'applique tout de suite.</string>
+    <string name="hql_aj_keyboard">Taille du clavier</string>
+    <string name="hql_aj_keyboard_help">Taille des touches du clavier de l\'écran de la voiture (Itinéraire, Web, Radio), uniquement en Auto étendu. Plus grand, le clavier prend plus de place : touchez «Masquer» pour voir les résultats. S\'applique à l\'ouverture du clavier.</string>
     <string name="hql_aj_ext_only">En Auto étendu uniquement</string>
     <string name="hql_aj_panel_help">La couleur, la transparence et les boutons du panneau se choisissent dans Réglages depuis l\'écran de la voiture.</string>
     <string name="hql_aj_keep_screen">Garder l\'écran allumé</string>

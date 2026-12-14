@@ -406,6 +406,7 @@ final class SettingsScreen implements CarScreen {
         }));
         col.addView(ui, cardLp());
         col.addView(railIconsCard(c), cardLp());
+        col.addView(keyboardSizeCard(c), cardLp());
 
         LinearLayout color = card(c, Str.get(R.string.hql_panel_color));
         color.addView(panelColorRow(c));
@@ -447,6 +448,46 @@ final class SettingsScreen implements CarScreen {
         }
         card.addView(row);
         TextView note = CarStyle.text(c, Str.get(R.string.hql_aj_rail_icons_help), 20, CarStyle.TEXT_DIM);
+        note.setPadding(4, 4, 0, 0);
+        card.addView(note);
+        return card;
+    }
+
+    /** «Tamaño del teclado» (#177): Normal, Grande o Muy grande. Se guarda al tocar; el teclado lo lee al abrirse. */
+    private View keyboardSizeCard(Context c) {
+        LinearLayout card = card(c, Str.get(R.string.hql_aj_keyboard));
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(0, 14, 0, 4);
+        int[] choices = Config.KEYBOARD_SIZE_CHOICES;
+        TextView[] pills = new TextView[choices.length];
+        Runnable mark = () -> {
+            int now = cfg.keyboardSize();
+            for (int i = 0; i < pills.length; i++) {
+                boolean sel = now == choices[i];
+                pills[i].setText((sel ? "✓ " : "") + SettingsActivity.railIconsLabel(choices[i]));
+                pills[i].setBackground(sel ? CarStyle.accent(28) : CarStyle.round(CarStyle.PILL_BG, 28));
+                pills[i].setTextColor(sel ? CarStyle.ON_ACCENT : CarStyle.TEXT);
+            }
+        };
+        for (int i = 0; i < choices.length; i++) {
+            int level = choices[i];
+            TextView p = CarStyle.pill(c, SettingsActivity.railIconsLabel(level));
+            p.setPadding(16, 22, 16, 22);
+            twoLinesIfScaled(p);
+            p.setGravity(Gravity.CENTER);
+            p.setOnClickListener(v -> {
+                cfg.setKeyboardSize(level);
+                mark.run();
+            });
+            pills[i] = p;
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (i < choices.length - 1) lp.rightMargin = 14;
+            row.addView(p, lp);
+        }
+        mark.run();
+        card.addView(row);
+        TextView note = CarStyle.text(c, Str.get(R.string.hql_aj_keyboard_help), 20, CarStyle.TEXT_DIM);
         note.setPadding(4, 4, 0, 0);
         card.addView(note);
         return card;

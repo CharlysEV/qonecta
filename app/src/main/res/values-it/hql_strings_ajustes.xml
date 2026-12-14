@@ -17,6 +17,8 @@
     <string name="hql_aj_rail_icons_1">Grande</string>
     <string name="hql_aj_rail_icons_2">Molto grande</string>
     <string name="hql_aj_rail_icons_help">La dimensione delle icone della barra laterale sullo schermo dell\'auto, solo in Auto esteso. Più grandi, la barra è più larga; se i pulsanti non ci stanno tutti, fai scorrere la barra in su o in giù. Si applica subito.</string>
+    <string name="hql_aj_keyboard">Dimensione della tastiera</string>
+    <string name="hql_aj_keyboard_help">La dimensione dei tasti della tastiera sullo schermo dell\'auto (Percorso, Web, Radio), solo in Auto esteso. Più grande, la tastiera occupa più schermo: tocca «Nascondi» per vedere i risultati. Si applica all\'apertura della tastiera.</string>
     <string name="hql_aj_ext_only">Solo in Auto esteso</string>
     <string name="hql_aj_panel_help">Colore, trasparenza e pulsanti del pannello si scelgono in Impostazioni dallo schermo dell\'auto.</string>
     <string name="hql_aj_keep_screen">Mantieni acceso lo schermo</string>

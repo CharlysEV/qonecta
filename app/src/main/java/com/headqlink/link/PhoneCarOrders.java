@@ -67,12 +67,22 @@ final class PhoneCarOrders {
             add(lock.icon(), Str.get(lock.label()), Str.get(lock.description()), on, lock.what(), lock.color(), lock.tint(), true,
                     lock.busy(lock.what()));
         } else {
-            add(R.drawable.hql_ic_cw_unlock, R.string.hql_cw_unlock, on, "unlock", lock.busy("unlock"));
-            add(R.drawable.hql_ic_cw_lock, R.string.hql_cw_lock, on, "lock", lock.busy("lock"));
+            addLock(lock, R.drawable.hql_ic_cw_unlock, R.string.hql_cw_unlock, on, "unlock");
+            addLock(lock, R.drawable.hql_ic_cw_lock, R.string.hql_cw_lock, on, "lock");
         }
         add(R.drawable.hql_ic_cw_trunk, R.string.hql_cw_trunk, on, "trunk", false);
         add(R.drawable.hql_ic_cw_climate, R.string.hql_cw_climate, on, "climate", false);
         add(R.drawable.hql_ic_cw_find, R.string.hql_cw_find, on, "find", false);
+    }
+
+    /** «Abrir» o «Cerrar» con los dos a la vista: con «Dos botones» (#165), el del estado del coche lleva su color. */
+    private void addLock(CarOrders.LockButton lock, int icon, int label, boolean on, String what) {
+        if (on && lock.current(what)) {
+            String name = Str.get(label);
+            add(icon, name, name, on, what, lock.color(), lock.tint(), true, lock.busy(what));
+        } else {
+            add(icon, label, on, what, lock.busy(what));
+        }
     }
 
     /** Un botón sin color de estado. */

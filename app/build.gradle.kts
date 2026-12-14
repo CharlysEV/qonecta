@@ -116,8 +116,8 @@ android {
         // Android 6+: lo pide Material 3 (1.14) y, de todas formas, Android Auto ya exige Android 9 en el móvil.
         minSdk = 23
         targetSdk = 36
-        versionCode = 87
-        versionName = "0.3.27-qdauto"
+        versionCode = 88
+        versionName = "0.3.28-qdauto"
         setProperty("archivesBaseName", "Qonecta_${versionName}")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled = true
@@ -272,6 +272,7 @@ android {
                 it.systemProperty("hql.preview.lang", (project.findProperty("previewLang") ?: "").toString())
                 it.systemProperty("hql.preview.size", (project.findProperty("previewSize") ?: "").toString())
                 it.systemProperty("hql.preview.railIcons", (project.findProperty("previewRailIcons") ?: "").toString())
+                it.systemProperty("hql.preview.keyboard", (project.findProperty("previewKeyboard") ?: "").toString())
                 // Las notas de una versión (Markdown) para la captura de la ventana de novedades (novedades.png).
                 it.systemProperty("hql.preview.notes", (project.findProperty("previewNotes") ?: "").toString())
             }

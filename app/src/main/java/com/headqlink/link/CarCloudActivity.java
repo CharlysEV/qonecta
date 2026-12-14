@@ -88,6 +88,8 @@ public class CarCloudActivity extends Activity {
     private View pinActions;
     /** Órdenes al coche desde el widget de Qonecta+ (CarOrders), con el PIN guardado. */
     private com.google.android.material.materialswitch.MaterialSwitch orders;
+    private com.google.android.material.materialswitch.MaterialSwitch twoButtons;
+    private View twoButtonsDetail;
     private View addWidget;
     /** «Cerrar el coche al alejarme» (AutoLock) y lo que explica (qué falta, la sugerencia para el T03). */
     private MaterialSwitch autoLock;
@@ -140,6 +142,14 @@ public class CarCloudActivity extends Activity {
             new Config(this).putBool(CarOrders.K_ENABLED, on);
             render();
             L.i("nube Leapmotor: órdenes al coche desde el widget " + (on ? "activadas" : "desactivadas"));
+            CarOrders.refresh(this);
+        });
+        twoButtons = findViewById(R.id.hql_cloud_two_buttons);
+        twoButtonsDetail = findViewById(R.id.hql_cloud_two_buttons_detail);
+        twoButtons.setOnCheckedChangeListener((v, on) -> {
+            if (rendering) return;
+            new Config(this).putBool(CarOrders.K_TWO_BUTTONS, on);
+            L.i("órdenes al coche: dos botones (Cerrar y Abrir) " + (on ? "sí" : "no"));
             CarOrders.refresh(this);
         });
         autoLock = findViewById(R.id.hql_cloud_autolock);
@@ -305,6 +315,9 @@ public class CarCloudActivity extends Activity {
         pinLockDetail.setText(store.canLockPin() ? Str.get(R.string.hql_pin_lock_detail) : Str.get(R.string.hql_pin_lock_no_screen_lock));
         orders.setChecked(new Config(this).getBool(CarOrders.K_ENABLED));
         addWidget.setVisibility(pin && orders.isChecked() ? View.VISIBLE : View.GONE);
+        twoButtons.setVisibility(pin && orders.isChecked() ? View.VISIBLE : View.GONE);
+        twoButtonsDetail.setVisibility(pin && orders.isChecked() ? View.VISIBLE : View.GONE);
+        twoButtons.setChecked(new Config(this).getBool(CarOrders.K_TWO_BUTTONS));
         // Cerrar el coche al alejarme: se enciende con la cuenta y el PIN; encendido, siempre se puede apagar.
         boolean lockOn = AutoLock.enabled(this);
         boolean account = hasCert && hasSession && store.enabled() && !tail.isEmpty();

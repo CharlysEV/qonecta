@@ -219,6 +219,9 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
         View icons = row(Str.get(R.string.hql_aj_rail_icons), () -> railIconsLabel(cfg.railIcons()));
         icons.setOnClickListener(v -> pickRailIcons());
         visibleWhen(icons, this::extended);
+        View keyboard = row(Str.get(R.string.hql_aj_keyboard), () -> railIconsLabel(cfg.keyboardSize()));
+        keyboard.setOnClickListener(v -> pickKeyboardSize());
+        visibleWhen(keyboard, this::extended);
         switchRow(Str.get(R.string.hql_autohide_panel), this::extOnlyNote, cfg::panelAutoHide, on -> {
             cfg.putBool(Config.PANEL_AUTOHIDE, on);
             L.i("panel lateral: ocultarse solo " + (on ? "sí" : "no"));
@@ -748,6 +751,18 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
                     L.i("iconos de la barra: " + (choices[i] >= 2 ? "muy grandes" : choices[i] == 1 ? "grandes" : "normales"));
                     // Sin reconectar: la barra cambia de ancho y Android Auto se recoloca.
                     CarUi.applyRailIcons(choices[i]);
+                });
+    }
+
+    /** «Tamaño del teclado» (#177): Normal, Grande o Muy grande; el teclado lo lee al abrirse (CarKeyboard.refreshSize). */
+    private void pickKeyboardSize() {
+        int[] choices = Config.KEYBOARD_SIZE_CHOICES;
+        CharSequence[] items = new CharSequence[choices.length];
+        for (int i = 0; i < items.length; i++) items[i] = railIconsLabel(choices[i]);
+        choose(Str.get(R.string.hql_aj_keyboard), items, SettingsRows.indexOf(choices, cfg.keyboardSize()),
+                Str.get(R.string.hql_aj_keyboard_help), i -> {
+                    cfg.setKeyboardSize(choices[i]);
+                    L.i("teclado del coche: " + (choices[i] >= 2 ? "muy grande" : choices[i] == 1 ? "grande" : "normal"));
                 });
     }
 

@@ -17,6 +17,8 @@
     <string name="hql_aj_rail_icons_1">Large</string>
     <string name="hql_aj_rail_icons_2">Extra large</string>
     <string name="hql_aj_rail_icons_help">Size of the icons on the side bar of the car screen, Auto extended only. Bigger icons make the bar wider; if the buttons do not all fit, slide the bar up or down. Applies at once.</string>
+    <string name="hql_aj_keyboard">Keyboard size</string>
+    <string name="hql_aj_keyboard_help">Size of the keys of the car screen keyboard (Route, Web, Radio), Auto extended only. A bigger keyboard takes more of the screen: tap «Hide» to see the results. Applies when the keyboard opens.</string>
     <string name="hql_aj_ext_only">Auto extended only</string>
     <string name="hql_aj_panel_help">The panel colour, transparency and buttons are chosen in Settings on the car screen.</string>
     <string name="hql_aj_keep_screen">Keep the screen on</string>
