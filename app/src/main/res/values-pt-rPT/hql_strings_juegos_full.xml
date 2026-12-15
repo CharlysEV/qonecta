@@ -3,6 +3,7 @@
 <resources>
     <string name="hql_game_full">Ecrã inteiro</string>
     <string name="hql_game_full_open">Abrir em ecrã inteiro</string>
+    <string name="hql_game_stretch">Esticar a toda a largura</string>
     <string name="hql_game_full_exit">Toque no canto para sair do ecrã inteiro</string>
     <string name="hql_game_full_exit_pad">ou SELECT + START no comando</string>
 </resources>

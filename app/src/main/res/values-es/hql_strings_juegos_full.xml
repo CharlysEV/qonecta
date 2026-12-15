@@ -3,6 +3,7 @@
 <resources>
     <string name="hql_game_full">Pantalla completa</string>
     <string name="hql_game_full_open">Abrir a pantalla completa</string>
+    <string name="hql_game_stretch">Estirar a lo ancho</string>
     <string name="hql_game_full_exit">Toca la esquina para salir</string>
     <string name="hql_game_full_exit_pad">o SELECT + START en el mando</string>
 </resources>

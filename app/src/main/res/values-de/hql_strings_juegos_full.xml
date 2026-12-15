@@ -3,6 +3,7 @@
 <resources>
     <string name="hql_game_full">Vollbild</string>
     <string name="hql_game_full_open">Im Vollbild starten</string>
+    <string name="hql_game_stretch">Auf volle Breite strecken</string>
     <string name="hql_game_full_exit">Tippe auf die Ecke, um das Vollbild zu verlassen</string>
     <string name="hql_game_full_exit_pad">oder SELECT + START am Controller</string>
 </resources>

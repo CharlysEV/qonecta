@@ -3,6 +3,7 @@
 <resources>
     <string name="hql_game_full">Schermo intero</string>
     <string name="hql_game_full_open">Apri a schermo intero</string>
+    <string name="hql_game_stretch">Allarga a tutta larghezza</string>
     <string name="hql_game_full_exit">Tocca l\'angolo per uscire dallo schermo intero</string>
     <string name="hql_game_full_exit_pad">o SELECT + START sul gamepad</string>
 </resources>

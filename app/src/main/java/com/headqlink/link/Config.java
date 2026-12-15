@@ -1239,6 +1239,16 @@ final class Config {
     }
 
     /**
+     * Juegos a pantalla completa estirados a todo el ancho, aunque se deformen (foro #186): las consolas son 4:3 y en la
+     * pantalla ancha del coche quedan bandas negras a los lados. De serie, no.
+     */
+    static final String GAME_STRETCH = "game_stretch";
+
+    boolean gameStretch() {
+        return sp.getBoolean(GAME_STRETCH, false);
+    }
+
+    /**
      * Tamaño de la interfaz del modo extendido en la pantalla del coche (UiScale): 0 = automático (como en el C10; en
      * pantallas más pequeñas, como la del T03, se reduce para que quepa), o el porcentaje elegido (50-100).
      */

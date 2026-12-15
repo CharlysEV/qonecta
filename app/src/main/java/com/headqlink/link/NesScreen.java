@@ -146,6 +146,10 @@ final class NesScreen {
         title.setSingleLine(true);
         header.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         header.addView(fullToggle(c));
+        LinearLayout.LayoutParams stretchLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        stretchLp.leftMargin = 12;
+        header.addView(stretchToggle(c), stretchLp);
         col.addView(header);
         if (tree.isEmpty()) {
             col.addView(CarStyle.message(c, Str.get(R.string.hql_nes_no_folder)));
@@ -207,6 +211,27 @@ final class NesScreen {
             boolean on = !cfg.gameFullscreen();
             cfg.putBool(Config.GAME_FULLSCREEN, on);
             L.i(console.title + ": abrir los juegos a pantalla completa " + (on ? "sí" : "no"));
+            paint.run();
+        });
+        return t;
+    }
+
+    /**
+     * «Estirar a lo ancho», junto a «Abrir a pantalla completa»: encendida, a pantalla completa el juego ocupa toda la
+     * pantalla aunque se deforme (Config.gameStretch, foro #186). Apagada, como siempre: con su forma y negro a los lados.
+     */
+    private TextView stretchToggle(Context c) {
+        TextView t = CarStyle.pill(c, Str.get(R.string.hql_game_stretch));
+        Runnable paint = () -> {
+            boolean on = cfg.gameStretch();
+            t.setBackground(on ? CarStyle.accent(28) : CarStyle.round(CarStyle.PILL_BG, 28));
+            t.setTextColor(on ? CarStyle.ON_ACCENT : CarStyle.TEXT);
+        };
+        paint.run();
+        t.setOnClickListener(v -> {
+            boolean on = !cfg.gameStretch();
+            cfg.putBool(Config.GAME_STRETCH, on);
+            L.i(console.title + ": estirar los juegos a lo ancho " + (on ? "sí" : "no"));
             paint.run();
         });
         return t;
@@ -608,6 +633,7 @@ final class NesScreen {
         stage.setBackgroundColor(0xFF000000);
         view = new NesView(c);
         view.tv43 = console == GameConsole.PSX;
+        view.stretch = cfg.gameStretch();
         stage.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         View overlay = touchOverlay(c);
         stage.addView(overlay, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -999,7 +1025,7 @@ final class NesScreen {
 
     /** El fotograma del emulador, escalado a lo que cabe (aumento entero) y centrado. */
     static final class NesView extends View {
-        private volatile Bitmap frame;
+        volatile Bitmap frame;
         // Sin suavizado: píxeles nítidos, que el codificador de vídeo comprime mucho mejor.
         private final Paint p = new Paint();
         private final Rect src = new Rect();
@@ -1074,6 +1100,9 @@ final class NesScreen {
         /** Pantalla completa (NesScreen.setFull): toda la del coche, y si el aumento entero se queda corto, se estira (fit). */
         boolean full;
 
+        /** «Estirar a lo ancho» (Config.gameStretch): a pantalla completa, toda la pantalla aunque la imagen se deforme. */
+        boolean stretch;
+
         /** Puro: ancho y alto de la imagen 4:3 más grande que cabe en w x h. */
         static int[] fit43(int w, int h) {
             return fit(4, 3, w, h);
@@ -1111,6 +1140,15 @@ final class NesScreen {
             int h = getHeight();
             int fw = b.getWidth();
             int fh = b.getHeight();
+            if (full && stretch) {
+                // «Estirar a lo ancho»: de borde a borde, sin bandas, aunque se deforme. Suavizado: el aumento no es entero.
+                src.set(0, 0, fw, fh);
+                dst.set(0, 0, w, h);
+                p.setFilterBitmap(true);
+                cv.drawBitmap(b, src, dst, p);
+                p.setFilterBitmap(tv43);
+                return;
+            }
             if (tv43) {
                 int[] d = fit43(w, h);
                 int left = (w - d[0]) / 2;

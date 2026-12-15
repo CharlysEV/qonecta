@@ -3,6 +3,7 @@
 <resources>
     <string name="hql_game_full">Plein écran</string>
     <string name="hql_game_full_open">Ouvrir en plein écran</string>
+    <string name="hql_game_stretch">Étirer sur toute la largeur</string>
     <string name="hql_game_full_exit">Appuyez sur le coin pour quitter le plein écran</string>
     <string name="hql_game_full_exit_pad">ou SELECT + START sur la manette</string>
 </resources>

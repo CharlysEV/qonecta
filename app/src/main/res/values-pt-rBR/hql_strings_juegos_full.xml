@@ -3,6 +3,7 @@
 <resources>
     <string name="hql_game_full">Tela cheia</string>
     <string name="hql_game_full_open">Abrir em tela cheia</string>
+    <string name="hql_game_stretch">Esticar na largura toda</string>
     <string name="hql_game_full_exit">Toque no canto para sair da tela cheia</string>
     <string name="hql_game_full_exit_pad">ou SELECT + START no controle</string>
 </resources>
