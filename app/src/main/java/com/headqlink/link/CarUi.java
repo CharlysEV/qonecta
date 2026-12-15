@@ -503,11 +503,20 @@ final class CarUi {
     }
 
     /**
-     * ¿Toca la barra que desaparece? Solo con AA a pantalla completa: AA se queda con todo el ancho, esté el panel fuera o
-     * recogido, así que sacarlo y guardarlo no la rehace.
+     * ¿Toca la barra que desaparece? Con AA a pantalla completa, y en la Web, la TV y los vídeos (lo pidió el del #195),
+     * nunca con la pantalla partida. Lo de debajo se queda con todo el ancho, esté el panel fuera o recogido, así que
+     * sacarlo y guardarlo no lo rehace.
      */
     private boolean railAway() {
-        return !railAlways && panelOverAa();
+        return !railAlways && !splitActive() && (panelOverAa() || !aaShown && railAwayScreen(screenName));
+    }
+
+    /**
+     * Puro: nuestras pantallas en las que la barra puede desaparecer. Los juegos no: ya tienen su pantalla completa, y la
+     * pestaña caería encima de la cruceta; las demás (Coche, Ajustes…) llevan contenido pegado a ese borde.
+     */
+    static boolean railAwayScreen(String name) {
+        return "web".equals(name) || "tv".equals(name) || "videos".equals(name);
     }
 
     /** Lo que se ve del panel recogido encima de AA: la barra de iconos o, si desaparece, nada. */
@@ -545,7 +554,7 @@ final class CarUi {
             edgeTabRect = null;
             return;
         }
-        int shown = slideW >= 0 ? slideW : hidden ? 0 : panelW;
+        int shown = slideW >= 0 ? slideW : hidden ? 0 : layoutPanelW();
         int[] r = edgeTabPlace(width, height, shown, CarStyle.touch(48), CarStyle.touch(150), panelRight);
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) edgeTab.getLayoutParams();
         lp.leftMargin = r[0];
@@ -783,7 +792,8 @@ final class CarUi {
      */
     private int sideW() {
         if (immersive) return 0;
-        return panelOverAa() ? foldedW() : layoutPanelW();
+        if (railAway()) return 0;
+        return panelOverAa() ? railPx : layoutPanelW();
     }
 
     /** Recoloca panel y contenido y pone el panel como barra de iconos o completo. */

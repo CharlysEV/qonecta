@@ -57,7 +57,7 @@
     <string name="hql_sessions_no_video">kein Video</string>
     <string name="hql_sessions_max_cut">max. %1$d s</string>
     <string name="hql_rail_always">Seitenleiste immer sichtbar</string>
-    <string name="hql_rail_always_note">Aus: Bei Android Auto im Vollbild verschwindet die Leiste; ein Reiter am Rand blendet sie ein und aus.</string>
+    <string name="hql_rail_always_note">Aus: Bei Android Auto, Web, TV und Videos verschwindet die Leiste; ein Reiter am Rand blendet sie ein und aus.</string>
     <string name="hql_panel_right">Seitenleiste rechts</string>
     <string name="hql_panel_buttons">Tasten der Seitenleiste</string>
     <string name="hql_panel_hue">Farbton</string>

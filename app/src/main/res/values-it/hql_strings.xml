@@ -57,7 +57,7 @@
     <string name="hql_sessions_no_video">senza video</string>
     <string name="hql_sessions_max_cut">max. %1$d s</string>
     <string name="hql_rail_always">Barra laterale sempre visibile</string>
-    <string name="hql_rail_always_note">Spento: con Android Auto a schermo intero la barra scompare e una linguetta sul bordo la mostra e la nasconde.</string>
+    <string name="hql_rail_always_note">Spento: con Android Auto, web, TV e video la barra scompare e una linguetta sul bordo la mostra e la nasconde.</string>
     <string name="hql_panel_right">Pannello laterale a destra</string>
     <string name="hql_panel_buttons">Pulsanti del pannello laterale</string>
     <string name="hql_panel_hue">Tonalità</string>

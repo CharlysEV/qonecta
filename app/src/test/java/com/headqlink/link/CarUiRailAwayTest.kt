@@ -77,6 +77,37 @@ class CarUiRailAwayTest {
         }
     }
 
+    /** Lo que pidió el del #195: también en la TV, la Web y los vídeos, sin que la pantalla cambie de ancho. */
+    @Test fun theTvUsesTheWholeWidthToo() {
+        val car = Car(railAlways = false)
+        try {
+            car.hide(true)
+            car.call("open", String::class.java, "tv")
+            car.settle()
+            // Al abrir, el panel se enseña (y se recoge solo a los segundos): aquí se recoge a mano.
+            car.hide(true)
+            fun content() = car.field<FrameLayout>("content").layoutParams as FrameLayout.LayoutParams
+            assertEquals(View.GONE, car.panel.visibility)
+            assertEquals(View.VISIBLE, car.tab.visibility)
+            assertEquals(0 to 1920, content().leftMargin to content().width)
+            car.tab.performClick()
+            car.settle()
+            assertEquals(View.VISIBLE, car.panel.visibility)
+            assertEquals(0 to 1920, content().leftMargin to content().width)
+            assertEquals(car.panel.layoutParams.width, (car.tab.layoutParams as FrameLayout.LayoutParams).leftMargin)
+            car.tab.performClick()
+            car.settle()
+            assertEquals(View.GONE, car.panel.visibility)
+        } finally {
+            car.close()
+        }
+    }
+
+    @Test fun onlyScreensToWatchHideTheBar() {
+        for (s in listOf("web", "tv", "videos")) assertTrue(s, CarUi.railAwayScreen(s))
+        for (s in listOf("games", "car", "settings", "guide", "radio", null)) assertFalse("$s", CarUi.railAwayScreen(s))
+    }
+
     @Test fun ourOwnScreensKeepTheBar() {
         val car = Car(railAlways = false)
         try {
