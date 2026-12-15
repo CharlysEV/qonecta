@@ -227,6 +227,10 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
             L.i("panel lateral: ocultarse solo " + (on ? "sí" : "no"));
             CarUi.applyAutoHide(on);
         });
+        switchRow(Str.get(R.string.hql_rail_always), this::extOnlyNote, cfg::railAlways, on -> {
+            cfg.putBool(Config.RAIL_ALWAYS, on);
+            CarUi.applyRailAlways(on);
+        });
         switchRow(Str.get(R.string.hql_panel_right), this::extOnlyNote, cfg::panelRight, on -> {
             cfg.putBool(Config.PANEL_RIGHT, on);
             CarUi.applyPanelRight(on);

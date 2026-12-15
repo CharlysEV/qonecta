@@ -56,6 +56,8 @@
     <string name="hql_sessions_none">暂无会话。</string>
     <string name="hql_sessions_no_video">无视频</string>
     <string name="hql_sessions_max_cut">最长 %1$d 秒</string>
+    <string name="hql_rail_always">侧边栏始终显示</string>
+    <string name="hql_rail_always_note">关闭后：Android Auto 全屏时侧边栏会消失，点按屏幕边缘的标签即可显示或隐藏。</string>
     <string name="hql_panel_right">侧边面板放在右侧</string>
     <string name="hql_panel_buttons">侧边面板按钮</string>
     <string name="hql_panel_hue">色调</string>

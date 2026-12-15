@@ -396,6 +396,10 @@ final class SettingsScreen implements CarScreen {
             cfg.putBool(Config.PANEL_AUTOHIDE, on);
             CarUi.applyAutoHide(on);
         }));
+        ui.addView(toggle(c, Str.get(R.string.hql_rail_always), Str.get(R.string.hql_rail_always_note), cfg.railAlways(), on -> {
+            cfg.putBool(Config.RAIL_ALWAYS, on);
+            CarUi.applyRailAlways(on);
+        }));
         ui.addView(toggle(c, Str.get(R.string.hql_panel_right), null, cfg.panelRight(), on -> {
             cfg.putBool(Config.PANEL_RIGHT, on);
             CarUi.applyPanelRight(on);

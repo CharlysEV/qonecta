@@ -68,6 +68,8 @@ class CarPanelRenderTest {
         com.headqlink.link.Config(act).setRailIcons(railIcons)
         // Con -PpreviewKeyboard=1 o 2, el teclado «Grande» o «Muy grande» (#177), en coche_ruta_buscar, por ejemplo.
         com.headqlink.link.Config(act).setKeyboardSize((System.getProperty("hql.preview.keyboard") ?: "").toIntOrNull() ?: 0)
+        // Con la variable HQL_PREVIEW_RAIL_AWAY=1, la barra que desaparece con su pestaña en el borde (#195).
+        com.headqlink.link.Config(act).putBool(com.headqlink.link.Config.RAIL_ALWAYS, System.getenv("HQL_PREVIEW_RAIL_AWAY") != "1")
         val ui = CarUi(act, CW, CH, 320, 200, scale) { }
         try {
             val container = FrameLayout(act)
@@ -95,6 +97,7 @@ class CarPanelRenderTest {
                     save(root, File(dir, shot.name + "_barra" + suffix + ".png"))
                     hide.invoke(ui, false)
                     idle(800)
+                    if (System.getenv("HQL_PREVIEW_RAIL_AWAY") == "1") save(root, File(dir, shot.name + "_abierto" + suffix + ".png"))
                 }
             }
         } finally {

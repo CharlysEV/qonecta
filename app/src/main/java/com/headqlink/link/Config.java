@@ -1278,6 +1278,16 @@ final class Config {
     }
 
     /**
+     * «Barra lateral siempre visible» (#195). Apagado: con Android Auto a pantalla completa la barra desaparece, AA ocupa
+     * todo el ancho y una pestaña en el borde la saca y la vuelve a guardar (CarUi.railAway).
+     */
+    static final String RAIL_ALWAYS = "rail_always_visible";
+
+    boolean railAlways() {
+        return sp.getBoolean(RAIL_ALWAYS, true);
+    }
+
+    /**
      * Tamaño del teclado del coche (#177): 0 normal, 1 grande, 2 muy grande. Teclas más altas y letras más grandes
      * (CarKeyboard.rowPx); el teclado nunca pasa de CarKeyboard.MAX_SHARE de su pantalla.
      */

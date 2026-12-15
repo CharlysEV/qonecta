@@ -118,6 +118,10 @@ final class CarUi {
     private boolean autoHide;
     private boolean hidden;
     private View expand;
+    /** «Barra lateral siempre visible» (Config.railAlways, #195); apagado, la pestaña del borde saca y guarda el panel. */
+    private boolean railAlways = true;
+    private TextView edgeTab;
+    private int[] edgeTabRect;
     private View radioMini;
     private ImageView radioLogo;
     private FrameLayout root;
@@ -396,6 +400,7 @@ final class CarUi {
         this.autoHide = cfg.panelAutoHide();
         this.railIcons = cfg.railIcons();
         this.railPx = railWidth(railIcons);
+        this.railAlways = cfg.railAlways();
         // Sesión nueva: sin partir, hasta aceptar otra vez el aviso.
         split = false;
     }
@@ -481,6 +486,77 @@ final class CarUi {
                     + " (barra de " + ui.railPx + " px)");
             if (ui.pres != null) ui.rebuild();
         });
+    }
+
+    /** «Barra lateral siempre visible» (Ajustes, #195): al momento; AA se recoloca una sola vez, al cambiar la opción. */
+    static void applyRailAlways(boolean on) {
+        CarUi ui = current;
+        if (ui != null) ui.main.post(() -> {
+            if (ui.railAlways == on) return;
+            ui.railAlways = on;
+            L.i("CarUi: barra lateral siempre visible " + (on ? "sí" : "no"));
+            if (ui.pres == null) return;
+            ui.stopPanelSlide();
+            ui.applyLayout();
+            ui.scheduleHide();
+        });
+    }
+
+    /**
+     * ¿Toca la barra que desaparece? Solo con AA a pantalla completa: AA se queda con todo el ancho, esté el panel fuera o
+     * recogido, así que sacarlo y guardarlo no la rehace.
+     */
+    private boolean railAway() {
+        return !railAlways && panelOverAa();
+    }
+
+    /** Lo que se ve del panel recogido encima de AA: la barra de iconos o, si desaparece, nada. */
+    private int foldedW() {
+        return railAway() ? 0 : railPx;
+    }
+
+    /** Puro: la pestaña del borde, {x, y, w, h}: pegada a lo que se ve del panel (shown px), centrada en alto. */
+    static int[] edgeTabPlace(int width, int height, int shown, int w, int h, boolean panelRight) {
+        return new int[]{panelRight ? width - shown - w : shown, (height - h) / 2, w, h};
+    }
+
+    private View buildEdgeTab(Context c) {
+        // Más clara (o más oscura) que el panel: encima de un mapa tiene que verse.
+        boolean dark = CarTheme.isDark(panelColor);
+        TextView t = CarStyle.text(c, "", 64, dark ? 0xFFFFFFFF : 0xFF1B1D20);
+        t.setGravity(Gravity.CENTER);
+        t.setIncludeFontPadding(false);
+        t.setBackgroundColor(dark ? 0xFF43474D : 0xFFD3D7DC);
+        t.setContentDescription(Str.get(R.string.hql_rail_always));
+        t.setVisibility(View.GONE);
+        t.setOnClickListener(v -> {
+            setHidden(!hidden);
+            scheduleHide();
+        });
+        edgeTab = t;
+        return t;
+    }
+
+    /** Coloca la pestaña del borde junto al panel (o la quita) y deja su trozo listo para el relay. */
+    private void placeEdgeTab() {
+        if (edgeTab == null) return;
+        if (!railAway() || immersive) {
+            edgeTab.setVisibility(View.GONE);
+            edgeTabRect = null;
+            return;
+        }
+        int shown = slideW >= 0 ? slideW : hidden ? 0 : panelW;
+        int[] r = edgeTabPlace(width, height, shown, CarStyle.touch(48), CarStyle.touch(150), panelRight);
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) edgeTab.getLayoutParams();
+        lp.leftMargin = r[0];
+        lp.topMargin = r[1];
+        lp.width = r[2];
+        lp.height = r[3];
+        edgeTab.setLayoutParams(lp);
+        // La flecha apunta hacia donde irá el panel.
+        edgeTab.setText(hidden != panelRight ? "›" : "‹");
+        edgeTab.setVisibility(View.VISIBLE);
+        edgeTabRect = r;
     }
 
     /** Puro: ancho de la barra de iconos (px del lienzo) para cada tamaño de iconos: 0 normal, 1 grande, 2 muy grande. */
@@ -707,7 +783,7 @@ final class CarUi {
      */
     private int sideW() {
         if (immersive) return 0;
-        return panelOverAa() ? railPx : layoutPanelW();
+        return panelOverAa() ? foldedW() : layoutPanelW();
     }
 
     /** Recoloca panel y contenido y pone el panel como barra de iconos o completo. */
@@ -718,7 +794,7 @@ final class CarUi {
         panel.getLayoutParams().width = pw;
         panel.requestLayout();
         // Juego a pantalla completa: sin panel (ni barra de iconos); el resto se coloca igual, para cuando vuelva.
-        panel.setVisibility(immersive ? View.GONE : View.VISIBLE);
+        panel.setVisibility(immersive || railAway() && hidden ? View.GONE : View.VISIBLE);
         for (LinearLayout b : labelledButtons()) {
             b.getChildAt(1).setVisibility(rail ? View.GONE : View.VISIBLE);
             b.setGravity(rail ? Gravity.CENTER : Gravity.CENTER_VERTICAL);
@@ -1032,7 +1108,7 @@ final class CarUi {
      * AA no cambia de tamaño (solo el trozo de nuestra capa que el relay pinta encima).
      */
     private void slidePanel(boolean hide) {
-        int from = slideW >= 0 ? slideW : hidden ? railPx : panelW;
+        int from = slideW >= 0 ? slideW : hidden ? foldedW() : panelW;
         stopPanelSlide();
         slideW = from;
         if (!hide) {
@@ -1043,8 +1119,8 @@ final class CarUi {
         clipPanel(from);
         slideHide = hide;
         slideFrom = from;
-        slideTo = hide ? railPx : panelW;
-        slideMs = Math.max(60, PANEL_SLIDE_MS * Math.abs(slideTo - from) / Math.max(1, panelW - railPx));
+        slideTo = hide ? foldedW() : panelW;
+        slideMs = Math.max(60, PANEL_SLIDE_MS * Math.abs(slideTo - from) / Math.max(1, panelW - foldedW()));
         slideStart = SystemClock.uptimeMillis();
         sliding = true;
         main.post(slideTick);
@@ -1070,9 +1146,11 @@ final class CarUi {
         int[] r = null;
         if (panelOverAa() && !hidden) {
             int w = slideW >= 0 ? slideW : panelW;
-            r = new int[]{panelRight ? width - w : 0, 0, w, height};
+            // A cero de ancho (la barra que desaparece, al empezar o acabar) no hay trozo que pintar.
+            if (w > 0) r = new int[]{panelRight ? width - w : 0, 0, w, height};
         }
         panelRect = r;
+        placeEdgeTab();
         pushRects();
     }
 
@@ -1323,6 +1401,7 @@ final class CarUi {
             floatRect = null;
             guessRect = null;
             infoRect = null;
+            edgeTabRect = null;
             pushRects();
             if (RoutePlanner.chargeAlerts == chargeAlert) RoutePlanner.chargeAlerts = null;
             if (RoutePlanner.destGuesses == destGuess) RoutePlanner.destGuesses = null;
@@ -1642,12 +1721,13 @@ final class CarUi {
         });
         floatCard.setVisibility(View.GONE);
         root.addView(floatCard, new FrameLayout.LayoutParams(FloatCard.W, FloatCard.H, Gravity.TOP | Gravity.LEFT));
+        root.addView(buildEdgeTab(c), new FrameLayout.LayoutParams(1, 1, Gravity.TOP | Gravity.LEFT));
         return root;
     }
 
     /** ¿Cae (x, y) en la tarjeta flotante? Hilo del coche: sus toques van a nuestra interfaz, no a AA. */
     boolean floatHit(float x, float y) {
-        return inside(panelRect, x, y) || inside(floatRect, x, y) || inside(guessRect, x, y) || inside(infoRect, x, y);
+        return inside(panelRect, x, y) || inside(edgeTabRect, x, y) || inside(floatRect, x, y) || inside(guessRect, x, y) || inside(infoRect, x, y);
     }
 
     private static boolean inside(int[] r, float x, float y) {
@@ -1677,7 +1757,7 @@ final class CarUi {
     /** Manda al relay los trozos que hay ahora (si han cambiado). */
     private void pushRects() {
         java.util.List<int[]> l = new java.util.ArrayList<>();
-        for (int[] r : new int[][]{panelRect, floatRect, guessRect, infoRect, hudRect}) if (r != null) l.add(r);
+        for (int[] r : new int[][]{panelRect, edgeTabRect, floatRect, guessRect, infoRect, hudRect}) if (r != null) l.add(r);
         int[][] now = l.isEmpty() ? null : l.toArray(new int[0][]);
         if (java.util.Arrays.deepEquals(now, sentRects)) return;
         sentRects = now;

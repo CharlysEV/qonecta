@@ -56,6 +56,8 @@
     <string name="hql_sessions_none">Nog geen sessies.</string>
     <string name="hql_sessions_no_video">geen video</string>
     <string name="hql_sessions_max_cut">max. %1$d s</string>
+    <string name="hql_rail_always">Zijbalk altijd zichtbaar</string>
+    <string name="hql_rail_always_note">Uit: met Android Auto op volledig scherm verdwijnt de balk en een tabje aan de rand toont en verbergt hem.</string>
     <string name="hql_panel_right">Zijpaneel rechts</string>
     <string name="hql_panel_buttons">Knoppen van het zijpaneel</string>
     <string name="hql_panel_hue">Tint</string>

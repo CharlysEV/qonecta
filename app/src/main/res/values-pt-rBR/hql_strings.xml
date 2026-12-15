@@ -56,6 +56,8 @@
     <string name="hql_sessions_none">Ainda não há sessões.</string>
     <string name="hql_sessions_no_video">sem vídeo</string>
     <string name="hql_sessions_max_cut">máx. %1$d s</string>
+    <string name="hql_rail_always">Barra lateral sempre visível</string>
+    <string name="hql_rail_always_note">Desligado: com o Android Auto em tela cheia, a barra some e uma aba na borda a mostra e esconde.</string>
     <string name="hql_panel_right">Painel lateral à direita</string>
     <string name="hql_panel_buttons">Botões do painel lateral</string>
     <string name="hql_panel_hue">Tom</string>

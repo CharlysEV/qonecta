@@ -56,6 +56,8 @@
     <string name="hql_sessions_none">No sessions yet.</string>
     <string name="hql_sessions_no_video">no video</string>
     <string name="hql_sessions_max_cut">max. %1$d s</string>
+    <string name="hql_rail_always">Side bar always visible</string>
+    <string name="hql_rail_always_note">Off: with Android Auto full screen the bar disappears and a tab on the edge shows and hides it.</string>
     <string name="hql_panel_right">Side panel on the right</string>
     <string name="hql_panel_buttons">Side panel buttons</string>
     <string name="hql_panel_hue">Hue</string>
