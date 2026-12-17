@@ -1515,4 +1515,6 @@ Il faut ta propre clé d\'API Anthropic (console.anthropic.com › API Keys). Ch
     <string name="hql_car_own_remove">🗑️ Retirer ma photo</string>
     <string name="hql_car_own_hint">De préférence à l\'horizontale avec la voiture au centre : elle est recadrée en panoramique. Elle reste sur ce téléphone.</string>
     <string name="hql_car_own_error">Impossible de lire la photo</string>
+    <string name="hql_tv_voice_listening">J\'écoute… dites la chaîne</string>
+    <string name="hql_tv_voice_none">Aucune chaîne ne s\'appelle «%1$s»</string>
 </resources>

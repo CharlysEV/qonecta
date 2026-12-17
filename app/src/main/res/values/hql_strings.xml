@@ -1519,4 +1519,6 @@ It needs your own Anthropic API key (console.anthropic.com › API Keys). Each q
     <string name="hql_car_own_remove">🗑️ Remove my photo</string>
     <string name="hql_car_own_hint">Best taken landscape with the car in the middle: it is cropped to widescreen. It stays on this phone.</string>
     <string name="hql_car_own_error">Could not read the photo</string>
+    <string name="hql_tv_voice_listening">Listening… say the channel</string>
+    <string name="hql_tv_voice_none">No channel called «%1$s»</string>
 </resources>

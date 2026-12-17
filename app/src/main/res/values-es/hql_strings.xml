@@ -1520,4 +1520,6 @@ Necesita tu propia clave de API de Anthropic (console.anthropic.com › API Keys
     <string name="hql_car_own_remove">🗑️ Quitar mi foto</string>
     <string name="hql_car_own_hint">Mejor en horizontal y con el coche en el centro: se recorta en apaisado. Se queda solo en este móvil.</string>
     <string name="hql_car_own_error">No se pudo leer la foto</string>
+    <string name="hql_tv_voice_listening">Te escucho… di el canal</string>
+    <string name="hql_tv_voice_none">Ningún canal se llama «%1$s»</string>
 </resources>

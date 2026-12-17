@@ -232,6 +232,7 @@ final class IptvScreen implements CarScreen {
     @Override
     public void destroy() {
         destroyed = true;
+        stopVoice();
         releasePlayer();
     }
 
@@ -263,6 +264,13 @@ final class IptvScreen implements CarScreen {
         names.add(FAV_GROUP);
         names.add(null);
         names.addAll(groups);
+        // 🎤 (foro #198): decir el canal; con uno solo, se pone; con varios, quedan a la vista.
+        TextView mic = CarStyle.pill(c, MIC);
+        mic.setOnClickListener(v -> {
+            for (TextView o : chipViews) o.setBackground(CarStyle.round(CarStyle.PILL_BG, 28));
+            listenForChannel(c, mic);
+        });
+        chips.addView(mic);
         for (String g : names) {
             TextView chip = CarStyle.pill(c, g == null ? Str.get(R.string.hql_all) : FAV_GROUP.equals(g) ? "★" : g);
             chipViews.add(chip);
@@ -362,6 +370,198 @@ final class IptvScreen implements CarScreen {
         };
         rv.postDelayed(tick, EPG_TICK_MS);
         return col;
+    }
+
+    private static final String MIC = "🎤";
+    /** «Grupo» de lo encontrado por voz: [filter] no lo rellena, lo hace [showVoiceMatches]. */
+    private static final String VOICE_GROUP = "\u0000voz";
+    private android.speech.SpeechRecognizer speech;
+
+    /** Buscar un canal hablando, con el reconocimiento de voz y el micrófono del móvil (como el buscador de destinos). */
+    private void listenForChannel(Context c, TextView mic) {
+        if (c.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            mic.setText(MIC + " " + Str.get(R.string.hql_search_voice_permission));
+            return;
+        }
+        if (!android.speech.SpeechRecognizer.isRecognitionAvailable(c)) {
+            mic.setText(MIC + " " + Str.get(R.string.hql_search_voice_none));
+            return;
+        }
+        stopVoice();
+        mic.setText(MIC + " " + Str.get(R.string.hql_tv_voice_listening));
+        speech = android.speech.SpeechRecognizer.createSpeechRecognizer(c);
+        speech.setRecognitionListener(new android.speech.RecognitionListener() {
+            @Override
+            public void onResults(android.os.Bundle b) {
+                java.util.ArrayList<String> r = b == null ? null : b.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
+                stopVoice();
+                if (destroyed) return;
+                String said = r == null || r.isEmpty() ? "" : r.get(0).trim();
+                if (said.isEmpty()) {
+                    mic.setText(MIC + " " + Str.get(R.string.hql_search_voice_nothing));
+                    return;
+                }
+                List<String> names = new ArrayList<>();
+                for (Channel ch : all) names.add(ch.name);
+                List<Integer> found = voiceMatches(names, said);
+                // Sin el texto dicho: el log se exporta.
+                L.i("TV: canal buscado por voz, " + found.size() + " encontrados");
+                if (found.isEmpty()) {
+                    mic.setText(MIC + " " + Str.get(R.string.hql_tv_voice_none, said));
+                    return;
+                }
+                mic.setText(MIC + " «" + said + "»");
+                showVoiceMatches(found);
+            }
+
+            @Override
+            public void onError(int error) {
+                stopVoice();
+                if (destroyed) return;
+                L.i("TV: la voz no entendió nada (error " + error + ")");
+                mic.setText(MIC + " " + Str.get(error == android.speech.SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS
+                        ? R.string.hql_search_voice_permission : R.string.hql_search_voice_nothing));
+            }
+
+            @Override
+            public void onReadyForSpeech(android.os.Bundle params) {
+            }
+
+            @Override
+            public void onPartialResults(android.os.Bundle b) {
+            }
+
+            @Override
+            public void onBeginningOfSpeech() {
+            }
+
+            @Override
+            public void onRmsChanged(float rmsdB) {
+            }
+
+            @Override
+            public void onBufferReceived(byte[] buffer) {
+            }
+
+            @Override
+            public void onEndOfSpeech() {
+            }
+
+            @Override
+            public void onEvent(int eventType, android.os.Bundle params) {
+            }
+        });
+        android.content.Intent in = new android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        in.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        in.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, java.util.Locale.getDefault().toLanguageTag());
+        in.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        try {
+            speech.startListening(in);
+        } catch (RuntimeException e) {
+            stopVoice();
+            mic.setText(MIC + " " + Str.get(R.string.hql_search_voice_none));
+        }
+    }
+
+    private void stopVoice() {
+        if (speech == null) return;
+        try {
+            speech.cancel();
+            speech.destroy();
+        } catch (RuntimeException ignored) {
+            // Ya parado.
+        }
+        speech = null;
+    }
+
+    /** Lo encontrado por voz, a la vista; si es uno solo (o varios iguales: el mismo canal de varias fuentes), se pone. */
+    @SuppressWarnings("NotifyDataSetChanged")
+    private void showVoiceMatches(List<Integer> found) {
+        currentGroup = VOICE_GROUP;
+        shown.clear();
+        for (int i : found) shown.add(all.get(i));
+        if (adapter != null) adapter.notifyDataSetChanged();
+        boolean sameChannel = true;
+        String first = voiceKey(shown.get(0).name);
+        for (Channel ch : shown) sameChannel &= voiceKey(ch.name).equals(first);
+        if (sameChannel) play(0);
+    }
+
+    private static final java.util.Map<String, String> NUMBER_WORDS = new java.util.HashMap<>();
+    private static final Set<String> COMMAND_WORDS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "pon", "ponme", "poner", "quiero", "ver", "metti", "mettere", "guarda", "vedere", "apri", "abre", "play", "watch",
+            "put", "on", "zeig", "zeige", "spiel", "spiele", "coloca", "colocar", "assistir",
+            "canal", "canale", "channel", "kanal", "sender"));
+    private static final Set<String> QUALITY_WORDS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "hd", "fhd", "uhd", "sd", "4k", "hevc", "h265", "1080p", "720p"));
+
+    static {
+        String[][] w = {
+                {"uno", "una", "one", "eins", "um", "uma"}, {"dos", "due", "two", "zwei", "dois", "duas"},
+                {"tres", "tre", "three", "drei"}, {"cuatro", "quattro", "four", "vier", "quatro"},
+                {"cinco", "cinque", "five", "funf"}, {"seis", "sei", "six", "sechs"},
+                {"siete", "sette", "seven", "sieben", "sete"}, {"ocho", "otto", "eight", "acht", "oito"},
+                {"nueve", "nove", "nine", "neun"}, {"diez", "dieci", "ten", "zehn", "dez"},
+        };
+        for (int n = 0; n < w.length; n++) for (String word : w[n]) NUMBER_WORDS.put(word, String.valueOf(n + 1));
+    }
+
+    /** Palabras sin acentos ni signos, con los números dichos en cifra («Rai uno» = «Rai 1»). */
+    static List<String> voiceWords(String s) {
+        String t = java.text.Normalizer.normalize(s == null ? "" : s, java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "").toLowerCase(java.util.Locale.ROOT)
+                .replaceAll("[^\\p{L}\\p{N}]+", " ").trim();
+        List<String> out = new ArrayList<>();
+        if (t.isEmpty()) return out;
+        for (String word : t.split(" ")) {
+            String n = NUMBER_WORDS.get(word);
+            out.add(n != null ? n : word);
+        }
+        return out;
+    }
+
+    private static String joinWithoutQuality(List<String> words) {
+        StringBuilder b = new StringBuilder();
+        for (String w : words) if (!QUALITY_WORDS.contains(w)) b.append(w);
+        return b.toString();
+    }
+
+    /** El nombre de un canal sin la calidad («La 1 HD» = «la1»). */
+    static String voiceKey(String name) {
+        return joinWithoutQuality(voiceWords(name));
+    }
+
+    /**
+     * Los canales que encajan con lo dicho, solo los del mejor nivel: nombre igual, luego que empiece así, luego que lo
+     * contenga o que tenga todas las palabras dichas. Las palabras de orden del principio («pon», «metti», «canal») no
+     * cuentan.
+     */
+    static List<Integer> voiceMatches(List<String> names, String said) {
+        List<String> all = voiceWords(said);
+        List<String> words = new ArrayList<>(all);
+        while (words.size() > 1 && COMMAND_WORDS.contains(words.get(0))) words.remove(0);
+        String query = joinWithoutQuality(words);
+        // Tal cual se dijo, por si la palabra de orden es parte del nombre («Canal Sur»).
+        String whole = joinWithoutQuality(all);
+        List<Integer> out = new ArrayList<>();
+        if (query.isEmpty()) return out;
+        int best = 0;
+        for (int i = 0; i < names.size(); i++) {
+            String key = voiceKey(names.get(i));
+            if (key.isEmpty()) continue;
+            int score = 0;
+            if (key.equals(whole) || key.equals(query)) score = 3;
+            else if (key.startsWith(whole) || key.startsWith(query)) score = 2;
+            else if (query.length() >= 2 && key.contains(query)) score = 1;
+            else if (new java.util.HashSet<>(voiceWords(names.get(i))).containsAll(words)) score = 1;
+            if (score == 0 || score < best) continue;
+            if (score > best) {
+                best = score;
+                out.clear();
+            }
+            out.add(i);
+        }
+        return out;
     }
 
     /** Grupo de la pestaña ★ (los favoritos, Favorites.TV). */

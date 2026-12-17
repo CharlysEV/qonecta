@@ -1514,4 +1514,6 @@ Dafür brauchst du einen eigenen API-Schlüssel von Anthropic (console.anthropic
     <string name="hql_car_own_remove">🗑️ Mein Foto entfernen</string>
     <string name="hql_car_own_hint">Am besten quer und mit dem Auto in der Mitte: es wird im Querformat zugeschnitten. Es bleibt nur auf diesem Handy.</string>
     <string name="hql_car_own_error">Foto konnte nicht gelesen werden</string>
+    <string name="hql_tv_voice_listening">Ich höre zu… sag den Sender</string>
+    <string name="hql_tv_voice_none">Kein Sender heißt „%1$s“</string>
 </resources>

@@ -1515,4 +1515,6 @@ Serve la tua chiave API di Anthropic (console.anthropic.com › API Keys). Ogni 
     <string name="hql_car_own_remove">🗑️ Rimuovi la mia foto</string>
     <string name="hql_car_own_hint">Meglio in orizzontale e con l\'auto al centro: viene ritagliata in panoramico. Resta solo su questo telefono.</string>
     <string name="hql_car_own_error">Impossibile leggere la foto</string>
+    <string name="hql_tv_voice_listening">Ti ascolto… di\' il canale</string>
+    <string name="hql_tv_voice_none">Nessun canale si chiama «%1$s»</string>
 </resources>

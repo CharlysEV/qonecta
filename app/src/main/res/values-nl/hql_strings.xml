@@ -1514,4 +1514,6 @@ Hiervoor heb je een eigen API-sleutel van Anthropic nodig (console.anthropic.com
     <string name="hql_car_own_remove">🗑️ Mijn foto verwijderen</string>
     <string name="hql_car_own_hint">Liefst liggend met de auto in het midden: hij wordt breedbeeld bijgesneden. Hij blijft alleen op deze telefoon.</string>
     <string name="hql_car_own_error">Foto kon niet worden gelezen</string>
+    <string name="hql_tv_voice_listening">Ik luister… zeg de zender</string>
+    <string name="hql_tv_voice_none">Geen zender heet „%1$s”</string>
 </resources>
