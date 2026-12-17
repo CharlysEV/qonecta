@@ -97,6 +97,11 @@ final class CarKeyboard extends LinearLayout {
     /** El tamaño elegido ahora (Config.keyboardSize); -1 hasta leerlo. */
     private int sizeLevel = -1;
     private float sizeFactor = 1f;
+    private static final String MIC = "🎤";
+    /** Dictado (#198): lo dicho entra en el campo como si se hubiera tecleado. */
+    private TextView micKey;
+    private android.speech.SpeechRecognizer speech;
+
     /** Contraseña: vuelve a poner el punto en la última letra. */
     private Runnable hideLast;
 
@@ -142,7 +147,9 @@ final class CarKeyboard extends LinearLayout {
             bottom.addView(key(s, 0.7f, () -> listener.onText(s)));
         }
         bottom.addView(key(".com", 1f, () -> listener.onText(".com")));
-        bottom.addView(key(Str.get(R.string.hql_key_space), 2.2f, () -> listener.onText(" ")));
+        micKey = key(MIC, 0.8f, this::dictate);
+        bottom.addView(micKey);
+        bottom.addView(key(Str.get(R.string.hql_key_space), 1.6f, () -> listener.onText(" ")));
         bottom.addView(key(Str.get(R.string.hql_go), 1.2f, listener::onEnter));
         bottom.addView(key(Str.get(R.string.hql_hide), 1.4f, listener::onHide));
         addView(bottom);
@@ -293,6 +300,112 @@ final class CarKeyboard extends LinearLayout {
     }
 
     /** Puro: la tecla en mayúscula o minúscula; las que no tienen una sola letra en mayúscula (ß, ¿) se quedan igual. */
+    /** 🎤: escucha con el reconocimiento de voz del móvil y escribe lo dicho; los avisos salen encima de las teclas. */
+    private void dictate() {
+        Context c = getContext();
+        if (speech != null) {
+            stopDictation();
+            micKey.setText(MIC);
+            return;
+        }
+        if (c.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            voiceNote(R.string.hql_search_voice_permission);
+            return;
+        }
+        if (!android.speech.SpeechRecognizer.isRecognitionAvailable(c)) {
+            voiceNote(R.string.hql_search_voice_none);
+            return;
+        }
+        micKey.setText("●");
+        voiceNote(R.string.hql_search_voice);
+        speech = android.speech.SpeechRecognizer.createSpeechRecognizer(c);
+        speech.setRecognitionListener(new android.speech.RecognitionListener() {
+            @Override
+            public void onResults(android.os.Bundle b) {
+                java.util.ArrayList<String> r = b == null ? null : b.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
+                stopDictation();
+                micKey.setText(MIC);
+                String said = r == null || r.isEmpty() ? "" : r.get(0).trim();
+                // Sin lo dicho: el log se exporta y puede ser una contraseña.
+                L.i("Teclado: dictado " + (said.isEmpty() ? "vacío" : "de " + said.length() + " letras"));
+                if (said.isEmpty()) voiceNote(R.string.hql_search_voice_nothing);
+                else listener.onText(said);
+            }
+
+            @Override
+            public void onError(int error) {
+                stopDictation();
+                micKey.setText(MIC);
+                L.i("Teclado: el dictado no entendió nada (error " + error + ")");
+                voiceNote(error == android.speech.SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS
+                        ? R.string.hql_search_voice_permission : R.string.hql_search_voice_nothing);
+            }
+
+            @Override
+            public void onReadyForSpeech(android.os.Bundle params) {
+            }
+
+            @Override
+            public void onPartialResults(android.os.Bundle b) {
+            }
+
+            @Override
+            public void onBeginningOfSpeech() {
+            }
+
+            @Override
+            public void onRmsChanged(float rmsdB) {
+            }
+
+            @Override
+            public void onBufferReceived(byte[] buffer) {
+            }
+
+            @Override
+            public void onEndOfSpeech() {
+            }
+
+            @Override
+            public void onEvent(int eventType, android.os.Bundle params) {
+            }
+        });
+        android.content.Intent in = new android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        in.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        in.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toLanguageTag());
+        in.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        try {
+            speech.startListening(in);
+        } catch (RuntimeException e) {
+            stopDictation();
+            micKey.setText(MIC);
+            voiceNote(R.string.hql_search_voice_none);
+        }
+    }
+
+    private void voiceNote(int res) {
+        cancelReveal();
+        echo.setText(MIC + " " + Str.get(res));
+        echo.setTextColor(CarStyle.TEXT_DIM);
+        echo.setBackground(CarStyle.round(CarTheme.night() ? 0xFF0F1318 : CarStyle.CARD, 12));
+        echo.setVisibility(VISIBLE);
+    }
+
+    private void stopDictation() {
+        if (speech == null) return;
+        try {
+            speech.cancel();
+            speech.destroy();
+        } catch (RuntimeException ignored) {
+        }
+        speech = null;
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        stopDictation();
+        super.onDetachedFromWindow();
+    }
+
     static String caseOf(String key, boolean upper) {
         String t = upper ? key.toUpperCase(Locale.ROOT) : key.toLowerCase(Locale.ROOT);
         return t.length() == key.length() ? t : key;
