@@ -37,7 +37,36 @@ final class SplashView extends View {
         super(c);
         this.bg = bg;
         this.logo = c.getDrawable(R.drawable.hql_logo);
-        this.car = loadCarImage(c);
+        this.car = pickCar(c);
+    }
+
+    /** Con «Mía» elegida en «Mi coche» (#199), la foto propia; si no, la imagen del 3D. */
+    private static Bitmap pickCar(Context c) {
+        try {
+            if ("own".equals(new Config(c).carView()) && OwnCarPhoto.exists(c)) {
+                Bitmap own = rounded(OwnCarPhoto.load(c));
+                if (own != null) return own;
+            }
+        } catch (RuntimeException e) {
+            L.w("arranque: foto propia no cargada (" + e.getClass().getSimpleName() + ")");
+        }
+        return loadCarImage(c);
+    }
+
+    /** Una copia de como mucho 1024 px de lado, con las esquinas redondeadas (la foto es un rectángulo sin fondo). */
+    static Bitmap rounded(Bitmap src) {
+        if (src == null || src.getWidth() <= 0 || src.getHeight() <= 0) return null;
+        float k = Math.min(1f, 1024f / Math.max(src.getWidth(), src.getHeight()));
+        int w = Math.max(1, Math.round(src.getWidth() * k));
+        int h = Math.max(1, Math.round(src.getHeight() * k));
+        Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(out);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        float r = Math.min(w, h) * 0.06f;
+        cv.drawRoundRect(new RectF(0, 0, w, h), r, r, paint);
+        paint.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_IN));
+        cv.drawBitmap(src, null, new RectF(0, 0, w, h), paint);
+        return out;
     }
 
     /** Deja de animar (AA ya se ve encima). */
