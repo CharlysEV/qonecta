@@ -73,6 +73,8 @@ final class PhoneCarOrders {
         add(R.drawable.hql_ic_cw_trunk, R.string.hql_cw_trunk, on, "trunk", false);
         add(R.drawable.hql_ic_cw_climate, R.string.hql_cw_climate, on, "climate", false);
         add(R.drawable.hql_ic_cw_find, R.string.hql_cw_find, on, "find", false);
+        // «Voz», como en el widget: hablarle al coche sin salir de la app (#205).
+        add(R.drawable.hql_ic_cw_mic, R.string.hql_cw_voice_short, on, CarControlActivity.VOICE, false);
     }
 
     /** «Abrir» o «Cerrar» con los dos a la vista: con «Dos botones» (#165), el del estado del coche lleva su color. */
@@ -103,7 +105,7 @@ final class PhoneCarOrders {
         v.setGravity(Gravity.CENTER_HORIZONTAL);
         v.setPadding(dp(2), dp(4), dp(2), dp(4));
         MaterialCardView circle = new MaterialCardView(act);
-        circle.setRadius(dp(30));
+        circle.setRadius(dp(CIRCLE_DP / 2f));
         circle.setCardElevation(0);
         circle.setCardBackgroundColor(fill);
         circle.setStrokeColor(state ? color : on ? 0xFF2A3A4C : 0xFF1C2631);
@@ -124,11 +126,11 @@ final class PhoneCarOrders {
             ImageView img = new ImageView(act);
             img.setImageResource(icon);
             img.setImageTintList(ColorStateList.valueOf(color));
-            int pad = dp(16);
+            int pad = dp(15);
             img.setPadding(pad, pad, pad, pad);
-            circle.addView(img, new FrameLayout.LayoutParams(dp(60), dp(60)));
+            circle.addView(img, new FrameLayout.LayoutParams(dp(CIRCLE_DP), dp(CIRCLE_DP)));
         }
-        v.addView(circle, new LinearLayout.LayoutParams(dp(60), dp(60)));
+        v.addView(circle, new LinearLayout.LayoutParams(dp(CIRCLE_DP), dp(CIRCLE_DP)));
         TextView t = new TextView(act);
         t.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_LabelMedium);
         t.setText(label);
@@ -152,6 +154,9 @@ final class PhoneCarOrders {
     private void order(String what) {
         act.startActivity(new Intent(act, CarControlActivity.class).putExtra(CarControlActivity.EXTRA_WHAT, what));
     }
+
+    /** Seis botones (con «Voz») caben en un móvil de 360 dp: círculos de 54 en vez de 60. */
+    private static final int CIRCLE_DP = 54;
 
     private int dp(float v) {
         return Math.round(v * act.getResources().getDisplayMetrics().density);
