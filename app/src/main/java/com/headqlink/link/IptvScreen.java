@@ -654,7 +654,7 @@ final class IptvScreen implements CarScreen {
         f.setBackgroundColor(Color.BLACK);
         // Con FFmpeg de reserva para el audio: hay canales con AC-3 o E-AC-3 que el móvil no sabe decodificar. Con una
         // lista con HTTP Basic, sus vídeos de ese mismo servidor llevan también el usuario.
-        player = VideoPlayer.newPlayer(c, basicHost, basicHeader);
+        player = VideoPlayer.newTvPlayer(c, basicHost, basicHeader);
         // A pantalla completa, el vídeo al coche va al ritmo del canal (25 o 50 fps en Europa).
         VideoPlayer.followMovie(player);
         player.setAudioAttributes(new androidx.media3.common.AudioAttributes.Builder()

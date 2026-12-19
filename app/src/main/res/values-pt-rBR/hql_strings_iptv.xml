@@ -5,6 +5,7 @@
     <string name="hql_list_converted">Lista convertida: %1$s</string>
     <string name="hql_list_needs_login">O servidor pede usuário e senha: adicione a lista de novo no celular com eles.</string>
     <string name="hql_list_login_rejected">O servidor não aceitou o usuário ou a senha: confira e adicione a lista de novo no celular.</string>
+    <string name="hql_list_account_refused">O provedor não aceita esta conta: %1$s.</string>
     <string name="hql_list_user_hint">Usuário (opcional)</string>
     <string name="hql_list_pass_hint">Senha (opcional)</string>
     <string name="hql_list_login_help">Usuário e senha só se o seu provedor fornecer (servidor Xtream Codes ou lista protegida). Ficam guardados criptografados neste celular e não vão na cópia das configurações.</string>

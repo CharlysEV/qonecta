@@ -281,8 +281,10 @@ final class M3uSource {
         static final int LOGIN_REJECTED = 4;
         /** Otro error del servidor (404, 500…). */
         static final int HTTP = 5;
+        /** Servidor Xtream: la cuenta está caducada, bloqueada o no vale (lo dice el propio servidor). */
+        static final int ACCOUNT = 6;
         private static final String[] LOG = {"error", "página web, no una lista", "no es una lista M3U",
-                "el servidor pide usuario", "el servidor no acepta el usuario", "HTTP"};
+                "el servidor pide usuario", "el servidor no acepta el usuario", "HTTP", "cuenta"};
 
         final int kind;
         final int http;
@@ -303,6 +305,17 @@ final class M3uSource {
             return new ListError(HTTP, code, "HTTP " + code, "HTTP " + code);
         }
 
+        /** El servidor Xtream contesta, pero la cuenta no vale: sus palabras («Expired», «Banned», «auth 0»). */
+        static ListError account(String why) {
+            return new ListError(ACCOUNT, 0, why, "cuenta: " + why);
+        }
+
+        /** La lista falló y la API Xtream también: los dos motivos, sin URL («HTTP 403 · API: HTTP 403»). */
+        static ListError withApi(ListError list, String api) {
+            String m = list.getMessage() + " · API: " + api;
+            return new ListError(FAILED, list.http, m, list.log + " · API: " + api);
+        }
+
         /** Cualquier error como ListError, sin credenciales: el mensaje puede llevar la URL, y en Xtream la URL lleva el usuario. */
         static ListError of(Throwable e, Login login) {
             if (e instanceof ListError) return (ListError) e;
@@ -321,6 +334,8 @@ final class M3uSource {
                     return Str.get(R.string.hql_list_needs_login);
                 case LOGIN_REJECTED:
                     return Str.get(R.string.hql_list_login_rejected);
+                case ACCOUNT:
+                    return Str.get(R.string.hql_list_account_refused, getMessage());
                 default:
                     return Str.get(wrap, getMessage());
             }
@@ -374,9 +389,30 @@ final class M3uSource {
     static Loaded load(Context c, String src, String loginId) throws ListError {
         Login login = new Logins(c).get(loginId);
         String url = isHttp(src) ? convert(src, phoneCountry(c)) : src;
-        Fetched f = download(c, url, login, MAX_BYTES);
-        String text = text(f.body, f.contentType, login);
-        requireNotEmpty(text, login, f.url);
+        Fetched f;
+        String text;
+        try {
+            f = download(c, url, login, MAX_BYTES);
+            text = text(f.body, f.contentType, login);
+            requireNotEmpty(text, login, f.url);
+        } catch (ListError e) {
+            // Muchos proveedores bloquean get.php (403) pero dejan entrar a los reproductores por su API: misma cuenta,
+            // mismos canales.
+            XtreamApi.Account acc = isHttp(url) ? XtreamApi.parse(request(url, login)[0]) : null;
+            if (acc == null) throw e;
+            try {
+                String m3u = XtreamApi.liveM3u(acc);
+                L.i("listas: la lista no se pudo leer (" + e + "); la API Xtream sí");
+                return new Loaded(m3u, url.equals(src) ? null : url, login, null, null);
+            } catch (XtreamApi.Failure x) {
+                L.w("listas: la API Xtream tampoco: " + x.getMessage());
+                if (x.account) throw ListError.account(x.getMessage());
+                throw ListError.withApi(e, x.getMessage());
+            } catch (IOException | RuntimeException x) {
+                L.w("listas: la API Xtream tampoco: " + x.getClass().getSimpleName());
+                throw e;
+            }
+        }
         String[] req = request(f.url, login);
         return new Loaded(text, f.url.equals(src) ? null : f.url, login, req[1] != null ? host(f.url) : null, req[1]);
     }
@@ -448,8 +484,11 @@ final class M3uSource {
             if (!isHttp(url)) throw new IOException("dirección no válida");
             HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
             try {
-                con.setConnectTimeout(15_000);
-                con.setReadTimeout(30_000);
+                con.setConnectTimeout(XtreamApi.CONNECT_TIMEOUT_MS);
+                // Los paneles IPTV montan la lista al pedirla: tardan.
+                con.setReadTimeout(XtreamApi.READ_TIMEOUT_MS);
+                // Muchos proveedores solo contestan a reproductores conocidos.
+                con.setRequestProperty("User-Agent", XtreamApi.PLAYER_UA);
                 // Las redirecciones, a mano: HttpURLConnection no pasa sola de http a https, y el usuario (HTTP Basic) solo
                 // va a su servidor.
                 con.setInstanceFollowRedirects(false);

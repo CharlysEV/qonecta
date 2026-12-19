@@ -215,7 +215,7 @@ class LockButtonTest {
     fun myCarLockedShowsOneGreenUnlockButton() {
         CarOrders.noteLock(ctx, true, now() - 3 * 3_600_000L)
         val (act, orders) = row()
-        assertEquals(listOf("Abrir", "Maletero", "Clima", "Localizar"), labels(orders))
+        assertEquals(listOf("Abrir", "Maletero", "Clima", "Localizar", "Voz"), labels(orders))
         val b = buttons(orders)[0]
         assertEquals("Coche cerrado. Abrir", b.description)
         assertEquals(green, b.color)
@@ -233,7 +233,7 @@ class LockButtonTest {
     fun myCarUnlockedShowsOneRedLockButton() {
         CarOrders.noteLock(ctx, false, now())
         val (act, orders) = row()
-        assertEquals(listOf("Cerrar", "Maletero", "Clima", "Localizar"), labels(orders))
+        assertEquals(listOf("Cerrar", "Maletero", "Clima", "Localizar", "Voz"), labels(orders))
         val b = buttons(orders)[0]
         assertEquals("Coche abierto. Cerrar", b.description)
         assertEquals(red, b.color)
@@ -246,7 +246,7 @@ class LockButtonTest {
     @Test
     fun myCarWithoutTheLockStateShowsBothButtonsAsBefore() {
         val (act, orders) = row()
-        assertEquals(listOf("Abrir", "Cerrar", "Maletero", "Clima", "Localizar"), labels(orders))
+        assertEquals(listOf("Abrir", "Cerrar", "Maletero", "Clima", "Localizar", "Voz"), labels(orders))
         val b = buttons(orders)
         assertEquals(PhoneCharts.DIM, b[0].color)
         assertEquals(PhoneCharts.DIM, b[1].color)
@@ -256,14 +256,14 @@ class LockButtonTest {
         // Con la sesión de Leapmotor cerrada, también los dos, aunque se supiera el cierre.
         CarOrders.noteLock(ctx, true, now())
         orders.refresh()
-        assertEquals(4, labels(orders).size)
+        assertEquals(5, labels(orders).size)
         CarCloudStore(ctx).markRelogin("renovación rechazada (17)")
         orders.refresh()
-        assertEquals(5, labels(orders).size)
+        assertEquals(6, labels(orders).size)
         // Y sin las órdenes activadas (la fila apagada).
         Config(ctx).putBool(CarOrders.K_ENABLED, false)
         orders.refresh()
-        assertEquals(5, labels(orders).size)
+        assertEquals(6, labels(orders).size)
         assertEquals(PhoneCharts.FAINT, buttons(orders)[0].color)
     }
 
@@ -374,10 +374,10 @@ class LockButtonTest {
             LeapStatus.parse(org.json.JSONObject("""{"signal":{"1298":$locked}}""")), now(), 0, 60.0, "C10", 0, demo)
         CarOrders.observeLock(ctx, snap(1, true))
         idle()
-        assertEquals(5, labels(orders).size)
+        assertEquals(6, labels(orders).size)
         CarOrders.observeLock(ctx, snap(1, false))
         idle()
-        assertEquals(listOf("Abrir", "Maletero", "Clima", "Localizar"), labels(orders))
+        assertEquals(listOf("Abrir", "Maletero", "Clima", "Localizar", "Voz"), labels(orders))
         CarOrders.observeLock(ctx, snap(0, false))
         idle()
         assertEquals("Cerrar", labels(orders)[0])
@@ -389,7 +389,7 @@ class LockButtonTest {
         // Otra cuenta u otro coche: se olvida.
         CarOrders.forgetLock(ctx)
         orders.refresh()
-        assertEquals(5, labels(orders).size)
+        assertEquals(6, labels(orders).size)
     }
 
     // ------------------------------------------------------------------ el widget

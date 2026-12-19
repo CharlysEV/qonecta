@@ -5,6 +5,7 @@
     <string name="hql_list_converted">Lijst omgezet: %1$s</string>
     <string name="hql_list_needs_login">De server vraagt om een gebruikersnaam en wachtwoord: voeg de lijst op de telefoon opnieuw toe met beide.</string>
     <string name="hql_list_login_rejected">De server heeft de gebruikersnaam of het wachtwoord niet geaccepteerd: controleer ze en voeg de lijst op de telefoon opnieuw toe.</string>
+    <string name="hql_list_account_refused">De aanbieder accepteert dit account niet: %1$s.</string>
     <string name="hql_list_user_hint">Gebruikersnaam (optioneel)</string>
     <string name="hql_list_pass_hint">Wachtwoord (optioneel)</string>
     <string name="hql_list_login_help">Gebruikersnaam en wachtwoord alleen als je provider ze je geeft (Xtream Codes-server of beveiligde lijst). Ze worden versleuteld op deze telefoon bewaard en zitten niet in de back-up van de instellingen.</string>

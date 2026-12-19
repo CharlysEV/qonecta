@@ -435,7 +435,7 @@ class M3uSourceTest {
             return (0 until n.length).map { n.item(it) as Element }.associate { it.getAttribute("name") to it.textContent }
         }
         val en = strings("values")
-        assertEquals(11, en.size)
+        assertEquals(12, en.size)
         for (d in langs) {
             val m = strings(d)
             assertEquals("$d: claves", en.keys.sorted(), m.keys.sorted())

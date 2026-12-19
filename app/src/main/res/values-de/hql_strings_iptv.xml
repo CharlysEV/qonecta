@@ -5,6 +5,7 @@
     <string name="hql_list_converted">Liste umgewandelt: %1$s</string>
     <string name="hql_list_needs_login">Der Server verlangt Benutzername und Passwort: Füge die Liste am Handy mit beiden erneut hinzu.</string>
     <string name="hql_list_login_rejected">Der Server hat Benutzername oder Passwort nicht akzeptiert: Prüfe sie und füge die Liste am Handy erneut hinzu.</string>
+    <string name="hql_list_account_refused">Der Anbieter akzeptiert dieses Konto nicht: %1$s.</string>
     <string name="hql_list_user_hint">Benutzername (optional)</string>
     <string name="hql_list_pass_hint">Passwort (optional)</string>
     <string name="hql_list_login_help">Benutzername und Passwort nur, wenn dein Anbieter sie dir gibt (Xtream-Codes-Server oder geschützte Liste). Sie werden verschlüsselt auf diesem Handy gespeichert und nicht in die Sicherung der Einstellungen übernommen.</string>

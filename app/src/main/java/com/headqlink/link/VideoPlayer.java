@@ -234,18 +234,39 @@ final class VideoPlayer {
      * Igual, con la cabecera que diga auth en cada petición (null: ninguna): la radio cambia de emisora, y de lista, sin
      * cambiar de reproductor.
      */
-    @androidx.annotation.OptIn(markerClass = androidx.media3.common.util.UnstableApi.class)
     static ExoPlayer newPlayer(Context c, Auth auth) {
+        return newPlayer(c, auth, false);
+    }
+
+    /**
+     * El de la TV por internet: como newPlayer(c, authHost, authorization), y además se presenta como VLC (muchos
+     * proveedores IPTV solo contestan a reproductores conocidos), sigue las redirecciones de http a https y espera más.
+     */
+    static ExoPlayer newTvPlayer(Context c, String authHost, String authorization) {
+        Auth auth = authHost == null || authHost.isEmpty() || authorization == null ? null
+                : host -> authHost.equalsIgnoreCase(host) ? authorization : null;
+        return newPlayer(c, auth, true);
+    }
+
+    @androidx.annotation.OptIn(markerClass = androidx.media3.common.util.UnstableApi.class)
+    private static ExoPlayer newPlayer(Context c, Auth auth, boolean iptv) {
         Context app = c.getApplicationContext();
         logFfmpeg();
         androidx.media3.exoplayer.DefaultRenderersFactory r = new androidx.media3.exoplayer.DefaultRenderersFactory(app)
                 .setExtensionRendererMode(androidx.media3.exoplayer.DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON);
         ExoPlayer.Builder b = new ExoPlayer.Builder(app, r);
-        if (auth != null) {
-            androidx.media3.datasource.DataSource.Factory up = new androidx.media3.datasource.DefaultDataSource.Factory(app);
+        if (auth != null || iptv) {
+            androidx.media3.datasource.DataSource.Factory up = iptv
+                    ? new androidx.media3.datasource.DefaultDataSource.Factory(app,
+                            new androidx.media3.datasource.DefaultHttpDataSource.Factory()
+                                    .setUserAgent(XtreamApi.PLAYER_UA)
+                                    .setAllowCrossProtocolRedirects(true)
+                                    .setConnectTimeoutMs(XtreamApi.CONNECT_TIMEOUT_MS)
+                                    .setReadTimeoutMs(30_000))
+                    : new androidx.media3.datasource.DefaultDataSource.Factory(app);
             androidx.media3.datasource.ResolvingDataSource.Factory withAuth = new androidx.media3.datasource.ResolvingDataSource.Factory(
                     up, spec -> {
-                        String h = auth.headerFor(spec.uri.getHost());
+                        String h = auth != null ? auth.headerFor(spec.uri.getHost()) : null;
                         return h != null ? spec.withAdditionalHeaders(java.util.Collections.singletonMap("Authorization", h)) : spec;
                     });
             b.setMediaSourceFactory(new androidx.media3.exoplayer.source.DefaultMediaSourceFactory(withAuth));

@@ -5,6 +5,7 @@
     <string name="hql_list_converted">列表已转换：%1$s</string>
     <string name="hql_list_needs_login">服务器要求用户名和密码：请在手机上用它们重新添加该列表。</string>
     <string name="hql_list_login_rejected">服务器未接受用户名或密码：请检查后在手机上重新添加该列表。</string>
+    <string name="hql_list_account_refused">提供商不接受此账户：%1$s。</string>
     <string name="hql_list_user_hint">用户名（可选）</string>
     <string name="hql_list_pass_hint">密码（可选）</string>
     <string name="hql_list_login_help">仅当你的服务商提供时才填写用户名和密码（Xtream Codes 服务器或受保护的列表）。它们加密保存在这台手机上，不会包含在设置备份中。</string>
