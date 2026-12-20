@@ -218,6 +218,7 @@
     <string name="hql_paused">已暂停</string>
     <string name="hql_permissions">权限</string>
     <string name="hql_phone_battery">手机 %1$d %%</string>
+    <string name="hql_car_battery">车辆 %1$d %%</string>
     <string name="hql_photos">照片</string>
     <string name="hql_pick_app_title">在车机上打开哪个应用？（仅兼容的应用可用）</string>
     <string name="hql_picture_profile">画面方案</string>

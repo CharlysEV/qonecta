@@ -218,6 +218,7 @@
     <string name="hql_paused">Gepauzeerd</string>
     <string name="hql_permissions">Rechten</string>
     <string name="hql_phone_battery">Telefoon %1$d %%</string>
+    <string name="hql_car_battery">Auto %1$d %%</string>
     <string name="hql_photos">Foto\'s</string>
     <string name="hql_pick_app_title">Welke app gaat open in de auto? (alleen compatibele apps werken)</string>
     <string name="hql_picture_profile">Beeldprofiel</string>

@@ -218,6 +218,7 @@
     <string name="hql_paused">En pausa</string>
     <string name="hql_permissions">Permisos</string>
     <string name="hql_phone_battery">Móvil %1$d %%</string>
+    <string name="hql_car_battery">Coche %1$d %%</string>
     <string name="hql_photos">Fotos</string>
     <string name="hql_pick_app_title">¿Qué app se abre en el coche? (solo las compatibles funcionan)</string>
     <string name="hql_picture_profile">Perfil de imagen</string>

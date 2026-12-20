@@ -278,6 +278,7 @@ final class CarUi {
     private LinearLayout railInfo;
     private TextView railTemp;
     private TextView railSoc;
+    private TextView railCarSoc;
     private final Runnable railTick = () -> {
         if (renderRailInfo()) fitPanelButtons(true, layoutPanelW());
     };
@@ -2668,8 +2669,8 @@ final class CarUi {
 
     /**
      * Datos en la barra de iconos (cuando el panel está reducido): el tiempo como emoticono con la temperatura exterior
-     * (si los sensores la tienen) y la batería del MÓVIL, con su icono (la del coche ya sale en muchos sitios: el coche,
-     * la sección Coche y el planificador). Sin hora: ya la dan LeapOS arriba y Android Auto (24-10). Se refresca cada
+     * (si los sensores la tienen), la batería del COCHE (de la nube o de Mate; pedida en el foro, #208, para no tener que
+     * ir a la sección Coche) y la del MÓVIL, cada una con su icono. Sin hora: ya la dan LeapOS arriba y Android Auto (24-10). Se refresca cada
      * 30 s y al cambiar la batería.
      */
     private View buildRailInfo(Context c) {
@@ -2701,7 +2702,20 @@ final class CarUi {
             railSoc.setCompoundDrawablePadding(4);
         }
         railSoc.setContentDescription(Str.get(R.string.hql_phone_battery, 0));
+        // La batería del COCHE (#208), con un cochecito delante, encima de la del móvil.
+        railCarSoc = CarStyle.text(c, "", 18, CarTheme.navTextDim());
+        railCarSoc.setGravity(Gravity.CENTER);
+        android.graphics.drawable.Drawable car = c.getDrawable(R.drawable.ic_directions_car);
+        if (car != null) {
+            car = car.mutate();
+            car.setTint(CarTheme.navTextDim());
+            car.setBounds(0, 0, 20, 20);
+            railCarSoc.setCompoundDrawables(car, null, null, null);
+            railCarSoc.setCompoundDrawablePadding(4);
+        }
+        railCarSoc.setVisibility(View.GONE);
         l.addView(tempRow);
+        l.addView(railCarSoc);
         l.addView(railSoc);
         l.setVisibility(View.GONE);
         railInfo = l;
@@ -2718,6 +2732,13 @@ final class CarUi {
         if (railInfo == null || railInfo.getVisibility() != View.VISIBLE) return false;
         int oldTempVisibility = railTemp.getVisibility();
         int oldSocVisibility = railSoc.getVisibility();
+        int oldCarSocVisibility = railCarSoc.getVisibility();
+        CarCloud.Snapshot carSnap = CarCloud.car();
+        long now = DemoMode.wallClockMs();
+        int carPct = RailCarBattery.percent(carSnap, now);
+        railCarSoc.setText(carPct < 0 ? "" : RailCarBattery.text(carPct, carSnap, now));
+        railCarSoc.setVisibility(carPct < 0 ? View.GONE : View.VISIBLE);
+        if (carPct >= 0) railCarSoc.setContentDescription(Str.get(R.string.hql_car_battery, carPct));
         double t = CarSensors.outsideTempC();
         railTemp.setText(Double.isNaN(t) ? "" : Math.round(t) + "\u00b0");
         railTemp.setVisibility(Double.isNaN(t) ? View.GONE : View.VISIBLE);
@@ -2728,7 +2749,8 @@ final class CarUi {
         railSoc.setText(phoneLevel < 0 ? "" : phoneLevel + " %" + (phoneCharging ? " \u26A1" : ""));
         railSoc.setVisibility(phoneLevel < 0 ? View.GONE : View.VISIBLE);
         main.postDelayed(railTick, 30_000);
-        return oldTempVisibility != railTemp.getVisibility() || oldSocVisibility != railSoc.getVisibility();
+        return oldTempVisibility != railTemp.getVisibility() || oldSocVisibility != railSoc.getVisibility()
+                || oldCarSocVisibility != railCarSoc.getVisibility();
     }
 
     /** Elemento del panel al estilo de AA: icono + texto; el activo, en una píldora de cristal tintado. */
