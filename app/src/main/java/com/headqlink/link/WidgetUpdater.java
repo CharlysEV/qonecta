@@ -186,6 +186,8 @@ public final class WidgetUpdater implements LinkState.Listener, SharedPreference
         in.locale = locale(c);
         // «¿Llego a Casa?»: cuentas con lo que ya hay en el móvil (sin red); se rehace solo si cambia el % o la posición.
         in.home = HomeReach.line(c);
+        // La batería del coche (#214), del mismo dato de la nube que la barra junto a Android Auto.
+        in.battery = WidgetCarBattery.text(c, System.currentTimeMillis());
         // Con el cable de carga enchufado (la última lectura de la nube), «Cable» en lugar de «Localizar».
         in.cable = CarOrders.cableShown(c);
         // Con el cierre conocido (la nube o la última orden confirmada), «Cerrar» y «Abrir» son un solo botón.

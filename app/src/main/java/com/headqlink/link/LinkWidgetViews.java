@@ -98,7 +98,7 @@ final class LinkWidgetViews {
             option(c, rv, LINK_IDS[i], name, name, LINKS[i].equals(g.linkMode),
                     broadcast(c, RC_LINK + i, LinkWidget.ACTION_LINK, LINKS[i]));
         }
-        car(c, rv, size == LinkGlance.Size.WIDE_CAR, g.cable, g.lock);
+        car(c, rv, size == LinkGlance.Size.WIDE_CAR, g.cable, g.lock, g.battery);
         return rv;
     }
 
@@ -108,14 +108,16 @@ final class LinkWidgetViews {
      * CarControlActivity, que lleva a Datos del coche (20-10: sin ella, el 4x4 de un compañero salía con un hueco).
      * «Cerrar» y «Abrir» son un solo botón cuando se sabe cómo está el coche ({@link #lockButtons}).
      */
-    private static void car(Context c, RemoteViews rv, boolean show, boolean cable, CarOrders.LockButton lock) {
+    private static void car(Context c, RemoteViews rv, boolean show, boolean cable, CarOrders.LockButton lock, String battery) {
         rv.setViewVisibility(R.id.hql_w_car, show ? View.VISIBLE : View.GONE);
         if (!show) return;
         boolean on = CarOrders.enabled(c);
         // Sesión de Leapmotor cerrada (4-11, LPMFF: «error» al abrir sin decir por qué): se dice antes de tocar.
         boolean closed = CarOrders.sessionClosed(c);
         String last = new Config(c).getString(CarOrders.K_LAST);
+        // «Auto · 🔋 78 % · ✓ Cerrar el coche · 20:31»: la batería junto al nombre (#214).
         rv.setTextViewText(R.id.hql_w_car_status, c.getString(R.string.hql_cw_title) + " · "
+                + (battery.isEmpty() ? "" : "\uD83D\uDD0B " + battery + " · ")
                 + (closed ? c.getString(R.string.hql_cc_session_closed)
                 : !on ? c.getString(R.string.hql_cw_setup)
                 : last != null && !last.isEmpty() ? last : c.getString(R.string.hql_cw_ready)));

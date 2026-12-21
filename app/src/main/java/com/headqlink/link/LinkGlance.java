@@ -137,6 +137,8 @@ final class LinkGlance {
         String locale = "";
         /** «Casa: llegas con ~34 %» (HomeReach), ya en el idioma de la app; "" si nada. */
         String home = "";
+        /** La batería del coche (WidgetCarBattery, #214): «78 %» o "". */
+        String battery = "";
         /** El cable de carga enchufado (CarOrders.cableShown): en el 4x3, «Cable» en lugar de «Localizar». */
         boolean cable;
         /** El botón de abrir/cerrar de la fila de órdenes (CarOrders.lockButton): uno solo con el cierre conocido. */
@@ -160,6 +162,8 @@ final class LinkGlance {
     final String locale;
     /** La línea «¿llego a Casa?» (HomeReach), o "". */
     final String home;
+    /** La batería del coche, «78 %» o "" (#214). */
+    final String battery;
     /** «Cable» (desbloquear el cable de carga) en lugar de «Localizar» en la fila de órdenes. */
     final boolean cable;
     /** El botón de abrir/cerrar de la fila de órdenes: «Abrir» (coche cerrado), «Cerrar» (abierto) o los dos. */
@@ -180,6 +184,7 @@ final class LinkGlance {
         this.mode = in.mode == null ? Config.MODE_AA : in.mode;
         this.locale = in.locale == null ? "" : in.locale;
         this.home = in.home == null ? "" : in.home;
+        this.battery = in.battery == null ? "" : in.battery;
         this.cable = in.cable;
         this.lock = in.lock == null ? CarOrders.LockButton.UNKNOWN : in.lock;
     }
@@ -272,7 +277,7 @@ final class LinkGlance {
     /** Lo que se ve salvo las cifras del vídeo (cambia con el estado, la conexión, el modo o el idioma). */
     String stateKey() {
         return look + "|" + action + "|" + status + "|" + detail + "|" + text + "|" + linkMode + "|" + transport + "|"
-                + mode + "|" + locale + "|" + home + (cable ? "|cable" : "") + (lock.key().isEmpty() ? "" : "|" + lock.key());
+                + mode + "|" + locale + "|" + home + "|" + battery + (cable ? "|cable" : "") + (lock.key().isEmpty() ? "" : "|" + lock.key());
     }
 
     /**
