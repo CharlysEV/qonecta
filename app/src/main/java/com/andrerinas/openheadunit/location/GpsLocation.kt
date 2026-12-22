@@ -90,7 +90,8 @@ class GpsLocation constructor(private val context: Context): LocationListener {
                 LocationManager.GPS_PROVIDER, UPDATE_INTERVAL_MS, 0f, this
             )
             val location = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
-            AppLog.i("Last known location:  ${location?.toString() ?: "Unknown"}")
+            // Never the coordinates: this log goes into the reports people post on the forum.
+            AppLog.i("Last known location: ${if (location != null) "available, accuracy ${location.accuracy.toInt()} m" else "unknown"}")
             requested = true
             subscribedAtMs = SystemClock.elapsedRealtime()
             handler.postDelayed(periodicResend, RESEND_INTERVAL_MS)
