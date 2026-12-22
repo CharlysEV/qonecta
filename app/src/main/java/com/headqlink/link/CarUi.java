@@ -281,6 +281,7 @@ final class CarUi {
     private TextView railCarSoc;
     private final Runnable railTick = () -> {
         if (renderRailInfo()) fitPanelButtons(true, layoutPanelW());
+        else if (renderPanelBattery()) fitPanelButtons(false, layoutPanelW());
     };
     private CarScreen screen;
     private String screenName = "aa";
@@ -814,6 +815,7 @@ final class CarUi {
         battery.setVisibility(rail ? View.GONE : View.VISIBLE);
         railInfo.setVisibility(rail ? View.VISIBLE : View.GONE);
         if (rail) renderRailInfo();
+        else renderPanelBattery();
         expand.setVisibility(hidden ? View.VISIBLE : View.GONE);
         renderAlert();
         // Con la interfaz reducida, la barra de iconos con menos margen: los botones, más anchos (mínimo táctil).
@@ -2753,6 +2755,28 @@ final class CarUi {
                 || oldCarSocVisibility != railCarSoc.getVisibility();
     }
 
+    /**
+     * Panel desplegado: la batería del coche (#220) encima de la del móvil. Con la barra escondida («Barra lateral siempre
+     * visible» apagado) la pestaña abre este panel, no la barra de iconos, y ahí solo salía la del móvil.
+     * Devuelve true si cambia el número de líneas (hay que volver a repartir el alto de los botones).
+     */
+    private boolean renderPanelBattery() {
+        if (battery == null || battery.getVisibility() != View.VISIBLE) return false;
+        main.removeCallbacks(railTick);
+        main.postDelayed(railTick, 30_000);
+        CarCloud.Snapshot s = CarCloud.car();
+        long now = DemoMode.wallClockMs();
+        int pct = RailCarBattery.percent(s, now);
+        String car = pct < 0 ? "" : RailCarBattery.line(Str.get(R.string.hql_car_battery, pct), pct, s, now);
+        String phone = phoneLevel < 0 ? "" : Str.get(R.string.hql_phone_battery, phoneLevel)
+                + (phoneCharging ? " · " + Str.get(R.string.hql_charging) : "");
+        String text = car.isEmpty() || phone.isEmpty() ? car + phone : car + "\n" + phone;
+        String old = battery.getText().toString();
+        if (text.equals(old)) return false;
+        battery.setText(text);
+        return text.contains("\n") != old.contains("\n") || text.isEmpty() != old.isEmpty();
+    }
+
     /** Elemento del panel al estilo de AA: icono + texto; el activo, en una píldora de cristal tintado. */
     /** «Partir pantalla» (Web, Vídeos y TV): como un botón de la barra, pero no abre una pantalla. */
     private View buildSplitButton(Context c) {
@@ -3308,13 +3332,13 @@ final class CarUi {
         int status = i.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
         boolean charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL;
         if (level >= 0) {
-            battery.setText(Str.get(R.string.hql_phone_battery, level * 100 / scale) + (charging ? " · " + Str.get(R.string.hql_charging) : ""));
             int pct = level * 100 / Math.max(1, scale);
             if (pct != phoneLevel || charging != phoneCharging) {
                 phoneLevel = pct;
                 phoneCharging = charging;
                 if (railSoc != null) railSoc.setContentDescription(Str.get(R.string.hql_phone_battery, pct));
                 if (railInfo != null && railInfo.getVisibility() == View.VISIBLE) renderRailInfo();
+                if (renderPanelBattery()) fitPanelButtons(false, layoutPanelW());
             }
         }
     }

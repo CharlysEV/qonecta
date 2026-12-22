@@ -19,4 +19,10 @@ final class RailCarBattery {
         boolean old = s != null && s.ageMs(nowMs) > CarCloud.SOC_STALE_MS;
         return (old ? "\u2248" : "") + pct + " %";
     }
+
+    /** La línea del panel desplegado (#220): «Coche 78 %», o «Coche ≈78 %» con el dato de hace más de 30 min. */
+    static String line(String label, int pct, CarCloud.Snapshot s, long nowMs) {
+        boolean old = s != null && s.ageMs(nowMs) > CarCloud.SOC_STALE_MS;
+        return old ? label.replace(String.valueOf(pct), "\u2248" + pct) : label;
+    }
 }

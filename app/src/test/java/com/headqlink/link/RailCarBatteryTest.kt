@@ -36,6 +36,8 @@ class RailCarBatteryTest {
         val s = snap(64, 2 * 60 * min, now)
         assertEquals(64, RailCarBattery.percent(s, now))
         assertEquals("\u224864 %", RailCarBattery.text(64, s, now))
+        assertEquals("Coche \u224864 %", RailCarBattery.line("Coche 64 %", 64, s, now))
+        assertEquals("Coche 78 %", RailCarBattery.line("Coche 78 %", 78, snap(78, 5 * min, now), now))
     }
 
     @Test
