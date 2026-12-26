@@ -201,7 +201,7 @@
     <string name="hql_cc_disabled_title">Comandos ao carro desativados</string>
     <string name="hql_cc_disabled_text">Ative em ⚙ › Carro › Dados do carro, com o PIN do carro salvo.</string>
     <string name="hql_cc_open_settings">Abrir ajustes</string>
-    <string name="hql_cc_voice_prompt">Diga: tranca, abre, porta-malas, clima a 21, desembaça, desliga o clima ou localiza o carro</string>
+    <string name="hql_cc_voice_prompt">Diga: tranca, abre, porta-malas, clima a 21, clima no máximo, recirculação, desembaça, desliga o clima ou localiza o carro</string>
     <string name="hql_cc_no_voice">Este celular não tem reconhecimento de voz.</string>
     <string name="hql_cc_not_understood">Não entendi: “%1$s”</string>
     <string name="hql_cc_retry">Repetir</string>
@@ -258,6 +258,8 @@
     <string name="hql_cc_age_unknown">hora desconhecida</string>
     <string name="hql_cc_climate_cold">Frio a %1$d °C</string>
     <string name="hql_cc_climate_heat">Aquecimento a %1$d °C</string>
+    <string name="hql_cc_max_fan">ventilador no máximo</string>
+    <string name="hql_cc_recirculate">recirculação</string>
     <string name="hql_cc_mode_auto">Auto</string>
     <string name="hql_cc_mode_cold">Frio</string>
     <string name="hql_cc_mode_heat">Calor</string>

@@ -201,7 +201,7 @@
     <string name="hql_cc_disabled_title">Órdenes al coche desactivadas</string>
     <string name="hql_cc_disabled_text">Actívalas en ⚙ › Coche › Datos del coche, con el PIN del coche guardado.</string>
     <string name="hql_cc_open_settings">Abrir ajustes</string>
-    <string name="hql_cc_voice_prompt">Di: cierra, abre, maletero, clima a 21, desempaña, apaga el clima o localiza el coche</string>
+    <string name="hql_cc_voice_prompt">Di: cierra, abre, maletero, clima a 21, clima al máximo, recirculación, desempaña, apaga el clima o localiza el coche</string>
     <string name="hql_cc_no_voice">Este móvil no tiene reconocimiento de voz.</string>
     <string name="hql_cc_not_understood">No te he entendido: «%1$s»</string>
     <string name="hql_cc_retry">Repetir</string>
@@ -258,6 +258,8 @@
     <string name="hql_cc_age_unknown">hora desconocida</string>
     <string name="hql_cc_climate_cold">Frío a %1$d °C</string>
     <string name="hql_cc_climate_heat">Calefacción a %1$d °C</string>
+    <string name="hql_cc_max_fan">ventilador al máximo</string>
+    <string name="hql_cc_recirculate">aire interior</string>
     <string name="hql_cc_mode_auto">Auto</string>
     <string name="hql_cc_mode_cold">Frío</string>
     <string name="hql_cc_mode_heat">Calor</string>

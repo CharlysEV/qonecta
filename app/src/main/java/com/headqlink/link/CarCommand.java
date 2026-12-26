@@ -34,6 +34,10 @@ final class CarCommand {
     final Mode mode;
     /** Ventanillas: cuánto se abren (%): del todo 100, a la mitad 50, un poco 20 (#168). */
     final int openPct;
+    /** Clima: el ventilador al máximo («clima al massimo», #229). */
+    final boolean maxFan;
+    /** Clima: el aire de dentro (recirculación, #229). */
+    final boolean recirculate;
 
     CarCommand(Kind kind) {
         this(kind, TEMP_DEFAULT, Mode.AUTO);
@@ -48,10 +52,21 @@ final class CarCommand {
     }
 
     private CarCommand(Kind kind, int tempC, Mode mode, int openPct) {
+        this(kind, tempC, mode, openPct, false, false);
+    }
+
+    private CarCommand(Kind kind, int tempC, Mode mode, int openPct, boolean maxFan, boolean recirculate) {
+        this.maxFan = maxFan;
+        this.recirculate = recirculate;
         this.kind = kind;
         this.tempC = Math.max(TEMP_MIN, Math.min(TEMP_MAX, tempC));
         this.mode = mode == null ? Mode.AUTO : mode;
         this.openPct = Math.max(0, Math.min(100, openPct));
+    }
+
+    /** El clima con el ventilador al máximo o el aire de dentro. Hacia dónde sale no se puede: la nube solo admite «all». */
+    static CarCommand climateOn(int tempC, Mode mode, boolean maxFan, boolean recirculate) {
+        return new CarCommand(Kind.CLIMATE_ON, tempC, mode, 100, maxFan, recirculate);
     }
 
     /** Abrir las ventanillas un pct % (100 del todo, 50 a la mitad, 20 un poco). */
@@ -134,14 +149,18 @@ final class CarCommand {
                         ? "{\"circle\":\"out\",\"mode\":\"wind\",\"operate\":\"off\",\"position\":\"all\",\"temperature\":\"26\",\"windlevel\":\"3\",\"wshld\":\"0\"}"
                         : "{\"operate\":\"off\"}";
             default:
+                String circle = recirculate ? "in" : "out";
+                int wind = maxFan ? 7 : 4;
                 switch (mode) {
                     case COLD:
-                        return climate("out", "cold", "manual", tempC, 4, 0);
+                        return climate(circle, "cold", "manual", tempC, wind, 0);
                     case HEAT:
-                        return climate("out", "hot", "manual", tempC, 4, 0);
+                        return climate(circle, "hot", "manual", tempC, wind, 0);
                     default:
                         boolean hot = !Double.isNaN(interiorC) && interiorC < tempC;
-                        return climate("out", hot ? "hot" : "cold", "auto", tempC, 3, 0);
+                        // En «auto» el ventilador lo decide el coche: para tenerlo al máximo, manual.
+                        return maxFan ? climate(circle, hot ? "hot" : "cold", "manual", tempC, wind, 0)
+                                : climate(circle, hot ? "hot" : "cold", "auto", tempC, 3, 0);
                 }
         }
     }
@@ -185,7 +204,9 @@ final class CarCommand {
                 return Str.get(R.string.hql_cc_windows_close);
             default:
                 return Str.get(mode == Mode.COLD ? R.string.hql_cc_climate_cold : mode == Mode.HEAT ? R.string.hql_cc_climate_heat
-                        : R.string.hql_cc_climate_on, tempC);
+                        : R.string.hql_cc_climate_on, tempC)
+                        + (maxFan ? " · " + Str.get(R.string.hql_cc_max_fan) : "")
+                        + (recirculate ? " · " + Str.get(R.string.hql_cc_recirculate) : "");
         }
     }
 
@@ -193,7 +214,8 @@ final class CarCommand {
     @Override
     public String toString() {
         if (kind == Kind.WINDOWS_OPEN) return "WINDOWS_OPEN " + openPct + " %";
-        return kind == Kind.CLIMATE_ON ? "CLIMATE_ON " + mode + " " + tempC + " °C" : kind.name();
+        return kind == Kind.CLIMATE_ON ? "CLIMATE_ON " + mode + " " + tempC + " °C"
+                + (maxFan ? " max" : "") + (recirculate ? " recirc" : "") : kind.name();
     }
 
     /** Los botones del widget (extra de CarControlActivity), o null. */
@@ -289,17 +311,27 @@ final class CarCommand {
                 " desembac", " para brisas")) {
             return off ? new CarCommand(Kind.CLIMATE_OFF) : new CarCommand(Kind.DEFROST);
         }
+        // «clima sul vetro» es la luna; «apri il vetro», una ventanilla, no.
+        if (!open && !close && !off && has(t, " clima", " aria ") && has(t, " vetro", " vetri")) return new CarCommand(Kind.DEFROST);
         boolean warm = has(t, " calienta", " calentar", " calefac", " calor", " warm", " heat",
                 " riscalda", " scalda", " caldo", " heiz", " waerm", " aquec", " quente");
         boolean cool = has(t, " enfria", " enfriar", " refresca", " frio", " fresco", " cool", " cold",
                 " raffredda", " rinfresca", " freddo", " kuhl", " kuehl", " kalt", " arrefec", " esfria");
         boolean auto = AUTO_MODE.matcher(t).find();
-        if (warm || cool || auto || has(t, " clima", " aire", " temperatura", " grados", " climate", " air ", " ac ",
+        // #229: el aire de dentro, solo o con lo demás («clima al massimo con ricircolo»).
+        boolean recirc = has(t, " recircul", " recirc", " ricircol", " circolazione interna", " umluft");
+        if (recirc && off && !has(t, " clima", " klima", " climate")) {
+            return climateOn(defTemp, defMode, false, false); // «quita la recirculación»: el clima sigue, con aire de fuera
+        }
+        if (warm || cool || auto || recirc || has(t, " clima", " aire", " temperatura", " grados", " climate", " air ", " ac ",
                 " aria ", " gradi", " klima", " luftung", " lueftung", " grad ", " temperatur", " ar ", " graus")) {
             if (off || close) return new CarCommand(Kind.CLIMATE_OFF);
             Matcher m = NUMBER.matcher(t);
             Mode mode = warm ? Mode.HEAT : cool ? Mode.COLD : auto ? Mode.AUTO : defMode;
-            return new CarCommand(Kind.CLIMATE_ON, m.find() ? Integer.parseInt(m.group(1)) : defTemp, mode);
+            boolean max = has(t, " maxim", " a tope", " al massimo", " massima", " max ", " full ", " voll ", " volle ");
+            // Al máximo sin decir grados: frío o calor del todo si se pide uno de los dos; si no, la temperatura de siempre.
+            int temp = m.find() ? Integer.parseInt(m.group(1)) : !max ? defTemp : warm ? TEMP_MAX : cool ? TEMP_MIN : defTemp;
+            return climateOn(temp, mode, max, recirc);
         }
         if (has(t, " localiza", " donde esta", " encuentra", " busca", " pita", " pite", " pitar", " claxon", " bocina", " find", " where ",
                 " trova", " dove ", " dov e ", " suona", " clacson", " finde", " wo ist", " wo steht", " hupe",

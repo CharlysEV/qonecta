@@ -201,7 +201,7 @@
     <string name="hql_cc_disabled_title">Comandi all\'auto disattivati</string>
     <string name="hql_cc_disabled_text">Attivali in ⚙ › Auto › Dati dell\'auto, con il PIN dell\'auto salvato.</string>
     <string name="hql_cc_open_settings">Apri impostazioni</string>
-    <string name="hql_cc_voice_prompt">Di\': chiudi, apri, bagagliaio, clima a 21, sbrina, spegni il clima o trova l\'auto</string>
+    <string name="hql_cc_voice_prompt">Di\': chiudi, apri, bagagliaio, clima a 21, clima al massimo, ricircolo, sbrina, spegni il clima o trova l\'auto</string>
     <string name="hql_cc_no_voice">Questo telefono non ha il riconoscimento vocale.</string>
     <string name="hql_cc_not_understood">Non ho capito: «%1$s»</string>
     <string name="hql_cc_retry">Ripeti</string>
@@ -258,6 +258,8 @@
     <string name="hql_cc_age_unknown">ora sconosciuta</string>
     <string name="hql_cc_climate_cold">Freddo a %1$d °C</string>
     <string name="hql_cc_climate_heat">Riscaldamento a %1$d °C</string>
+    <string name="hql_cc_max_fan">ventola al massimo</string>
+    <string name="hql_cc_recirculate">ricircolo</string>
     <string name="hql_cc_mode_auto">Auto</string>
     <string name="hql_cc_mode_cold">Freddo</string>
     <string name="hql_cc_mode_heat">Caldo</string>

@@ -185,6 +185,32 @@ class CarCommandTest {
     }
 
     @Test
+    fun climateAtMaxAndRecirculation() {
+        // #229: «al máximo» es el ventilador a 7 (manual) y, con frío o calor, la temperatura del todo.
+        val hot = CarCommand.parse("riscaldamento al massimo con ricircolo")!!
+        assertEquals("{\"circle\":\"in\",\"mode\":\"hot\",\"operate\":\"manual\",\"position\":\"all\",\"temperature\":\"32\",\"windlevel\":\"7\",\"wshld\":\"0\"}", hot.content("T03", 5.0))
+        val cold = CarCommand.parse("frío al máximo")!!
+        assertEquals(CarCommand.TEMP_MIN, cold.tempC)
+        assertTrue(cold.maxFan)
+        assertFalse(cold.recirculate)
+        val max = CarCommand.parse("clima al massimo", 23, CarCommand.Mode.AUTO)!!
+        assertEquals(23, max.tempC)
+        assertTrue(max.content("C10", 10.0).contains("\"mode\":\"hot\",\"operate\":\"manual\""))
+        assertTrue(max.content("C10", 10.0).contains("\"windlevel\":\"7\""))
+        assertEquals(21, CarCommand.parse("clima a 21 al máximo")!!.tempC)
+        assertTrue(CarCommand.parse("Klima auf maximal")!!.maxFan)
+        assertTrue(CarCommand.parse("Umluft an")!!.recirculate)
+        assertTrue(CarCommand.parse("ricircolo")!!.recirculate)
+        assertEquals(CarCommand.Kind.CLIMATE_OFF, kind("spegni il clima"))
+        assertFalse(CarCommand.parse("spegni il ricircolo")!!.recirculate)
+        assertEquals(CarCommand.Kind.DEFROST, kind("clima al massimo sul vetro"))
+        assertEquals(CarCommand.Kind.UNLOCK, kind("apri il vetro"))
+        // Sin pedirlo, todo como antes.
+        assertTrue(CarCommand.parse("clima a 21")!!.content("C10", 10.0).contains("\"circle\":\"out\",\"mode\":\"hot\",\"operate\":\"auto\""))
+        assertFalse(CarCommand.parse("climatizzatore")!!.maxFan)
+    }
+
+    @Test
     fun windowsByVoice() {
         // #168: abrir pide confirmación; cerrar va directo.
         val open = CarCommand.parse("abre las ventanillas")!!

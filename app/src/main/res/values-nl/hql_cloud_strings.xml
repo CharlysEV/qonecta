@@ -258,6 +258,8 @@
     <string name="hql_cc_age_unknown">tijd onbekend</string>
     <string name="hql_cc_climate_cold">Koelen op %1$d °C</string>
     <string name="hql_cc_climate_heat">Verwarmen op %1$d °C</string>
+    <string name="hql_cc_max_fan">ventilator op maximum</string>
+    <string name="hql_cc_recirculate">recirculatie</string>
     <string name="hql_cc_mode_auto">Auto</string>
     <string name="hql_cc_mode_cold">Koelen</string>
     <string name="hql_cc_mode_heat">Warm</string>

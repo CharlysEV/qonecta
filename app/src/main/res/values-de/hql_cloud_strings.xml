@@ -201,7 +201,7 @@
     <string name="hql_cc_disabled_title">Befehle an das Auto sind aus</string>
     <string name="hql_cc_disabled_text">Schalte sie in ⚙ › Auto › Fahrzeugdaten ein, mit gespeicherter Auto-PIN.</string>
     <string name="hql_cc_open_settings">Einstellungen öffnen</string>
-    <string name="hql_cc_voice_prompt">Sag: verriegeln, entriegeln, Kofferraum, Klima auf 21, enteisen, Klima aus oder Auto finden</string>
+    <string name="hql_cc_voice_prompt">Sag: verriegeln, entriegeln, Kofferraum, Klima auf 21, Klima maximal, Umluft, enteisen, Klima aus oder Auto finden</string>
     <string name="hql_cc_no_voice">Dieses Telefon hat keine Spracherkennung.</string>
     <string name="hql_cc_not_understood">Nicht verstanden: „%1$s“</string>
     <string name="hql_cc_retry">Wiederholen</string>
@@ -258,6 +258,8 @@
     <string name="hql_cc_age_unknown">Zeit unbekannt</string>
     <string name="hql_cc_climate_cold">Kühlen auf %1$d °C</string>
     <string name="hql_cc_climate_heat">Heizen auf %1$d °C</string>
+    <string name="hql_cc_max_fan">Gebläse maximal</string>
+    <string name="hql_cc_recirculate">Umluft</string>
     <string name="hql_cc_mode_auto">Auto</string>
     <string name="hql_cc_mode_cold">Kühlen</string>
     <string name="hql_cc_mode_heat">Heizen</string>

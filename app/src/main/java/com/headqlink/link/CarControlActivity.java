@@ -258,7 +258,8 @@ public final class CarControlActivity extends AppCompatActivity {
                 if (c.kind == CarCommand.Kind.FIND) {
                     locate();
                 } else {
-                    if (c.kind == CarCommand.Kind.CLIMATE_ON) saveClimate(c);
+                    // «Al máximo» es para un rato: no cambia la temperatura de siempre (#229).
+                    if (c.kind == CarCommand.Kind.CLIMATE_ON && !c.maxFan) saveClimate(c);
                     confirmAndSend(c);
                 }
                 return;

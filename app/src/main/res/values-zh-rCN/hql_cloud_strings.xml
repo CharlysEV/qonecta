@@ -258,6 +258,8 @@
     <string name="hql_cc_age_unknown">时间未知</string>
     <string name="hql_cc_climate_cold">制冷 %1$d °C</string>
     <string name="hql_cc_climate_heat">制热 %1$d °C</string>
+    <string name="hql_cc_max_fan">最大风量</string>
+    <string name="hql_cc_recirculate">内循环</string>
     <string name="hql_cc_mode_auto">自动</string>
     <string name="hql_cc_mode_cold">制冷</string>
     <string name="hql_cc_mode_heat">制热</string>

@@ -201,7 +201,7 @@
     <string name="hql_cc_disabled_title">Car commands are off</string>
     <string name="hql_cc_disabled_text">Turn them on in ⚙ › Car › Car data, with the car PIN saved.</string>
     <string name="hql_cc_open_settings">Open settings</string>
-    <string name="hql_cc_voice_prompt">Say: lock, unlock, trunk, climate at 21, defrost, turn off climate or find the car</string>
+    <string name="hql_cc_voice_prompt">Say: lock, unlock, trunk, climate at 21, climate at max, recirculation, defrost, turn off climate or find the car</string>
     <string name="hql_cc_no_voice">This phone has no speech recognition.</string>
     <string name="hql_cc_not_understood">I didn\'t understand: “%1$s”</string>
     <string name="hql_cc_retry">Repeat</string>
@@ -258,6 +258,8 @@
     <string name="hql_cc_age_unknown">unknown time</string>
     <string name="hql_cc_climate_cold">Cooling at %1$d °C</string>
     <string name="hql_cc_climate_heat">Heating at %1$d °C</string>
+    <string name="hql_cc_max_fan">fan at max</string>
+    <string name="hql_cc_recirculate">inside air</string>
     <string name="hql_cc_mode_auto">Auto</string>
     <string name="hql_cc_mode_cold">Cool</string>
     <string name="hql_cc_mode_heat">Heat</string>

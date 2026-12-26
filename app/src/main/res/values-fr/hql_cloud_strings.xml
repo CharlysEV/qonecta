@@ -258,6 +258,8 @@
     <string name="hql_cc_age_unknown">heure inconnue</string>
     <string name="hql_cc_climate_cold">Froid à %1$d °C</string>
     <string name="hql_cc_climate_heat">Chauffage à %1$d °C</string>
+    <string name="hql_cc_max_fan">ventilation au maximum</string>
+    <string name="hql_cc_recirculate">air intérieur</string>
     <string name="hql_cc_mode_auto">Auto</string>
     <string name="hql_cc_mode_cold">Froid</string>
     <string name="hql_cc_mode_heat">Chaud</string>
