@@ -77,6 +77,11 @@ class AudioMixer(
     private val channelBuffer = ShortArray(SHORTS_PER_CYCLE)
     private val outputBuffer = ShortArray(SHORTS_PER_CYCLE)
     private val limiter = MixerSoftClipper()
+    // Volume above 100 %: a look-ahead limiter, because the soft knee is heard as hiss at 300 %.
+    // Built on first use, so whoever stays at 100 % keeps exactly the previous path.
+    private var boostLimiter: PeakLimiter? = null
+    private var boostWet = 0f
+    private val boostFrame = DoubleArray(OUTPUT_CHANNELS)
     private val ducking = MixerDuckingEnvelope(OUTPUT_SAMPLE_RATE)
 
     fun start() {
@@ -219,7 +224,26 @@ class AudioMixer(
             // Moving a normal media sink through this renderer must not compress its music.
             outputBuffer[i] = limiter.process(mixBuffer[i])
         }
+        applyBoostLimiter(cycleChannels.any { it.gain > 1f })
         return outputBuffer
+    }
+
+    /** Replaces the soft-knee output while the driver has the volume above 100 %, crossfading over one cycle. */
+    private fun applyBoostLimiter(wanted: Boolean) {
+        if (!wanted && boostWet == 0f) return
+        val peak = boostLimiter ?: PeakLimiter(OUTPUT_SAMPLE_RATE, OUTPUT_CHANNELS).also { boostLimiter = it }
+        val step = (if (wanted) 1f else -1f) / SAMPLES_PER_CYCLE
+        for (f in 0 until SAMPLES_PER_CYCLE) {
+            val at = f * OUTPUT_CHANNELS
+            for (c in 0 until OUTPUT_CHANNELS) boostFrame[c] = mixBuffer[at + c].toDouble()
+            peak.frame(boostFrame)
+            boostWet = (boostWet + step).coerceIn(0f, 1f)
+            for (c in 0 until OUTPUT_CHANNELS) {
+                val dry = outputBuffer[at + c]
+                outputBuffer[at + c] = (dry + (boostFrame[c] - dry) * boostWet).toInt().coerceIn(-32768, 32767).toShort()
+            }
+        }
+        if (!wanted) { boostWet = 0f; boostLimiter = null }
     }
 
     private fun mixLoop() {

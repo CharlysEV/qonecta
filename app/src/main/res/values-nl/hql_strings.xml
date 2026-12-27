@@ -1412,6 +1412,8 @@
     <string name="hql_voice_volume">Volume van spraakmeldingen</string>
     <string name="hql_voice_volume_help">Flitsmeldingen, laadplan en de andere gesproken meldingen. Onder 100 % klinkt de stem zachter; boven 100 % gaat het mediavolume van de telefoon omhoog terwijl er gesproken wordt en daarna weer terug. In de auto telt ook het volume van de auto zelf.</string>
     <string name="hql_voice_volume_test">Zo luid klinken de spraakmeldingen.</string>
+    <string name="hql_aa_volume">Volume van Android Auto</string>
+    <string name="hql_aa_volume_help">Versterkt muziek, assistent en gesproken aanwijzingen van Android Auto. Zet eerst het mediavolume van de telefoon op maximaal; klinkt het nog zacht, verhoog het dan hier. 100 % is het normale geluid; bij zeer hoge waarden kan de kwaliteit afnemen. Radio en video\'s van de app veranderen niet.</string>
     <string name="hql_web_yt_quality">YouTube-kwaliteit: %1$s</string>
     <string name="hql_web_yt_auto">automatisch</string>
     <string name="hql_live_now_title">Nu aan het laden</string>

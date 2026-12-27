@@ -590,6 +590,9 @@ final class SettingsScreen implements CarScreen {
         alerts.addView(divider(c));
         alerts.addView(voiceVolumeRow(c));
         alerts.addView(divider(c));
+        alerts.addView(volumeRow(c, Str.get(R.string.hql_aa_volume), Str.get(R.string.hql_aa_volume_help), AaVolume.STEP,
+                () -> AaVolume.get(c), pct -> AaVolume.set(c, pct)));
+        alerts.addView(divider(c));
         alerts.addView(toggle(c, Str.get(R.string.hql_float_card),Str.get(R.string.hql_float_card_help), cfg.floatCard(), on -> {
             cfg.putBool(Config.FLOAT_CARD, on);
             CarUi.applyFloatCard();
@@ -1090,20 +1093,30 @@ final class SettingsScreen implements CarScreen {
 
     /** «Volumen de los avisos de voz»: − y + de 10 en 10 entre 50 y 150 %, guardado en el acto. */
     private View voiceVolumeRow(Context c) {
+        return volumeRow(c, Str.get(R.string.hql_voice_volume), Str.get(R.string.hql_voice_volume_help), VoiceVolume.STEP,
+                cfg::voiceVolume, pct -> {
+                    cfg.setVoiceVolume(pct);
+                    L.i("volumen de los avisos de voz: " + cfg.voiceVolume() + " % (desde el coche)");
+                });
+    }
+
+    /** Fila con − y + para un volumen en %; quien guarda pone los límites. */
+    private static View volumeRow(Context c, String label, String help, int stepPct, java.util.function.IntSupplier get,
+                                  java.util.function.IntConsumer set) {
         LinearLayout r = new LinearLayout(c);
         r.setOrientation(LinearLayout.HORIZONTAL);
         r.setGravity(Gravity.CENTER_VERTICAL);
         r.setPadding(0, 18, 0, 18);
         LinearLayout texts = new LinearLayout(c);
         texts.setOrientation(LinearLayout.VERTICAL);
-        texts.addView(CarStyle.text(c, Str.get(R.string.hql_voice_volume), 24, CarStyle.TEXT));
-        TextView h = CarStyle.text(c, Str.get(R.string.hql_voice_volume_help), 20, CarStyle.TEXT_DIM);
+        texts.addView(CarStyle.text(c, label, 24, CarStyle.TEXT));
+        TextView h = CarStyle.text(c, help, 20, CarStyle.TEXT_DIM);
         h.setPadding(0, 4, 0, 0);
         texts.addView(h);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         tlp.rightMargin = 24;
         r.addView(texts, tlp);
-        TextView value = CarStyle.text(c, cfg.voiceVolume() + " %", 24, CarStyle.TEXT);
+        TextView value = CarStyle.text(c, get.getAsInt() + " %", 24, CarStyle.TEXT);
         value.setGravity(Gravity.CENTER);
         TextView minus = CarStyle.pill(c, "−");
         TextView plus = CarStyle.pill(c, "+");
@@ -1112,10 +1125,8 @@ final class SettingsScreen implements CarScreen {
             b.setPadding(28, 18, 28, 18);
         }
         View.OnClickListener step = v -> {
-            int now = cfg.voiceVolume() + (v == plus ? VoiceVolume.STEP : -VoiceVolume.STEP);
-            cfg.setVoiceVolume(now);
-            value.setText(cfg.voiceVolume() + " %");
-            L.i("volumen de los avisos de voz: " + cfg.voiceVolume() + " % (desde el coche)");
+            set.accept(get.getAsInt() + (v == plus ? stepPct : -stepPct));
+            value.setText(get.getAsInt() + " %");
         };
         minus.setOnClickListener(step);
         plus.setOnClickListener(step);

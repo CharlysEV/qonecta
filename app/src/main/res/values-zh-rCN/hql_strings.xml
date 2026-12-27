@@ -1416,6 +1416,8 @@
     <string name="hql_voice_volume">语音提醒音量</string>
     <string name="hql_voice_volume_help">测速提醒、充电计划及其他语音提醒。低于 100 % 时声音更小；高于 100 % 时，播报期间会调高手机的媒体音量，播报后恢复。在车内，车辆自身的音量同样有影响。</string>
     <string name="hql_voice_volume_test">语音提醒就是这个音量。</string>
+    <string name="hql_aa_volume">Android Auto 音量</string>
+    <string name="hql_aa_volume_help">放大 Android Auto 的音乐、助手和导航语音。请先将手机媒体音量调到最大；如果仍然偏小，再在这里调高。100 % 为正常声音；数值过高可能降低音质。应用内的收音机和视频不受影响。</string>
     <string name="hql_web_yt_quality">YouTube 画质：%1$s</string>
     <string name="hql_web_yt_auto">自动</string>
     <string name="hql_live_now_title">正在充电</string>

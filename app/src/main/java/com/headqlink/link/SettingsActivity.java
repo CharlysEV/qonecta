@@ -287,6 +287,9 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
         row(Str.get(R.string.hql_voice_volume), () -> cfg.voiceVolume() + " %")
                 .setOnClickListener(v -> voiceVolumeDialog());
         note(Str.get(R.string.hql_voice_volume_help));
+        row(Str.get(R.string.hql_aa_volume), () -> AaVolume.get(this) + " %")
+                .setOnClickListener(v -> aaVolumeDialog());
+        note(Str.get(R.string.hql_aa_volume_help));
         switchRow(Str.get(R.string.hql_float_card), () -> Str.get(R.string.hql_float_card_help), cfg::floatCard, on -> {
             cfg.putBool(Config.FLOAT_CARD, on);
             L.i("tarjeta flotante: " + (on ? "sí" : "no"));
@@ -1202,6 +1205,45 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
                     L.i("volumen de los avisos de voz: " + cfg.voiceVolume() + " %");
                     refreshAll();
                     VoiceAlert.say(this, Str.get(R.string.hql_voice_volume_test));
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /** Control deslizante del volumen de Android Auto (100 a 300 %, de 10 en 10). */
+    private void aaVolumeDialog() {
+        android.widget.SeekBar bar = new android.widget.SeekBar(this);
+        bar.setMax((AaVolume.MAX - AaVolume.MIN) / AaVolume.STEP);
+        bar.setProgress((AaVolume.get(this) - AaVolume.MIN) / AaVolume.STEP);
+        TextView value = new TextView(this);
+        value.setTextColor(TEXT);
+        value.setGravity(Gravity.CENTER);
+        value.setText(AaVolume.get(this) + " %");
+        bar.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(android.widget.SeekBar s, int p, boolean user) {
+                value.setText((AaVolume.MIN + p * AaVolume.STEP) + " %");
+            }
+
+            @Override
+            public void onStartTrackingTouch(android.widget.SeekBar s) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(android.widget.SeekBar s) {
+            }
+        });
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(24), dp(16), dp(24), 0);
+        box.addView(value);
+        box.addView(bar);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(Str.get(R.string.hql_aa_volume))
+                .setView(box)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    AaVolume.set(this, AaVolume.MIN + bar.getProgress() * AaVolume.STEP);
+                    refreshAll();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();

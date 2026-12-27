@@ -1418,6 +1418,8 @@
     <string name="hql_voice_volume">Volumen de los avisos de voz</string>
     <string name="hql_voice_volume_help">Avisos de radar, plan de carga y el resto de avisos hablados. Por debajo del 100 %, la voz suena más baja; por encima, se sube el volumen multimedia del móvil mientras habla y se devuelve después. En el coche cuenta además el volumen del propio coche.</string>
     <string name="hql_voice_volume_test">Así sonarán los avisos de voz.</string>
+    <string name="hql_aa_volume">Volumen de Android Auto</string>
+    <string name="hql_aa_volume_help">Sube la música, el asistente y las indicaciones de Android Auto. Pon antes el volumen multimedia del móvil al máximo y, si aún se oye bajo, súbelo aquí. 100 % es el sonido normal; con valores muy altos puede perder calidad. La radio y los vídeos de la app no cambian.</string>
     <string name="hql_web_yt_quality">Calidad de YouTube: %1$s</string>
     <string name="hql_web_yt_auto">automática</string>
     <string name="hql_live_now_title">Cargando ahora</string>

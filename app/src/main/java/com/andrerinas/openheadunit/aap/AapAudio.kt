@@ -429,7 +429,7 @@ internal class AapAudio(
             Channel.ID_AU2 -> systemVolumeOffset
             else -> 0
         }
-        val gain = (1.0f + (offset / 100.0f)).coerceIn(0.0f, 2.0f)
+        val gain = AaVolumeGain.gain(offset)
 
         // Voice and Navigation benefit from lower latency. Cap the multiplier for those channels.
         val effectiveMultiplier = if (channel == Channel.ID_AUD) {
@@ -590,9 +590,9 @@ internal class AapAudio(
     }
 
     fun updateGains() {
-        val mediaGain = (1.0f + (settings.mediaVolumeOffset / 100.0f)).coerceIn(0.0f, 2.0f)
-        val guidanceGain = (1.0f + (settings.guidanceVolumeOffset / 100.0f)).coerceIn(0.0f, 2.0f)
-        val systemGain = (1.0f + (settings.systemVolumeOffset / 100.0f)).coerceIn(0.0f, 2.0f)
+        val mediaGain = AaVolumeGain.gain(settings.mediaVolumeOffset)
+        val guidanceGain = AaVolumeGain.gain(settings.guidanceVolumeOffset)
+        val systemGain = AaVolumeGain.gain(settings.systemVolumeOffset)
 
         audioDecoder.setGain(Channel.ID_AUD, mediaGain, decoderSession)
         audioDecoder.setGain(Channel.ID_AU1, guidanceGain, decoderSession)

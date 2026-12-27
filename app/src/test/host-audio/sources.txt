@@ -32,6 +32,8 @@ app/src/main/java/com/andrerinas/openheadunit/decoder/audio/LatencyRecoveryPolic
 app/src/main/java/com/andrerinas/openheadunit/decoder/audio/MixerDuckingEnvelope.kt
 app/src/main/java/com/andrerinas/openheadunit/decoder/audio/MixerOutputLifecycle.kt
 app/src/main/java/com/andrerinas/openheadunit/decoder/audio/MixerSoftClipper.kt
+app/src/main/java/com/andrerinas/openheadunit/decoder/audio/PeakLimiter.kt
+app/src/main/java/com/andrerinas/openheadunit/aap/AaVolumeGain.kt
 app/src/main/java/com/andrerinas/openheadunit/decoder/audio/OutputBufferPolicy.kt
 app/src/main/java/com/andrerinas/openheadunit/decoder/audio/OutputBufferTuner.kt
 app/src/main/java/com/andrerinas/openheadunit/decoder/audio/OutputWriteWatchdog.kt
