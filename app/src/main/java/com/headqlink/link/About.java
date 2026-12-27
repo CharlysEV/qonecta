@@ -33,10 +33,13 @@ final class About {
     static final String REPO_URL = "https://github.com/CharlysEV/qonecta";
     /**
      * Donaciones: «Invítame a un café» abre Ko-fi (con tarjeta o PayPal, sin cuenta) y al lado va PayPal.Me. Ko-fi desde
-     * el 26-10: a algunos no les dejaba PayPal pagar con «Amigos y familiares»; las dos vías siguen abiertas.
+     * el 26-10: a algunos no les dejaba PayPal pagar con «Amigos y familiares»; las dos vías siguen abiertas. Desde el
+     * 27-12 pasan por qonecta.app, que manda a cada sitio y solo suma uno a la cuenta del día (sin datos de nadie).
      */
-    static final String DONATE_URL = "https://ko-fi.com/charlysev";
-    static final String PAYPAL_URL = "https://www.paypal.me/CharlysEV";
+    static final String DONATE_URL = "https://qonecta.app/aportar/kofi?de=qplus";
+    static final String PAYPAL_URL = "https://qonecta.app/aportar/paypal?de=qplus";
+    /** El color del corazón de «Apoyar el proyecto». */
+    static final int HEART = 0xFFFF6B81;
     /** El HeadQLink original del que parte Qonecta+. */
     static final String BASE_AUTHOR = "ryazrm";
     static final String BASE_URL = "https://github.com/ryazrm/headqlink";
@@ -82,6 +85,46 @@ final class About {
                 .show();
     }
 
+    /** El corazón de la pantalla principal: por qué y las dos vías. */
+    static void showSupport(Activity a) {
+        float dp = a.getResources().getDisplayMetrics().density;
+        LinearLayout col = new LinearLayout(a);
+        col.setOrientation(LinearLayout.VERTICAL);
+        int pad = Math.round(24 * dp);
+        col.setPadding(pad, Math.round(12 * dp), pad, 0);
+        col.addView(text(a, Str.get(R.string.hql_about_donate_text), R.color.hql_text, 15));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = Math.round(14 * dp);
+        col.addView(donateButtons(a), lp);
+        ScrollView sv = new ScrollView(a);
+        sv.addView(col);
+        new MaterialAlertDialogBuilder(a)
+                .setIcon(new BeatingHeart(HEART, Math.round(28 * dp)))
+                .setTitle(Str.get(R.string.hql_support))
+                .setView(sv)
+                .setPositiveButton(Str.get(R.string.hql_close), null)
+                .show();
+    }
+
+    /** Ko-fi y PayPal, uno debajo del otro: al lado, «Invítame a un café» deja a PayPal sin sitio en un móvil. */
+    private static View donateButtons(Context c) {
+        LinearLayout col = new LinearLayout(c);
+        col.setOrientation(LinearLayout.VERTICAL);
+        String[][] ways = {{Str.get(R.string.hql_about_donate), DONATE_URL}, {"💙 PayPal", PAYPAL_URL}};
+        for (String[] way : ways) {
+            com.google.android.material.button.MaterialButton b = new com.google.android.material.button.MaterialButton(c, null,
+                    com.google.android.material.R.attr.materialButtonOutlinedStyle);
+            b.setText(way[0]);
+            b.setOnClickListener(v -> open(c, way[1]));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            if (col.getChildCount() > 0) lp.topMargin = Math.round(2 * c.getResources().getDisplayMetrics().density);
+            col.addView(b, lp);
+        }
+        return col;
+    }
+
     static View view(Context c) {
         float dp = c.getResources().getDisplayMetrics().density;
         LinearLayout col = new LinearLayout(c);
@@ -111,29 +154,12 @@ final class About {
         head.addView(names);
         col.addView(head);
         col.addView(text(c, Str.get(R.string.hql_about_tagline), R.color.hql_text_dim, 14), gap(c, 10));
-        // Apoyar el proyecto: una línea y dos botones (Ko-fi y PayPal), sin insistir en ningún otro sitio.
+        // Apoyar el proyecto: lo mismo que abre el corazón de la pantalla principal.
         col.addView(text(c, Str.get(R.string.hql_about_donate_text), R.color.hql_text_dim, 13), gap(c, 14));
-        // Uno debajo del otro: al lado, «Invítame a un café» deja a PayPal sin sitio en un móvil.
-        LinearLayout donateRow = new LinearLayout(c);
-        donateRow.setOrientation(LinearLayout.VERTICAL);
-        com.google.android.material.button.MaterialButton donate = new com.google.android.material.button.MaterialButton(c, null,
-                com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        donate.setText(Str.get(R.string.hql_about_donate));
-        donate.setOnClickListener(v -> open(c, DONATE_URL));
-        donateRow.addView(donate, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT));
-        com.google.android.material.button.MaterialButton paypal = new com.google.android.material.button.MaterialButton(c, null,
-                com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        paypal.setText("PayPal");
-        paypal.setOnClickListener(v -> open(c, PAYPAL_URL));
-        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
-        plp.topMargin = Math.round(2 * dp);
-        donateRow.addView(paypal, plp);
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
         dlp.topMargin = Math.round(6 * dp);
-        col.addView(donateRow, dlp);
+        col.addView(donateButtons(c), dlp);
 
         section(c, col, R.string.hql_about_based,
                 "HeadQLink · " + BASE_AUTHOR,
