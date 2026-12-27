@@ -47,6 +47,7 @@ class PhoneScreensRenderTest {
             "movil_cuenta" to CarCloudActivity::class.java,
             "movil_configuracion" to SetupActivity::class.java,
             "movil_casa" to HomeAssistantActivity::class.java,
+            "movil_ajustes" to SettingsActivity::class.java,
         )
         for ((name, cls) in screens) {
             try {

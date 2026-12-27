@@ -102,6 +102,7 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
         target = list;
         buildConnection();
         buildImage();
+        buildSound();
         buildCarScreen();
         buildPhoneScreen();
         buildTrip();
@@ -272,6 +273,58 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
                 });
     }
 
+    /** Sonido: un dial por canal de Android Auto, el de la música más grande, y el volumen de los avisos de voz. */
+    private void buildSound() {
+        section(R.drawable.hql_ic_music, Str.get(R.string.hql_sound));
+        target.addView(soundDial(AaVolume.MUSIC, 210), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        LinearLayout pair = new LinearLayout(this);
+        pair.setPadding(dp(8), dp(12), dp(8), dp(8));
+        pair.addView(soundDial(AaVolume.GUIDANCE, 150), new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        pair.addView(soundDial(AaVolume.SYSTEM, 150), new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        target.addView(pair);
+        note(Str.get(R.string.hql_aa_volume_help));
+        row(Str.get(R.string.hql_voice_volume), () -> cfg.voiceVolume() + " %")
+                .setOnClickListener(v -> voiceVolumeDialog());
+        note(Str.get(R.string.hql_voice_volume_help));
+    }
+
+    private View soundDial(AaVolume ch, int sizeDp) {
+        LinearLayout one = new LinearLayout(this);
+        one.setOrientation(LinearLayout.VERTICAL);
+        one.setGravity(Gravity.CENTER_HORIZONTAL);
+        TextView name = new TextView(this);
+        name.setText(SettingsScreen.soundLabel(ch));
+        name.setTextColor(TEXT);
+        name.setTextSize(15);
+        name.setGravity(Gravity.CENTER);
+        one.addView(name);
+        SoundDial dial = new SoundDial(this, SettingsScreen.soundLabel(ch), ch.get(this), getResources().getDisplayMetrics().density,
+                new int[]{ACCENT, 0xFFFDD663, 0x44A3B3C2, 0xFF222B36, TEXT, TEXT_DIM}, pct -> ch.set(this, pct));
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp));
+        dlp.topMargin = dp(6);
+        one.addView(dial, dlp);
+        LinearLayout buttons = new LinearLayout(this);
+        buttons.setGravity(Gravity.CENTER);
+        buttons.addView(soundButton("−", () -> dial.setValue(dial.value() - AaVolume.STEP)));
+        buttons.addView(soundButton("100 %", () -> dial.setValue(AaVolume.DEFAULT)));
+        buttons.addView(soundButton("+", () -> dial.setValue(dial.value() + AaVolume.STEP)));
+        one.addView(buttons);
+        return one;
+    }
+
+    private View soundButton(String label, Runnable action) {
+        TextView b = new TextView(this);
+        b.setText(label);
+        b.setTextColor(ACCENT);
+        b.setTextSize(label.length() > 1 ? 14 : 22);
+        b.setGravity(Gravity.CENTER);
+        b.setMinWidth(dp(48));
+        b.setMinHeight(dp(48));
+        b.setBackgroundResource(selectable());
+        b.setOnClickListener(v -> action.run());
+        return b;
+    }
+
     private void buildTrip() {
         section(R.drawable.hql_ic_efficiency, Str.get(R.string.hql_settings_sec_trip));
         if (DgtChargers.isSpainUser(this)) {
@@ -284,12 +337,6 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
             cfg.putBool(Config.RADAR_VOICE, on);
             L.i("avisos de radar por voz: " + (on ? "sí" : "no"));
         });
-        row(Str.get(R.string.hql_voice_volume), () -> cfg.voiceVolume() + " %")
-                .setOnClickListener(v -> voiceVolumeDialog());
-        note(Str.get(R.string.hql_voice_volume_help));
-        row(Str.get(R.string.hql_aa_volume), () -> AaVolume.get(this) + " %")
-                .setOnClickListener(v -> aaVolumeDialog());
-        note(Str.get(R.string.hql_aa_volume_help));
         switchRow(Str.get(R.string.hql_float_card), () -> Str.get(R.string.hql_float_card_help), cfg::floatCard, on -> {
             cfg.putBool(Config.FLOAT_CARD, on);
             L.i("tarjeta flotante: " + (on ? "sí" : "no"));
@@ -1205,45 +1252,6 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
                     L.i("volumen de los avisos de voz: " + cfg.voiceVolume() + " %");
                     refreshAll();
                     VoiceAlert.say(this, Str.get(R.string.hql_voice_volume_test));
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
-
-    /** Control deslizante del volumen de Android Auto (100 a 300 %, de 10 en 10). */
-    private void aaVolumeDialog() {
-        android.widget.SeekBar bar = new android.widget.SeekBar(this);
-        bar.setMax((AaVolume.MAX - AaVolume.MIN) / AaVolume.STEP);
-        bar.setProgress((AaVolume.get(this) - AaVolume.MIN) / AaVolume.STEP);
-        TextView value = new TextView(this);
-        value.setTextColor(TEXT);
-        value.setGravity(Gravity.CENTER);
-        value.setText(AaVolume.get(this) + " %");
-        bar.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(android.widget.SeekBar s, int p, boolean user) {
-                value.setText((AaVolume.MIN + p * AaVolume.STEP) + " %");
-            }
-
-            @Override
-            public void onStartTrackingTouch(android.widget.SeekBar s) {
-            }
-
-            @Override
-            public void onStopTrackingTouch(android.widget.SeekBar s) {
-            }
-        });
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(24), dp(16), dp(24), 0);
-        box.addView(value);
-        box.addView(bar);
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(Str.get(R.string.hql_aa_volume))
-                .setView(box)
-                .setPositiveButton(android.R.string.ok, (d, w) -> {
-                    AaVolume.set(this, AaVolume.MIN + bar.getProgress() * AaVolume.STEP);
-                    refreshAll();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();

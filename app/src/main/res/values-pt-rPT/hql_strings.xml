@@ -1414,7 +1414,11 @@
     <string name="hql_voice_volume_help">Avisos de radar, plano de carga e os restantes avisos falados. Abaixo de 100 %, a voz fica mais baixa; acima, o volume multimédia do telemóvel é aumentado enquanto fala e depois reposto. No carro, o volume do próprio carro também conta.</string>
     <string name="hql_voice_volume_test">É assim que vão soar os avisos de voz.</string>
     <string name="hql_aa_volume">Volume do Android Auto</string>
-    <string name="hql_aa_volume_help">Aumenta a música, o assistente e as indicações do Android Auto. Põe primeiro o volume multimédia do telemóvel no máximo; se ainda estiver baixo, aumenta-o aqui. 100 % é o som normal; valores muito altos podem reduzir a qualidade. O rádio e os vídeos da app não mudam.</string>
+    <string name="hql_aa_volume_help">Roda o anel arrastando; ouve-se logo. 100 % é o som normal. Se estiver baixo, põe primeiro o volume multimédia do telemóvel no máximo. A amarelo, as partes fortes podem perder qualidade. O rádio e os vídeos da app não mudam.</string>
+    <string name="hql_sound">Som</string>
+    <string name="hql_sound_music">Música</string>
+    <string name="hql_sound_guidance">Indicações e assistente</string>
+    <string name="hql_sound_system">Avisos do sistema</string>
     <string name="hql_web_yt_quality">Qualidade do YouTube: %1$s</string>
     <string name="hql_web_yt_auto">automática</string>
     <string name="hql_live_now_title">A carregar agora</string>

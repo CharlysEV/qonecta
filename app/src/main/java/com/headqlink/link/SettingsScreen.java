@@ -29,8 +29,9 @@ final class SettingsScreen implements CarScreen {
     private static final String SEC_IMAGE = "image";
     private static final String SEC_PANEL = "panel";
     private static final String SEC_TRIP = "trip";
+    private static final String SEC_SOUND = "sound";
     private static final String SEC_CONN = "conn";
-    private static final String[] SECTIONS = {SEC_IMAGE, SEC_PANEL, SEC_TRIP, SEC_CONN};
+    private static final String[] SECTIONS = {SEC_IMAGE, SEC_SOUND, SEC_PANEL, SEC_TRIP, SEC_CONN};
     /** Sección elegida y desplazamiento de su lista: sobreviven a que la interfaz se rehaga (color, botones del panel). */
     private static String section = SEC_IMAGE;
     private static int scrollY;
@@ -129,6 +130,8 @@ final class SettingsScreen implements CarScreen {
                 return "split";
             case SEC_TRIP:
                 return "car";
+            case SEC_SOUND:
+                return "sound";
             case SEC_CONN:
                 return "aa";
             default:
@@ -142,6 +145,8 @@ final class SettingsScreen implements CarScreen {
                 return Str.get(R.string.hql_settings_sec_panel);
             case SEC_TRIP:
                 return Str.get(R.string.hql_settings_sec_trip);
+            case SEC_SOUND:
+                return Str.get(R.string.hql_sound);
             case SEC_CONN:
                 return Str.get(R.string.hql_settings_connection);
             default:
@@ -157,6 +162,8 @@ final class SettingsScreen implements CarScreen {
             case SEC_TRIP:
                 return Money.per(cfg.electricityPrice(), "kWh")
                         + (cfg.radarVoice() ? " · " + Str.get(R.string.hql_radar_voice) : "");
+            case SEC_SOUND:
+                return Str.get(R.string.hql_sound_music) + " " + AaVolume.MUSIC.get(host.context()) + " %";
             case SEC_CONN:
                 return Ui.linkTitle(LinkState.linkModeFor(cfg));
             default: {
@@ -203,6 +210,9 @@ final class SettingsScreen implements CarScreen {
                 break;
             case SEC_TRIP:
                 buildTrip(c, col);
+                break;
+            case SEC_SOUND:
+                buildSound(c, col);
                 break;
             case SEC_CONN:
                 buildConnection(c, col);
@@ -579,6 +589,70 @@ final class SettingsScreen implements CarScreen {
         }
     }
 
+    // ------------------------------------------------------------------ Sonido
+
+    /** Un dial por canal de Android Auto (se oye al momento) y, debajo, el volumen de los avisos de voz de la app. */
+    private void buildSound(Context c, LinearLayout col) {
+        LinearLayout aa = card(c, Str.get(R.string.hql_aa_volume));
+        LinearLayout dials = new LinearLayout(c);
+        dials.setOrientation(LinearLayout.HORIZONTAL);
+        dials.setPadding(0, 18, 0, 10);
+        for (AaVolume ch : AaVolume.values()) {
+            LinearLayout one = new LinearLayout(c);
+            one.setOrientation(LinearLayout.VERTICAL);
+            one.setGravity(Gravity.CENTER_HORIZONTAL);
+            TextView name = CarStyle.text(c, soundLabel(ch), 23, CarStyle.TEXT);
+            name.setGravity(Gravity.CENTER);
+            name.setMaxLines(2);
+            one.addView(name);
+            SoundDial dial = new SoundDial(c, soundLabel(ch), ch.get(c), 1.5f, new int[]{CarStyle.ACCENT, CarStyle.WARN,
+                    CarKit.alpha(CarStyle.TEXT_DIM, 0.28f), CarStyle.ITEM_BG, CarStyle.TEXT, CarStyle.TEXT_DIM}, pct -> {
+                ch.set(c, pct);
+                refreshSummaries();
+            });
+            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(300, 300);
+            dlp.topMargin = 10;
+            one.addView(dial, dlp);
+            LinearLayout buttons = new LinearLayout(c);
+            buttons.setGravity(Gravity.CENTER);
+            buttons.setBaselineAligned(false);
+            buttons.setPadding(0, 0, 0, 14);
+            buttons.addView(soundButton(c, "−", () -> dial.setValue(dial.value() - AaVolume.STEP)));
+            buttons.addView(soundButton(c, "100 %", () -> dial.setValue(AaVolume.DEFAULT)));
+            buttons.addView(soundButton(c, "+", () -> dial.setValue(dial.value() + AaVolume.STEP)));
+            // El dial deja hueco abajo (los 90° sin anillo): los botones suben un poco.
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            blp.topMargin = -24;
+            one.addView(buttons, blp);
+            dials.addView(one, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
+        aa.addView(dials);
+        aa.addView(CarStyle.text(c, Str.get(R.string.hql_aa_volume_help), 20, CarStyle.TEXT_DIM));
+        col.addView(aa, cardLp());
+
+        LinearLayout voice = card(c, null);
+        voice.addView(voiceVolumeRow(c));
+        col.addView(voice, cardLp());
+    }
+
+    static String soundLabel(AaVolume ch) {
+        return Str.get(ch == AaVolume.MUSIC ? R.string.hql_sound_music
+                : ch == AaVolume.GUIDANCE ? R.string.hql_sound_guidance : R.string.hql_sound_system);
+    }
+
+    private static View soundButton(Context c, String label, Runnable action) {
+        TextView b = CarStyle.pill(c, label);
+        b.setGravity(Gravity.CENTER);
+        b.setPadding(26, 16, 26, 16);
+        b.setMinWidth(CarStyle.touch(76));
+        b.setMinHeight(CarStyle.touch(64));
+        b.setOnClickListener(v -> action.run());
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(6, 0, 6, 0);
+        b.setLayoutParams(lp);
+        return b;
+    }
+
     // ------------------------------------------------------------------ Viaje
 
     private void buildTrip(Context c, LinearLayout col) {
@@ -587,11 +661,6 @@ final class SettingsScreen implements CarScreen {
             cfg.putBool(Config.RADAR_VOICE, on);
             refreshSummaries();
         }));
-        alerts.addView(divider(c));
-        alerts.addView(voiceVolumeRow(c));
-        alerts.addView(divider(c));
-        alerts.addView(volumeRow(c, Str.get(R.string.hql_aa_volume), Str.get(R.string.hql_aa_volume_help), AaVolume.STEP,
-                () -> AaVolume.get(c), pct -> AaVolume.set(c, pct)));
         alerts.addView(divider(c));
         alerts.addView(toggle(c, Str.get(R.string.hql_float_card),Str.get(R.string.hql_float_card_help), cfg.floatCard(), on -> {
             cfg.putBool(Config.FLOAT_CARD, on);

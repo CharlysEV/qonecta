@@ -1414,7 +1414,11 @@
     <string name="hql_voice_volume_help">Avvisi degli autovelox, piano di ricarica e altri avvisi parlati. Sotto il 100 % la voce è più bassa; sopra, il volume multimediale del telefono viene alzato mentre parla e poi ripristinato. In auto conta anche il volume dell\'auto.</string>
     <string name="hql_voice_volume_test">Così suoneranno gli avvisi vocali.</string>
     <string name="hql_aa_volume">Volume di Android Auto</string>
-    <string name="hql_aa_volume_help">Alza la musica, l\'assistente e le indicazioni di Android Auto. Metti prima al massimo il volume multimediale del telefono; se è ancora basso, alzalo qui. 100 % è il suono normale; con valori molto alti può perdere qualità. La radio e i video dell\'app non cambiano.</string>
+    <string name="hql_aa_volume_help">Gira l\'anello trascinando; si sente subito. 100 % è il suono normale. Se è basso, metti prima al massimo il volume multimediale del telefono. In giallo, le parti forti possono perdere qualità. La radio e i video dell\'app non cambiano.</string>
+    <string name="hql_sound">Audio</string>
+    <string name="hql_sound_music">Musica</string>
+    <string name="hql_sound_guidance">Indicazioni e assistente</string>
+    <string name="hql_sound_system">Avvisi di sistema</string>
     <string name="hql_web_yt_quality">Qualità di YouTube: %1$s</string>
     <string name="hql_web_yt_auto">automatica</string>
     <string name="hql_live_now_title">In carica ora</string>

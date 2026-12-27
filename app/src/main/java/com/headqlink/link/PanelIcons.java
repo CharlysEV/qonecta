@@ -44,7 +44,7 @@ final class PanelIcons {
     /** Todos los identificadores soportados (útil en pruebas). */
     static final String[] ALL_IDS = {
             "aa", "car", "photos", "videos", "web", "tv", "radio", "games",
-            "home", "guide", "karaoke", "companion", "split", "swap", "settings", "expand"
+            "home", "guide", "karaoke", "companion", "split", "swap", "settings", "expand", "sound"
     };
 
     /** Paleta de degradado (arriba-izquierda → abajo-derecha) de cada ficha. */
@@ -57,6 +57,7 @@ final class PanelIcons {
             case "videos":    return new int[]{0xFFFF3B5C, 0xFFBE123C};
             case "web":       return new int[]{0xFF38BDF8, 0xFF2563EB};
             case "tv":        return new int[]{0xFFA855F7, 0xFF5B21B6};
+            case "sound":     return new int[]{0xFF22D3EE, 0xFF7C3AED};
             case "radio":     return new int[]{0xFFFF9F1C, 0xFFDC2626};
             case "games":     return new int[]{0xFFF43F5E, 0xFF7C3AED};
             case "home":      return new int[]{0xFF29B6F6, 0xFF0369A1};
@@ -272,6 +273,7 @@ final class PanelIcons {
                 case "web":       drawWeb(cv, u, shadow); break;
                 case "tv":        drawTv(cv, u, shadow); break;
                 case "radio":     drawRadio(cv, u, shadow); break;
+                case "sound":     drawSound(cv, u, shadow); break;
                 case "games":     drawGames(cv, u, shadow); break;
                 case "home":      drawHome(cv, u, shadow); break;
                 case "guide":     drawGuide(cv, u, shadow); break;
@@ -548,6 +550,28 @@ final class PanelIcons {
         }
 
         // ------------------------------------------------------------------ 7. Radio (ondas de emisión)
+
+        /** Altavoz con dos ondas (Ajustes › Sonido). */
+        private void drawSound(Canvas cv, float u, boolean shadow) {
+            fill(0xFFFFFFFF, shadow);
+            android.graphics.Path sp = new android.graphics.Path();
+            sp.moveTo(-27 * u, -9 * u);
+            sp.lineTo(-16 * u, -9 * u);
+            sp.lineTo(-2 * u, -21 * u);
+            sp.lineTo(-2 * u, 21 * u);
+            sp.lineTo(-16 * u, 9 * u);
+            sp.lineTo(-27 * u, 9 * u);
+            sp.close();
+            cv.drawPath(sp, glyphPaint);
+            stroke(0xFFFFFFFF, 4.6f * u, shadow);
+            float r1 = 11 * u;
+            tmp.set(2 * u - r1, -r1, 2 * u + r1, r1);
+            cv.drawArc(tmp, -48f, 96f, false, glyphPaint);
+            stroke(0xA6FFFFFF, 4.6f * u, shadow);
+            float r2 = 22 * u;
+            tmp.set(2 * u - r2, -r2, 2 * u + r2, r2);
+            cv.drawArc(tmp, -48f, 96f, false, glyphPaint);
+        }
 
         private void drawRadio(Canvas cv, float u, boolean shadow) {
             float cy = -5 * u;
