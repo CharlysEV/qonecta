@@ -63,6 +63,8 @@ final class DgtChargers {
         int points;
         /** De qué registro oficial viene: «dgt» (España), «de» (Alemania, BnetzaChargers) o «ch» (Suiza, SwissChargers). */
         String src = "dgt";
+        /** Horario (ChargerFilter.HOURS_*): lo dice el registro alemán; en los demás no se lee. */
+        int hours;
         /** Suiza: los puntos (EvseID) del sitio, para su estado en directo; null en los demás. */
         String[] evses;
 
@@ -78,6 +80,7 @@ final class DgtChargers {
             boolean dc = (sockets & ChargerFilter.SOCKET_DC) != 0;
             c.acOnly = !dc;
             c.maxKw = dc ? dcKw : acKw;
+            c.hours = hours;
             c.kwSource = c.maxKw > 0 ? ChargerFilter.KW_TAGGED : ChargerFilter.KW_UNKNOWN;
             // Sin voltaje declarado, el típico de su red (los Supercharger, 500 V).
             c.maxVolts = !dc ? 0 : dcVolts > 0 ? dcVolts : ChargerFilter.typicalVolts(c.network, c.name, ChargerFilter.SOCKET_DC);
@@ -388,7 +391,7 @@ final class DgtChargers {
 
     static String toLine(Site s) {
         return String.format(Locale.US, "%s\t%.6f\t%.6f\t%s\t%s\t%.1f\t%.1f\t%.0f\t%d\t%d\t%d\t%s", clean(s.id), s.lat, s.lon, clean(s.name),
-                clean(s.operator), s.dcKw, s.acKw, s.dcVolts, s.sockets, (s.ccs ? 1 : 0) | (s.chademo ? 2 : 0) | (s.type2 ? 4 : 0), s.points,
+                clean(s.operator), s.dcKw, s.acKw, s.dcVolts, s.sockets, (s.ccs ? 1 : 0) | (s.chademo ? 2 : 0) | (s.type2 ? 4 : 0) | s.hours << 3, s.points,
                 clean(s.town));
     }
 
@@ -410,6 +413,8 @@ final class DgtChargers {
             s.ccs = (k & 1) != 0;
             s.chademo = (k & 2) != 0;
             s.type2 = (k & 4) != 0;
+            // En el mismo número, para que las líneas guardadas antes se sigan leyendo (horario: sin saber).
+            s.hours = (k >> 3) & 3;
             s.points = Integer.parseInt(p[10]);
             if (p.length > 11) s.town = p[11];
             return s;

@@ -232,7 +232,11 @@
     <string name="hql_keep_screen_on">Manter a tela do celular ligada (mais calor e bateria; caso contrário, ela desliga como sempre e a projeção continua)</string>
     <string name="hql_thermal_mode">Proteção térmica</string>
     <string name="hql_video_hud">Indicador da imagem</string>
-    <string name="hql_video_hud_note">No canto superior direito da tela do carro: temperatura da bateria, calor, fps, Mbit/s e, por Wi-Fi, o atraso da conexão (rtt)</string>
+    <string name="hql_video_hud_note">Na parte de cima da tela do carro: temperatura da bateria, calor, fps, Mbit/s e, por Wi-Fi, o atraso da conexão (rtt)</string>
+    <string name="hql_video_hud_pos">Posição do indicador</string>
+    <string name="hql_pos_left">Esquerda</string>
+    <string name="hql_pos_middle">Centro</string>
+    <string name="hql_pos_right">Direita</string>
     <string name="hql_hud_heat">calor</string>
     <string name="hql_thermal_normal">Normal (recomendada)</string>
     <string name="hql_thermal_soft">Suave · só baixa a taxa de bits; nunca abaixo de 30 fps, salvo em estado crítico</string>
@@ -773,6 +777,10 @@
     <string name="hql_charger_volts">Tensão</string>
     <string name="hql_charger_volts_800">800 V</string>
     <string name="hql_charger_volts_400">400–500 V</string>
+    <string name="hql_charger_hours">Horário</string>
+    <string name="hql_charger_24h">Aberto 24 h</string>
+    <string name="hql_charger_closes">Não abre 24 h: confira o horário</string>
+    <string name="hql_charger_hours_unknown">Horário desconhecido</string>
     <string name="hql_charger_any">Qualquer</string>
     <string name="hql_charger_networks">Redes</string>
     <string name="hql_charger_all_networks">Todas</string>
@@ -837,7 +845,7 @@
     <string name="hql_route_guide_waze">Navegar com o Waze</string>
     <string name="hql_nav_app">Navegar com</string>
     <string name="hql_charger_kw_unknown">potência sem confirmar</string>
-    <string name="hql_charger_unknown_include">Incluir os que não informam potência ou tensão</string>
+    <string name="hql_charger_unknown_include">Incluir os que não informam potência, tensão ou horário</string>
     <string name="hql_charger_unknown_exclude">Só com dados confirmados</string>
     <string name="hql_charger_unknown_note">Na Espanha, na Alemanha e na Suíça, os carregadores vêm dos registros oficiais (DGT, Bundesnetzagentur e Escritório Federal de Energia suíço), com a potência de cada um (a DGT também dá a tensão). Fora, do OpenStreetMap, onde a maioria não informa a potência: Tesla, Ionity, Zunder, Fastned, Electra, Atlante e Mercedes-Benz contam com sua potência típica (≈); os demais, só se você os incluir, e o plano prefere os confirmados.</string>
     <string name="hql_chargers_list_title">Carregadores na rota</string>

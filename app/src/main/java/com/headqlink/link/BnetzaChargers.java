@@ -160,7 +160,8 @@ final class BnetzaChargers {
     static void refreshIfDue(Context ctx) {
         Context app = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
         SharedPreferences p = prefs(app);
-        boolean have = new File(app.getFilesDir(), FILE).exists();
+        // El guardado por una versión anterior no trae el horario: cuenta como si faltara y se vuelve a bajar con Wi-Fi.
+        boolean have = new File(app.getFilesDir(), FILE).exists() && p.getBoolean("hours", false);
         if (downloading || !due(p.getBoolean("wanted", false), have, p.getLong("checked", 0), p.getLong("failed", 0),
                 System.currentTimeMillis())) {
             return;
@@ -187,7 +188,7 @@ final class BnetzaChargers {
         try {
             String link = newestCsv(Http.get(PAGE));
             if (link == null) throw new IOException("la página ya no enlaza el registro");
-            boolean have = new File(ctx.getFilesDir(), FILE).exists();
+            boolean have = new File(ctx.getFilesDir(), FILE).exists() && p.getBoolean("hours", false);
             if (have && link.equals(p.getString("link", ""))) {
                 p.edit().putLong("checked", t0).remove("failed").apply();
                 L.i("cargadores de Alemania: el registro sigue siendo el mismo");
@@ -210,7 +211,7 @@ final class BnetzaChargers {
             }
             if (out.size() < 1000) throw new IOException("solo " + out.size() + " sitios");
             save(ctx, out);
-            p.edit().putString("link", link).putLong("checked", System.currentTimeMillis()).remove("failed").apply();
+            p.edit().putBoolean("hours", true).putString("link", link).putLong("checked", System.currentTimeMillis()).remove("failed").apply();
             synchronized (BnetzaChargers.class) {
                 for (DgtChargers.Site s : out) s.src = "de";
                 triedLoad = true;
@@ -359,12 +360,19 @@ final class BnetzaChargers {
             s.ccs |= ccs;
             s.chademo |= chademo;
             s.type2 |= type2;
+            s.hours = ChargerFilter.joinHours(s.hours, hours(get(rec, col, "Öffnungszeiten")));
             int pts = (int) Math.max(1, num0(get(rec, col, "Anzahl Ladepunkte")));
             s.points += pts;
         }
         List<DgtChargers.Site> out = new ArrayList<>(sitesByKey.size());
         for (Acc a : sitesByKey.values()) out.add(a.s);
         return out;
+    }
+
+    /** Puro: la columna «Öffnungszeiten» («247», «Eingeschränkt», «Keine Angabe») como ChargerFilter.HOURS_*. */
+    static int hours(String v) {
+        if ("247".equals(v) || "24/7".equals(v)) return ChargerFilter.HOURS_24;
+        return v.startsWith("Eingeschr") ? ChargerFilter.HOURS_LIMITED : ChargerFilter.HOURS_UNKNOWN;
     }
 
     private static String get(List<String> rec, Map<String, Integer> col, String name) {

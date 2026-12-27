@@ -59,6 +59,8 @@ final class RoutePlanner {
         double adHocMin = Double.NaN;
         int adHocMinFrom;
         double adHocSession = Double.NaN;
+        /** Horario (ChargerFilter.HOURS_*): del registro oficial alemán o de OpenStreetMap. */
+        int hours = ChargerFilter.HOURS_UNKNOWN;
     }
 
     static final class Plan {
@@ -2344,7 +2346,7 @@ final class RoutePlanner {
             String nets = c.chargerNetworks();
             String marks = c.chargerMarks();
             boolean food = c.planPreferFood();
-            String settings = minKw + "/" + c.chargerVolts() + "V/" + c.chargerMaxAdHocCt() + "ct/" + nets + "/" + c.chargerIncludeUnknown() + "/" + c.planArrivePct() + "/" + c.planMaxPct() + "/" + Math.round(capKwh * 10)
+            String settings = minKw + "/" + c.chargerVolts() + "V/" + c.chargerMaxAdHocCt() + "ct/" + (c.chargerOnly24h() ? "24h/" : "") + nets + "/" + c.chargerIncludeUnknown() + "/" + c.planArrivePct() + "/" + c.planMaxPct() + "/" + Math.round(capKwh * 10)
                     + (realSoc ? "/real" : "/indicado") + "/c" + pl.chargerVersion + "/curva" + c.learnedChargeCurve() + "/m" + marks.hashCode() + (food ? "/f" + FoodNearby.version : "")
                     + "/p" + pinsVersion;
             int prog = Math.min(pl.progress, pl.n - 1);
@@ -2660,7 +2662,7 @@ final class RoutePlanner {
         List<Charger> list = new ArrayList<>();
         for (Charger ch : pl.chargers) {
             if (any || ChargerFilter.accepts(ch, c.chargerMinKw(), c.chargerVolts(), want, c.chargerIncludeUnknown(),
-                    c.chargerMaxAdHocCt())) list.add(ch);
+                    c.chargerMaxAdHocCt(), c.chargerOnly24h())) list.add(ch);
         }
         return ChargerMarks.withoutBanned(list, ChargerMarks.parse(c.chargerMarks()));
     }
@@ -2781,7 +2783,7 @@ final class RoutePlanner {
         int ahead = 0;
         if (before != null) for (ChargePlanner.Stop st : before.stops) if (st.km > here + ChargePlanner.HERE_KM) ahead++;
         String key = System.identityHashCode(p) + "/" + p.chargerVersion + "/" + c.chargerMinKw() + "/" + c.chargerVolts() + "V/"
-                + c.chargerMaxAdHocCt() + "ct/" + c.chargerNetworks() + "/"
+                + c.chargerMaxAdHocCt() + "ct/" + (c.chargerOnly24h() ? "24h/" : "") + c.chargerNetworks() + "/"
                 + c.chargerIncludeUnknown() + "/" + c.planArrivePct() + "/" + c.planMaxPct() + "/" + Math.round(f * 100) + "/" + prog + "/"
                 + ahead + "/" + c.chargerMarks().hashCode() + "/p" + pinsVersion;
         if (key.equals(sessionKey)) return;
@@ -3936,7 +3938,8 @@ final class RoutePlanner {
         for (Charger o : osm) {
             boolean useful = (o.kwSource == ChargerFilter.KW_TAGGED && o.maxKw > 0) || o.kwSource == ChargerFilter.KW_NETWORK
                     || !ChargerFilter.OTHER.equals(o.network);
-            if (!useful) continue;
+            // Uno que no dice ni potencia ni red aún puede decir el horario del oficial que está ahí mismo.
+            if (!useful && o.hours == ChargerFilter.HOURS_UNKNOWN) continue;
             boolean dup = false;
             // Contra los de la DGT y contra los ya añadidos (OpenStreetMap repite a veces una estación: nodo y área).
             for (Charger d : out) {
@@ -3945,10 +3948,11 @@ final class RoutePlanner {
                 boolean sameNet = !ChargerFilter.OTHER.equals(o.network) && o.network.equals(d.network);
                 if (km < SAME_SITE_KM || (sameNet && km < SAME_SITE_NETWORK_KM)) {
                     dup = true;
+                    if (d.hours == ChargerFilter.HOURS_UNKNOWN) d.hours = o.hours;
                     break;
                 }
             }
-            if (!dup) out.add(o);
+            if (!dup && useful) out.add(o);
         }
         return out;
     }
@@ -4107,6 +4111,7 @@ final class RoutePlanner {
             }
             if (key.matches("socket:[a-z0-9_]+") && !val.equals("no")) c.sockets |= ChargerFilter.socketKind(key.substring(7));
         }
+        c.hours = ChargerFilter.osmHours(tags.optString("opening_hours"));
         String op = tags.optString("operator");
         c.detail = sockets + (op.isEmpty() || op.equals(c.name) ? "" : (sockets.length() > 0 ? " · " : "") + op);
         return c;

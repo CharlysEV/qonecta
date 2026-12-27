@@ -430,6 +430,16 @@ final class Config {
 
     /** El marcador de la imagen arriba a la derecha de la pantalla del coche (VideoHud): de serie, encendido. */
     static final String VIDEO_HUD = "video_hud";
+    /** Dónde va ese marcador, arriba: HUD_LEFT, HUD_MIDDLE o HUD_RIGHT (de serie). */
+    static final String VIDEO_HUD_POS = "video_hud_pos";
+    static final int HUD_LEFT = 0;
+    static final int HUD_MIDDLE = 1;
+    static final int HUD_RIGHT = 2;
+
+    int videoHudPos() {
+        int p = sp.getInt(VIDEO_HUD_POS, HUD_RIGHT);
+        return p == HUD_LEFT || p == HUD_MIDDLE ? p : HUD_RIGHT;
+    }
 
     boolean videoHud() {
         return sp.getBoolean(VIDEO_HUD, true);
@@ -861,6 +871,15 @@ final class Config {
 
     void setChargerMaxAdHocCt(int ct) {
         sp.edit().putInt("charger_max_adhoc_ct", ChargerFilter.snapAdHoc(ct)).apply();
+    }
+
+    /** Solo los cargadores abiertos las 24 horas (ChargerFilter.hoursOk). */
+    boolean chargerOnly24h() {
+        return sp.getBoolean("charger_only_24h", false);
+    }
+
+    void setChargerOnly24h(boolean on) {
+        sp.edit().putBoolean("charger_only_24h", on).apply();
     }
 
     /** Con potencia mínima, incluir también los cargadores sin potencia confirmada en OpenStreetMap (la mayoría). */

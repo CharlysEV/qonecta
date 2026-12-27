@@ -232,7 +232,11 @@
     <string name="hql_keep_screen_on">Handybildschirm anlassen (mehr Hitze und Akkuverbrauch; sonst geht er wie gewohnt aus und die Übertragung läuft weiter)</string>
     <string name="hql_thermal_mode">Hitzeschutz</string>
     <string name="hql_video_hud">Bildanzeige</string>
-    <string name="hql_video_hud_note">Oben rechts auf dem Autodisplay: Akkutemperatur, Wärme, fps, Mbit/s und über WLAN die Verzögerung der Verbindung (rtt)</string>
+    <string name="hql_video_hud_note">Oben auf dem Autodisplay: Akkutemperatur, Wärme, fps, Mbit/s und über WLAN die Verzögerung der Verbindung (rtt)</string>
+    <string name="hql_video_hud_pos">Position der Anzeige</string>
+    <string name="hql_pos_left">Links</string>
+    <string name="hql_pos_middle">Mitte</string>
+    <string name="hql_pos_right">Rechts</string>
     <string name="hql_hud_heat">Wärme</string>
     <string name="hql_thermal_normal">Normal (empfohlen)</string>
     <string name="hql_thermal_soft">Sanft · senkt nur die Bitrate; nie unter 30 fps, außer das Handy ist kritisch heiß</string>
@@ -772,6 +776,10 @@
     <string name="hql_charger_volts">Spannung</string>
     <string name="hql_charger_volts_800">800 V</string>
     <string name="hql_charger_volts_400">400–500 V</string>
+    <string name="hql_charger_hours">Öffnungszeiten</string>
+    <string name="hql_charger_24h">Rund um die Uhr geöffnet</string>
+    <string name="hql_charger_closes">Nicht rund um die Uhr geöffnet: Zeiten prüfen</string>
+    <string name="hql_charger_hours_unknown">Öffnungszeiten unbekannt</string>
     <string name="hql_charger_any">Beliebig</string>
     <string name="hql_charger_networks">Ladenetze</string>
     <string name="hql_charger_all_networks">Alle</string>
@@ -836,7 +844,7 @@
     <string name="hql_route_guide_waze">Mit Waze navigieren</string>
     <string name="hql_nav_app">Navigieren mit</string>
     <string name="hql_charger_kw_unknown">Leistung unbestätigt</string>
-    <string name="hql_charger_unknown_include">Auch ohne Leistungs- oder Spannungsangabe</string>
+    <string name="hql_charger_unknown_include">Auch ohne Angabe zu Leistung, Spannung oder Öffnungszeiten</string>
     <string name="hql_charger_unknown_exclude">Nur bestätigte Angaben</string>
     <string name="hql_charger_unknown_note">In Spanien, Deutschland und der Schweiz stammen die Ladesäulen aus den offiziellen Registern (DGT, Bundesnetzagentur und Bundesamt für Energie), mit der Leistung jeder Station (bei der DGT auch die Spannung). Sonst aus OpenStreetMap, wo die meisten ihre Leistung nicht nennen: Tesla, Ionity, Zunder, Fastned, Electra, Atlante und Mercedes-Benz zählen mit ihrer typischen Leistung (≈); die anderen nur, wenn du sie einschließt, und der Plan bevorzugt die bestätigten.</string>
     <string name="hql_chargers_list_title">Ladestationen an der Route</string>

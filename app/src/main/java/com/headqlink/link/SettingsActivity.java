@@ -206,7 +206,11 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
             cfg.putBool(Config.VIDEO_HUD, on);
             L.i("marcador de la imagen: " + (on ? "encendido" : "apagado"));
             CarUi.refreshHud();
+            refreshAll();
         });
+        View pos = row(Str.get(R.string.hql_video_hud_pos), () -> Str.get(HUD_POS_LABELS[cfg.videoHudPos()]));
+        pos.setOnClickListener(v -> pickHudPos());
+        visibleWhen(pos, cfg::videoHud);
     }
 
     private void buildCarScreen() {
@@ -677,6 +681,18 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
                     L.i("perfil de imagen: " + (ids[i].isEmpty() ? "automático (" + rec + ")" : ids[i]) + reconnectNote());
                     needsReconnect();
                 });
+    }
+
+    /** Los nombres de Config.HUD_LEFT, HUD_MIDDLE y HUD_RIGHT, por su número. */
+    private static final int[] HUD_POS_LABELS = {R.string.hql_pos_left, R.string.hql_pos_middle, R.string.hql_pos_right};
+
+    private void pickHudPos() {
+        CharSequence[] items = {Str.get(HUD_POS_LABELS[0]), Str.get(HUD_POS_LABELS[1]), Str.get(HUD_POS_LABELS[2])};
+        choose(Str.get(R.string.hql_video_hud_pos), items, cfg.videoHudPos(), null, i -> {
+            cfg.putInt(Config.VIDEO_HUD_POS, i);
+            L.i("marcador de la imagen: " + (i == Config.HUD_LEFT ? "a la izquierda" : i == Config.HUD_MIDDLE ? "en el centro" : "a la derecha"));
+            CarUi.refreshHud();
+        });
     }
 
     private void pickFluidity() {

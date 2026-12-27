@@ -232,7 +232,11 @@
     <string name="hql_keep_screen_on">Telefoonscherm aan houden (meer warmte en batterijverbruik; anders gaat het zoals gewoonlijk uit en loopt de projectie door)</string>
     <string name="hql_thermal_mode">Warmtebeveiliging</string>
     <string name="hql_video_hud">Beeldindicator</string>
-    <string name="hql_video_hud_note">Rechtsboven op het autoscherm: accutemperatuur, warmte, fps, Mbit/s en, via wifi, de vertraging van de verbinding (rtt)</string>
+    <string name="hql_video_hud_note">Bovenaan op het autoscherm: accutemperatuur, warmte, fps, Mbit/s en, via wifi, de vertraging van de verbinding (rtt)</string>
+    <string name="hql_video_hud_pos">Positie van de weergave</string>
+    <string name="hql_pos_left">Links</string>
+    <string name="hql_pos_middle">Midden</string>
+    <string name="hql_pos_right">Rechts</string>
     <string name="hql_hud_heat">warmte</string>
     <string name="hql_thermal_normal">Normaal (aanbevolen)</string>
     <string name="hql_thermal_soft">Mild · verlaagt alleen de bitrate; nooit onder 30 fps, behalve als de telefoon ‘kritiek’ is</string>
@@ -772,6 +776,10 @@
     <string name="hql_charger_volts">Spanning</string>
     <string name="hql_charger_volts_800">800 V</string>
     <string name="hql_charger_volts_400">400–500 V</string>
+    <string name="hql_charger_hours">Openingstijden</string>
+    <string name="hql_charger_24h">24 uur open</string>
+    <string name="hql_charger_closes">Niet 24 uur open: controleer de tijden</string>
+    <string name="hql_charger_hours_unknown">Openingstijden onbekend</string>
     <string name="hql_charger_any">Alle</string>
     <string name="hql_charger_networks">Netwerken</string>
     <string name="hql_charger_all_networks">Alle</string>
@@ -836,7 +844,7 @@
     <string name="hql_route_guide_waze">Navigeren met Waze</string>
     <string name="hql_nav_app">Navigeren met</string>
     <string name="hql_charger_kw_unknown">vermogen onbevestigd</string>
-    <string name="hql_charger_unknown_include">Ook zonder vermogen of spanning</string>
+    <string name="hql_charger_unknown_include">Ook zonder vermogen, spanning of openingstijden</string>
     <string name="hql_charger_unknown_exclude">Alleen bevestigde gegevens</string>
     <string name="hql_charger_unknown_note">In Spanje, Duitsland en Zwitserland komen de laadpalen uit de officiële registers (DGT, Bundesnetzagentur en het Zwitserse federale energiebureau), met het vermogen van elke laadpaal (bij de DGT ook de spanning). Elders uit OpenStreetMap, waar de meeste hun vermogen niet vermelden: Tesla, Ionity, Zunder, Fastned, Electra, Atlante en Mercedes-Benz tellen mee met hun gebruikelijke vermogen (≈); de rest alleen als je ze meeneemt, en het plan geeft de voorkeur aan de bevestigde.</string>
     <string name="hql_chargers_list_title">Laadpalen langs de route</string>

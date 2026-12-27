@@ -347,6 +347,9 @@ final class DemoDrive {
             c.maxKw = (Double) o[2];
             c.detail = (String) o[3];
             c.network = (String) o[4];
+            // El horario de mentira, para verlo en la demostración: el centro comercial cierra; Iberdrola no lo dice.
+            c.hours = "other".equals(c.network) ? ChargerFilter.HOURS_LIMITED : "iberdrola".equals(c.network) ? ChargerFilter.HOURS_UNKNOWN
+                    : ChargerFilter.HOURS_24;
             int idx = (int) Math.round(c.kmAlong / total * (n - 1));
             c.lat = p.lat[idx] + 0.004;
             c.lon = p.lon[idx] - 0.003;

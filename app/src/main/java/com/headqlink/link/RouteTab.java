@@ -59,6 +59,8 @@ final class RouteTab implements CarScreen {
     private int chargerVolts;
     /** Tope de precio ad hoc (céntimos/kWh, 0 = sin tope; Alemania: AdHocPrices). */
     private int chargerAdHoc;
+    /** Solo los abiertos las 24 horas. */
+    private boolean charger24h;
     private java.util.Set<String> chargerNets = new java.util.LinkedHashSet<>();
     /** Con potencia mínima, también los cargadores sin potencia confirmada (Config.chargerIncludeUnknown). */
     private boolean chargerUnknown = true;
@@ -253,6 +255,7 @@ final class RouteTab implements CarScreen {
         chargerMinKw = cfg0.chargerMinKw();
         chargerVolts = cfg0.chargerVolts();
         chargerAdHoc = cfg0.chargerMaxAdHocCt();
+        charger24h = cfg0.chargerOnly24h();
         chargerUnknown = cfg0.chargerIncludeUnknown();
         chargerNets = ChargerFilter.parseNetworks(cfg0.chargerNetworks());
         LinearLayout chCol = CarKit.col(ctx);
@@ -861,7 +864,7 @@ final class RouteTab implements CarScreen {
         updateLive();
         if (have) {
             updateChargePlan();
-            int key = ((System.identityHashCode(plan) * 31 + plan.progress / 10) * 31 + chargerMinKw * 7 + chargerVolts * 13 + chargerAdHoc * 17
+            int key = ((System.identityHashCode(plan) * 31 + plan.progress / 10) * 31 + chargerMinKw * 7 + chargerVolts * 13 + chargerAdHoc * 17 + (charger24h ? 19 : 0)
                     + chargerNets.hashCode()) * 31
                     + System.identityHashCode(chargePlan) + plan.chargerVersion * 131;
             if (key != shownChargersFor) {
@@ -1707,7 +1710,7 @@ final class RouteTab implements CarScreen {
 
     /** El cargador pasa el filtro elegido. */
     private boolean wanted(RoutePlanner.Charger c) {
-        return ChargerFilter.accepts(c, chargerMinKw, chargerVolts, chargerNets, chargerUnknown, chargerAdHoc)
+        return ChargerFilter.accepts(c, chargerMinKw, chargerVolts, chargerNets, chargerUnknown, chargerAdHoc, charger24h)
                 && (marks.isEmpty() || ChargerMarks.kindOf(marks, c) != ChargerMarks.BAN);
     }
 
@@ -1717,6 +1720,7 @@ final class RouteTab implements CarScreen {
         if (chargerMinKw > 0) b.append(Str.get(R.string.hql_charger_summary_kw, chargerMinKw));
         if (chargerVolts != ChargerFilter.VOLTS_ANY) b.append(b.length() > 0 ? " · " : "").append(voltsLabel(chargerVolts));
         if (chargerAdHoc > 0) b.append(b.length() > 0 ? " · " : "").append(Str.get(R.string.hql_adhoc_summary, adHocLabel(chargerAdHoc)));
+        if (charger24h) b.append(b.length() > 0 ? " · " : "").append(Str.get(R.string.hql_charger_24h));
         if (!chargerNets.isEmpty()) {
             StringBuilder n = new StringBuilder();
             for (String k : chargerNets) {
@@ -1735,6 +1739,7 @@ final class RouteTab implements CarScreen {
         c.setChargerMinKw(chargerMinKw);
         c.setChargerVolts(chargerVolts);
         c.setChargerMaxAdHocCt(chargerAdHoc);
+        c.setChargerOnly24h(charger24h);
         c.setChargerNetworks(ChargerFilter.formatNetworks(chargerNets));
         updateFilterSummary();
         shownChargersFor = -1;
@@ -2062,6 +2067,7 @@ final class RouteTab implements CarScreen {
             txt.addView(CarStyle.text(ctx, Str.get(R.string.hql_charger_low_volts, c.maxVolts), 20, CarKit.AMBER));
         }
         addLive(txt, c, 20);
+        addHours(txt, c, 20);
         addPrice(txt, c, 20);
         item.addView(txt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         item.addView(markPill(c));
@@ -2133,6 +2139,7 @@ final class RouteTab implements CarScreen {
             txt.addView(CarStyle.text(ctx, Str.get(R.string.hql_charger_low_volts, c.maxVolts), 20, CarKit.AMBER));
         }
         addLive(txt, c, 20);
+        addHours(txt, c, 20);
         addPrice(txt, c, 20);
         item.addView(txt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         if (stop != null) {
@@ -2245,6 +2252,17 @@ final class RouteTab implements CarScreen {
             }), chipParams());
         }
         body.addView(vrow);
+        // Horario (27-12, LPMFF kalle): de noche, los que cierran no valen.
+        body.addView(section(Str.get(R.string.hql_charger_hours)));
+        LinearLayout hrow = CarKit.row(ctx);
+        for (boolean on : new boolean[]{false, true}) {
+            hrow.addView(chip(Str.get(on ? R.string.hql_charger_24h : R.string.hql_charger_any), charger24h == on, () -> {
+                charger24h = on;
+                filterChanged();
+                rebuild.run();
+            }), chipParams());
+        }
+        body.addView(hrow);
         // Precio ad hoc máximo (30-10, LPMFF sayaz): solo hay precios en Alemania; se ofrece allí, con una ruta que pasa
         // por Alemania o si ya hay un tope puesto.
         RoutePlanner.Plan rp = plan;
@@ -2262,7 +2280,7 @@ final class RouteTab implements CarScreen {
             body.addView(arow);
         }
         // Casi ningún cargador de OpenStreetMap dice su potencia ni su voltaje: con un mínimo, ¿se cuentan esos también?
-        if (chargerMinKw > 0 || chargerVolts != ChargerFilter.VOLTS_ANY || chargerAdHoc > 0) {
+        if (chargerMinKw > 0 || chargerVolts != ChargerFilter.VOLTS_ANY || chargerAdHoc > 0 || charger24h) {
             Config ic = new Config(ctx);
             LinearLayout un = CarKit.row(ctx);
             un.addView(chip(Str.get(R.string.hql_charger_unknown_include), ic.chargerIncludeUnknown(), () -> {
@@ -2344,7 +2362,7 @@ final class RouteTab implements CarScreen {
         }
         // De dónde salen los datos, al final (en medio empujaba las redes fuera de la pantalla); con un mínimo de potencia
         // o de voltaje, la nota que explica los que no dicen sus datos.
-        boolean limits = chargerMinKw > 0 || chargerVolts != ChargerFilter.VOLTS_ANY;
+        boolean limits = chargerMinKw > 0 || chargerVolts != ChargerFilter.VOLTS_ANY || charger24h;
         String noteText = Str.get(limits ? R.string.hql_charger_unknown_note : R.string.hql_charger_filter_note);
         if (chargerAdHoc > 0 || "de".equals(here) || (rp != null && rp.adHocTiles != null)) noteText += "\n\n" + Str.get(R.string.hql_adhoc_note);
         TextView note = CarStyle.text(ctx, noteText, 21, CarKit.FAINT);
@@ -2356,6 +2374,17 @@ final class RouteTab implements CarScreen {
     private static String adHocSource(java.util.List<RoutePlanner.Charger> list) {
         for (RoutePlanner.Charger c : list) if (!Double.isNaN(c.adHocKwh)) return " " + Str.get(R.string.hql_adhoc_source);
         return "";
+    }
+
+    /** El horario, si se sabe: «Abierto 24 h» en verde (solo con ese filtro, para no llenar la lista) o, en ámbar, que cierra. */
+    private void addHours(LinearLayout txt, RoutePlanner.Charger c, int size) {
+        if (c.hours == ChargerFilter.HOURS_LIMITED) {
+            txt.addView(CarStyle.text(ctx, Str.get(R.string.hql_charger_closes), size, CarKit.AMBER));
+        } else if (charger24h) {
+            boolean known = c.hours == ChargerFilter.HOURS_24;
+            txt.addView(CarStyle.text(ctx, Str.get(known ? R.string.hql_charger_24h : R.string.hql_charger_hours_unknown), size,
+                    known ? CarKit.GREEN : CarKit.DIM));
+        }
     }
 
     /** «0,60 €» (un tope de precio ad hoc en céntimos, siempre en euros: son los de Alemania). */
@@ -2760,6 +2789,7 @@ final class RouteTab implements CarScreen {
             txt.addView(name);
             txt.addView(line);
             addLive(txt, st.charger, 19);
+            addHours(txt, st.charger, 19);
             addPrice(txt, st.charger, 19, Math.max(0, st.departPct - st.arrivePct) / 100.0 * cp.capacityKwh, st.minutes);
             // Parada larga: si hay dónde comer cerca (FoodNearby, pedido una vez).
             String food = ChargePlanner.longStop(st) ? foodText(st.charger) : "";
@@ -3215,6 +3245,7 @@ final class RouteTab implements CarScreen {
                 chargerMinKw = 0;
                 chargerVolts = ChargerFilter.VOLTS_ANY;
                 chargerAdHoc = 0;
+                charger24h = false;
                 chargerNets.clear();
                 filterChanged();
             });

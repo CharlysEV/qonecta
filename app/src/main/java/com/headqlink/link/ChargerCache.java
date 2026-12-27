@@ -39,6 +39,8 @@ final class ChargerCache {
         int sockets;
         /** Voltaje máximo en continua si OpenStreetMap lo dice (casi nunca), o 0. */
         double volts;
+        /** Horario (ChargerFilter.HOURS_*); los guardados antes de tenerlo, sin saber. */
+        int hours;
 
         /** Con la potencia de OpenStreetMap o, si falta, la estimada por la red o los enchufes. */
         RoutePlanner.Charger toCharger() {
@@ -50,6 +52,7 @@ final class ChargerCache {
             c.lat = lat;
             c.lon = lon;
             c.network = network;
+            c.hours = hours;
             c.acOnly = sockets == ChargerFilter.SOCKET_AC;
             if (kw > 0) {
                 c.maxKw = kw;
@@ -136,7 +139,7 @@ final class ChargerCache {
                 JSONArray a = new JSONArray();
                 for (Item it : e.getValue()) {
                     a.put(new JSONObject().put("i", it.id).put("la", it.lat).put("lo", it.lon).put("n", it.name).put("d", it.detail)
-                            .put("w", it.network).put("k", it.kw).put("s", it.sockets).put("v", it.volts));
+                            .put("w", it.network).put("k", it.kw).put("s", it.sockets).put("v", it.volts).put("h", it.hours));
                 }
                 Long when = at.get(e.getKey());
                 t.put(e.getKey(), new JSONObject().put("at", when == null ? 0 : when).put("items", a));
@@ -171,6 +174,7 @@ final class ChargerCache {
                         it.kw = x.optDouble("k", 0);
                         it.sockets = x.optInt("s", 0);
                         it.volts = x.optDouble("v", 0);
+                        it.hours = x.optInt("h", 0);
                         list.add(it);
                     }
                 }

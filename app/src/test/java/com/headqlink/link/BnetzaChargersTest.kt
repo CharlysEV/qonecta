@@ -130,6 +130,23 @@ class BnetzaChargersTest {
         assertEquals("Iberdrola", DgtChargers.shortOperator("IBERDROLA, S.A."))
     }
 
+    @Test
+    fun openingHoursOfTheRegisterSurviveOnThePhone() {
+        assertEquals(ChargerFilter.HOURS_24, BnetzaChargers.hours("247"))
+        assertEquals(ChargerFilter.HOURS_LIMITED, BnetzaChargers.hours("Eingeschränkt"))
+        assertEquals(ChargerFilter.HOURS_UNKNOWN, BnetzaChargers.hours("Keine Angabe"))
+        val sites = BnetzaChargers.parse(StringReader(csv))
+        assertTrue(sites.isNotEmpty() && sites.all { it.hours == ChargerFilter.HOURS_24 })
+        for (h in 0..2) {
+            val s = sites[0].also { it.hours = h }
+            val back = DgtChargers.fromLine(DgtChargers.toLine(s))!!
+            assertEquals(h, back.hours)
+            assertEquals(s.ccs, back.ccs)
+            assertEquals(s.type2, back.type2)
+            assertEquals(h, back.toCharger().hours)
+        }
+    }
+
     /** Con el registro entero (HQL_BNETZA_CSV = el CSV descargado): se lee todo y salen miles de sitios rápidos. */
     @Test
     fun theWholeRegister() {
@@ -140,6 +157,9 @@ class BnetzaChargersTest {
         val big = all.filter { it.dcKw >= 150 }
         println("Bundesnetzagentur: ${all.size} sitios rápidos en ${System.currentTimeMillis() - t0} ms; ${big.size} de 150 kW o más")
         assertTrue(all.size > 10000)
+        val h = all.groupingBy { it.hours }.eachCount()
+        println("Horario: 24 h ${h[1]}, con horas de cierre ${h[2]}, sin saber ${h[0]}")
+        assertTrue(h[1]!! > 5000 && h[2]!! > 200)
         val chargers = all.map { it.also { s -> s.src = "de" }.toCharger() }
         assertTrue(chargers.count { it.network == "tesla" } > 100)
     }

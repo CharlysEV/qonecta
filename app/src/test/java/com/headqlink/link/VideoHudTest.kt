@@ -24,4 +24,14 @@ class VideoHudTest {
             Locale.setDefault(before)
         }
     }
+
+    /** El marcador, a la izquierda, en el centro o a la derecha (27-12); de ancho 660 en una pantalla de 1920. */
+    @Test
+    fun placeOnTheScreen() {
+        assertEquals(1920 - 660 - 12, CarUi.hudX(Config.HUD_RIGHT, 120, 1800, 1920, 660))
+        assertEquals(132, CarUi.hudX(Config.HUD_LEFT, 120, 1800, 1920, 660))
+        assertEquals(690, CarUi.hudX(Config.HUD_MIDDLE, 120, 1800, 1920, 660))
+        // Más ancho que la zona: nunca fuera por la izquierda.
+        assertEquals(0, CarUi.hudX(Config.HUD_MIDDLE, 0, 500, 500, 660))
+    }
 }

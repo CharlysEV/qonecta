@@ -53,6 +53,7 @@ class ChargerCacheTest {
             detail = "CCS"
             network = "zunder"
             kw = 180.0
+            hours = ChargerFilter.HOURS_24
         }
         val json = ChargerCache.toJson(mapOf("200_0" to 5L, "201_0" to 7L), mapOf("200_0" to listOf(it), "201_0" to emptyList()))
         val at = HashMap<String, Long>()
@@ -64,6 +65,7 @@ class ChargerCacheTest {
         assertEquals("Zunder", back.name)
         assertEquals("zunder", back.network)
         assertEquals(180.0, back.kw, 0.0)
+        assertEquals(ChargerFilter.HOURS_24, back.toCharger().hours)
         assertEquals(40.1, back.toCharger().lat, 0.0)
     }
 }

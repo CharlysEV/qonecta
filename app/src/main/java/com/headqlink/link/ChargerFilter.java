@@ -308,6 +308,41 @@ final class ChargerFilter {
     /** Topes de precio ad hoc que se pueden elegir (céntimos/kWh; 0 = sin tope). */
     static final int[] ADHOC_CHOICES = {0, 50, 60, 70};
 
+    // ------------------------------------------------------------------ horario (27-12, foro LPMFF: de noche, cerrados)
+
+    /** Horario de un cargador: no se sabe, abierto las 24 horas todos los días, o con horas de cierre. */
+    static final int HOURS_UNKNOWN = 0;
+    static final int HOURS_24 = 1;
+    static final int HOURS_LIMITED = 2;
+
+    /** Puro: ¿pasa «Abierto 24 h»? Los que cierran, nunca; sin horario conocido, solo si includeUnknown. */
+    static boolean hoursOk(int hours, boolean only24, boolean includeUnknown) {
+        if (!only24 || hours == HOURS_24) return true;
+        return hours == HOURS_UNKNOWN && includeUnknown;
+    }
+
+    /** Puro: el de un sitio con varios postes: con uno abierto siempre, se puede cargar siempre; si no, manda lo que se sabe. */
+    static int joinHours(int a, int b) {
+        if (a == HOURS_24 || b == HOURS_24) return HOURS_24;
+        return a == HOURS_LIMITED || b == HOURS_LIMITED ? HOURS_LIMITED : HOURS_UNKNOWN;
+    }
+
+    private static final java.util.regex.Pattern OSM_ALWAYS = java.util.regex.Pattern.compile(
+            "(mo\\s*-\\s*su\\s*(,\\s*ph)?\\s*)?0?0:00\\s*-\\s*(24:00|23:59|0?0:00)( open)?");
+
+    /** Puro: opening_hours de OpenStreetMap («24/7», «Mo-Sa 07:00-22:00; Su off») como HOURS_*; un texto libre, no se sabe. */
+    static int osmHours(String v) {
+        String s = v == null ? "" : v.trim().toLowerCase(Locale.ROOT);
+        if (s.startsWith("24/7") || OSM_ALWAYS.matcher(s).matches()) return HOURS_24;
+        return s.matches("(?s).*\\d{1,2}:\\d{2}.*") ? HOURS_LIMITED : HOURS_UNKNOWN;
+    }
+
+    /** Lo de arriba y además el horario. */
+    static boolean accepts(RoutePlanner.Charger c, int minKw, int volts, Set<String> networks, boolean includeUnknown, int maxAdHocCt,
+            boolean only24) {
+        return accepts(c, minKw, volts, networks, includeUnknown, maxAdHocCt) && hoursOk(c.hours, only24, includeUnknown);
+    }
+
     /** Tope guardado, a una elección de ADHOC_CHOICES. */
     static int snapAdHoc(int ct) {
         for (int v : ADHOC_CHOICES) if (v == ct) return v;

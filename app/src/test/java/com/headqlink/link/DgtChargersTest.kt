@@ -202,6 +202,10 @@ class DgtChargersTest {
         val osmNewTwice = ch("zunder", 41.5396, -1.2413, 250.0, ChargerFilter.KW_TAGGED)
         val out = RoutePlanner.mergeSources(listOf(dgtZunder, dgtIber), listOf(osmSame, osmNear, osmNew, osmNoise, osmNewTwice))
         assertEquals(listOf(dgtZunder, dgtIber, osmNew), out)
+        // El horario que solo sabe OpenStreetMap pasa al oficial, aunque ese punto no diga nada más; y no se añade.
+        val silent = ch(ChargerFilter.OTHER, osmNear.lat, osmNear.lon, 0.0, ChargerFilter.KW_UNKNOWN).also { it.hours = ChargerFilter.HOURS_LIMITED }
+        assertEquals(listOf(dgtZunder, dgtIber), RoutePlanner.mergeSources(listOf(dgtZunder, dgtIber), listOf(silent)))
+        assertTrue(dgtZunder.hours == ChargerFilter.HOURS_LIMITED || dgtIber.hours == ChargerFilter.HOURS_LIMITED)
     }
 
     @Test

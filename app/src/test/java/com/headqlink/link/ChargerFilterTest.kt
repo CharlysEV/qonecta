@@ -153,4 +153,27 @@ class ChargerFilterTest {
         // Toda red conocida tiene sus países (si no, saldría en todos sin querer): en un país sin redes, solo las de toda Europa.
         assertEquals(setOf("tesla", "ionity", "shell", "lidl"), ChargerFilter.NETWORKS.keys.filter { ChargerFilter.inCountry(it, "zz") }.toSet())
     }
+
+    /** «Abierto 24 h» (27-12): los que cierran, nunca; los que no lo dicen, solo si se cuentan también esos. */
+    @Test
+    fun onlyThoseOpenAllDay() {
+        fun ok(h: Int, on: Boolean, unknown: Boolean) = ChargerFilter.accepts(RoutePlanner.Charger().apply { hours = h; maxKw = 150.0 },
+            0, 0, emptySet(), unknown, 0, on)
+        for (h in 0..2) assertTrue(ok(h, false, false))
+        assertTrue(ok(ChargerFilter.HOURS_24, true, false))
+        assertFalse(ok(ChargerFilter.HOURS_LIMITED, true, true))
+        assertTrue(ok(ChargerFilter.HOURS_UNKNOWN, true, true))
+        assertFalse(ok(ChargerFilter.HOURS_UNKNOWN, true, false))
+    }
+
+    @Test
+    fun openingHoursOfOpenStreetMap() {
+        for (s in listOf("24/7", "24/7; PH open", "Mo-Su 00:00-24:00", "00:00-24:00", "Mo-Su,PH 00:00-24:00", "Mo-Su 00:00-23:59"))
+            assertEquals(s, ChargerFilter.HOURS_24, ChargerFilter.osmHours(s))
+        for (s in listOf("Mo-Sa 07:00-22:00; Su,PH off", "Mo-Su 08:00-18:00", "09:00-22:00", "Mo-Fr 00:00-24:00", "Mo-Fr 00:00-01:00,06:00-23:59"))
+            assertEquals(s, ChargerFilter.HOURS_LIMITED, ChargerFilter.osmHours(s))
+        for (s in listOf("", null, "sunrise-sunset", "shop hours")) assertEquals(ChargerFilter.HOURS_UNKNOWN, ChargerFilter.osmHours(s))
+        assertEquals(ChargerFilter.HOURS_24, ChargerFilter.joinHours(ChargerFilter.HOURS_LIMITED, ChargerFilter.HOURS_24))
+        assertEquals(ChargerFilter.HOURS_LIMITED, ChargerFilter.joinHours(ChargerFilter.HOURS_LIMITED, ChargerFilter.HOURS_UNKNOWN))
+    }
 }

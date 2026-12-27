@@ -2418,7 +2418,7 @@ final class CarUi {
     private TextView hudView;
     private int[] hudRect;
     /**
-     * El marcador de la esquina de arriba a la derecha (VideoHud, y en la variante de pruebas lo que Claude tenga
+     * El marcador de arriba, a la derecha, en el centro o a la izquierda (VideoHud, y en la variante de pruebas lo que Claude tenga
      * forzado: LabControl.hudText), cada 2 s mientras esté encendido (Ajustes › Imagen; de serie, sí). Encima de AA lo
      * pinta el relay (hudRect); sus toques siguen yendo a AA.
      */
@@ -2457,7 +2457,7 @@ final class CarUi {
             int hw = Math.max(200, Math.min(HUD_W, (sp ? aaRegW : right - railW) - 24));
             hudView.measure(View.MeasureSpec.makeMeasureSpec(hw, View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-            int x = Math.max(0, right - hw - 12);
+            int x = hudX(new Config(ctx).videoHudPos(), aaRegX, aaRegW, right, hw);
             int y = 8;
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) hudView.getLayoutParams();
             if (lp.leftMargin != x || lp.topMargin != y || lp.width != hw) {
@@ -2476,6 +2476,16 @@ final class CarUi {
             main.postDelayed(this, 2000);
         }
     };
+
+    /**
+     * Puro: dónde empieza el marcador, de w de ancho: a la izquierda o en el centro de la zona de AA (areaX, areaW), o
+     * pegado al borde derecho (right), donde ha estado siempre. Pedido en el foro LPMFF (27-12).
+     */
+    static int hudX(int pos, int areaX, int areaW, int right, int w) {
+        if (pos == Config.HUD_LEFT) return Math.max(0, areaX + 12);
+        if (pos == Config.HUD_MIDDLE) return Math.max(0, areaX + (areaW - w) / 2);
+        return Math.max(0, right - w - 12);
+    }
 
     /** El marcador se enciende o se apaga (Ajustes › Imagen, o la orden «hud» de la variante de pruebas). */
     static void refreshHud() {
