@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hql_send_menu">Enviar à Qonecta</string>
+    <string name="hql_send_link_text">Vincule este celular à sua conta gratuita do qonecta.app para nos enviar erros, ideias e registros daqui e ler nossas respostas. As versões novas continuam chegando como sempre.\n\nAbra o qonecta.app e aprove este código:</string>
+    <string name="hql_send_link_wait_code">Pedindo um código…</string>
+    <string name="hql_send_link_open">Abrir qonecta.app</string>
+    <string name="hql_send_link_waiting">Esperando você aprovar no site…</string>
+    <string name="hql_send_link_denied">Foi recusado no site.</string>
+    <string name="hql_send_link_expired">O código expirou. Feche esta janela e tente de novo.</string>
+    <string name="hql_send_no_net">Não foi possível conectar ao qonecta.app. O que você escreveu continua aqui.</string>
+    <string name="hql_send_intro">Conta: %1$s. Só nós recebemos, com a sua conta e a versão do app. Não é publicado no fórum.</string>
+    <string name="hql_send_bug">🐞 Erro</string>
+    <string name="hql_send_idea">💡 Ideia</string>
+    <string name="hql_send_log">📄 Só o registro</string>
+    <string name="hql_send_hint_bug">O que aconteceu e a que horas?</string>
+    <string name="hql_send_hint_idea">O que você gostaria que o app fizesse?</string>
+    <string name="hql_send_hint_log">Se quiser, adicione uma nota</string>
+    <string name="hql_send_attach">Anexar o registro</string>
+    <string name="hql_send_see_log">Ver o registro</string>
+    <string name="hql_send_preparing">Preparando o registro…</string>
+    <string name="hql_send_go">Enviar</string>
+    <string name="hql_send_sending">Enviando…</string>
+    <string name="hql_send_sent">✅ Enviado. Obrigado! A resposta vai aparecer aqui.</string>
+    <string name="hql_send_write_first">Conte em poucas palavras antes de enviar.</string>
+    <string name="hql_send_too_many">Hoje você já enviou muitos. Tente amanhã.</string>
+    <string name="hql_send_relink">Este celular não está mais vinculado. Vincule de novo para enviar.</string>
+    <string name="hql_send_list">O que você enviou</string>
+    <string name="hql_send_state_new">enviado</string>
+    <string name="hql_send_state_seen">visto</string>
+    <string name="hql_send_state_done">resolvido</string>
+    <string name="hql_send_unlink">Desvincular</string>
+    <string name="hql_send_unlink_ask">Desvincular este celular da conta %1$s?</string>
+</resources>

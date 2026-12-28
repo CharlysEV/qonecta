@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hql_send_menu">Envoyer à Qonecta</string>
+    <string name="hql_send_link_text">Associez ce téléphone à votre compte gratuit qonecta.app pour nous envoyer des bugs, des idées et des journaux d\'ici, et lire nos réponses. Les mises à jour de l\'app arrivent toujours comme avant.\n\nOuvrez qonecta.app et approuvez ce code :</string>
+    <string name="hql_send_link_wait_code">Demande d\'un code…</string>
+    <string name="hql_send_link_open">Ouvrir qonecta.app</string>
+    <string name="hql_send_link_waiting">En attente de votre accord sur le site…</string>
+    <string name="hql_send_link_denied">Refusé sur le site.</string>
+    <string name="hql_send_link_expired">Le code a expiré. Fermez cette fenêtre et réessayez.</string>
+    <string name="hql_send_no_net">Impossible de se connecter à qonecta.app. Votre texte est toujours là.</string>
+    <string name="hql_send_intro">Compte : %1$s. Nous seuls le recevons, avec votre compte et la version de l\'app. Rien n\'est publié sur le forum.</string>
+    <string name="hql_send_bug">🐞 Bug</string>
+    <string name="hql_send_idea">💡 Idée</string>
+    <string name="hql_send_log">📄 Journal seul</string>
+    <string name="hql_send_hint_bug">Que s\'est-il passé, et à quelle heure ?</string>
+    <string name="hql_send_hint_idea">Qu\'aimeriez-vous que l\'app fasse ?</string>
+    <string name="hql_send_hint_log">Ajoutez une note si vous voulez</string>
+    <string name="hql_send_attach">Joindre le journal</string>
+    <string name="hql_send_see_log">Voir le journal</string>
+    <string name="hql_send_preparing">Préparation du journal…</string>
+    <string name="hql_send_go">Envoyer</string>
+    <string name="hql_send_sending">Envoi…</string>
+    <string name="hql_send_sent">✅ Envoyé. Merci ! Notre réponse s\'affichera ici.</string>
+    <string name="hql_send_write_first">Décrivez-le en quelques mots avant d\'envoyer.</string>
+    <string name="hql_send_too_many">Vous avez déjà beaucoup envoyé aujourd\'hui. Réessayez demain.</string>
+    <string name="hql_send_relink">Ce téléphone n\'est plus associé. Associez-le à nouveau pour envoyer.</string>
+    <string name="hql_send_list">Ce que vous avez envoyé</string>
+    <string name="hql_send_state_new">envoyé</string>
+    <string name="hql_send_state_seen">vu</string>
+    <string name="hql_send_state_done">résolu</string>
+    <string name="hql_send_unlink">Dissocier</string>
+    <string name="hql_send_unlink_ask">Dissocier ce téléphone du compte %1$s ?</string>
+</resources>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hql_send_menu">Naar Qonecta sturen</string>
+    <string name="hql_send_link_text">Koppel deze telefoon aan je gratis qonecta.app-account om ons van hieruit fouten, ideeën en logs te sturen en onze antwoorden te lezen. App-updates blijven komen zoals altijd.\n\nOpen qonecta.app en keur deze code goed:</string>
+    <string name="hql_send_link_wait_code">Code opvragen…</string>
+    <string name="hql_send_link_open">qonecta.app openen</string>
+    <string name="hql_send_link_waiting">Wachten tot je het op de site goedkeurt…</string>
+    <string name="hql_send_link_denied">Afgewezen op de site.</string>
+    <string name="hql_send_link_expired">De code is verlopen. Sluit dit venster en probeer het opnieuw.</string>
+    <string name="hql_send_no_net">Geen verbinding met qonecta.app. Wat je schreef staat er nog.</string>
+    <string name="hql_send_intro">Account: %1$s. Alleen wij krijgen het, met je account en de appversie. Het komt niet op het forum.</string>
+    <string name="hql_send_bug">🐞 Fout</string>
+    <string name="hql_send_idea">💡 Idee</string>
+    <string name="hql_send_log">📄 Alleen het log</string>
+    <string name="hql_send_hint_bug">Wat is er gebeurd, en hoe laat?</string>
+    <string name="hql_send_hint_idea">Wat zou je de app willen laten doen?</string>
+    <string name="hql_send_hint_log">Voeg een opmerking toe als je wilt</string>
+    <string name="hql_send_attach">Log bijvoegen</string>
+    <string name="hql_send_see_log">Log bekijken</string>
+    <string name="hql_send_preparing">Log voorbereiden…</string>
+    <string name="hql_send_go">Versturen</string>
+    <string name="hql_send_sending">Versturen…</string>
+    <string name="hql_send_sent">✅ Verstuurd. Bedankt! Ons antwoord verschijnt hier.</string>
+    <string name="hql_send_write_first">Beschrijf het in een paar woorden voor je verstuurt.</string>
+    <string name="hql_send_too_many">Je hebt vandaag al veel verstuurd. Probeer het morgen.</string>
+    <string name="hql_send_relink">Deze telefoon is niet meer gekoppeld. Koppel hem opnieuw om te versturen.</string>
+    <string name="hql_send_list">Wat je hebt verstuurd</string>
+    <string name="hql_send_state_new">verstuurd</string>
+    <string name="hql_send_state_seen">gezien</string>
+    <string name="hql_send_state_done">opgelost</string>
+    <string name="hql_send_unlink">Ontkoppelen</string>
+    <string name="hql_send_unlink_ask">Deze telefoon ontkoppelen van account %1$s?</string>
+</resources>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hql_send_menu">An Qonecta senden</string>
+    <string name="hql_send_link_text">Verknüpfe dieses Handy mit deinem kostenlosen Konto auf qonecta.app, um uns von hier Fehler, Ideen und Protokolle zu schicken und unsere Antworten zu lesen. App-Updates kommen weiter wie gewohnt.\n\nÖffne qonecta.app und bestätige diesen Code:</string>
+    <string name="hql_send_link_wait_code">Code wird angefordert…</string>
+    <string name="hql_send_link_open">qonecta.app öffnen</string>
+    <string name="hql_send_link_waiting">Warte auf deine Bestätigung im Web…</string>
+    <string name="hql_send_link_denied">Im Web abgelehnt.</string>
+    <string name="hql_send_link_expired">Der Code ist abgelaufen. Schließe das Fenster und versuch es noch einmal.</string>
+    <string name="hql_send_no_net">Keine Verbindung zu qonecta.app. Dein Text ist noch da.</string>
+    <string name="hql_send_intro">Konto: %1$s. Nur wir bekommen es, mit deinem Konto und der App-Version. Es erscheint nicht im Forum.</string>
+    <string name="hql_send_bug">🐞 Fehler</string>
+    <string name="hql_send_idea">💡 Idee</string>
+    <string name="hql_send_log">📄 Nur Protokoll</string>
+    <string name="hql_send_hint_bug">Was ist passiert, und um wie viel Uhr?</string>
+    <string name="hql_send_hint_idea">Was soll die App können?</string>
+    <string name="hql_send_hint_log">Wenn du magst, schreib eine Notiz dazu</string>
+    <string name="hql_send_attach">Protokoll anhängen</string>
+    <string name="hql_send_see_log">Protokoll ansehen</string>
+    <string name="hql_send_preparing">Protokoll wird vorbereitet…</string>
+    <string name="hql_send_go">Senden</string>
+    <string name="hql_send_sending">Wird gesendet…</string>
+    <string name="hql_send_sent">✅ Gesendet. Danke! Unsere Antwort erscheint hier.</string>
+    <string name="hql_send_write_first">Beschreib es vor dem Senden kurz.</string>
+    <string name="hql_send_too_many">Heute hast du schon viel gesendet. Versuch es morgen wieder.</string>
+    <string name="hql_send_relink">Dieses Handy ist nicht mehr verknüpft. Verknüpfe es neu, um zu senden.</string>
+    <string name="hql_send_list">Was du gesendet hast</string>
+    <string name="hql_send_state_new">gesendet</string>
+    <string name="hql_send_state_seen">gesehen</string>
+    <string name="hql_send_state_done">gelöst</string>
+    <string name="hql_send_unlink">Trennen</string>
+    <string name="hql_send_unlink_ask">Dieses Handy vom Konto %1$s trennen?</string>
+</resources>

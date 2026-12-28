@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hql_send_menu">Send to Qonecta</string>
+    <string name="hql_send_link_text">Link this phone with your free qonecta.app account to send us bugs, ideas and logs from here, and to read our answers. App updates keep coming as always.\n\nOpen qonecta.app and approve this code:</string>
+    <string name="hql_send_link_wait_code">Getting a code…</string>
+    <string name="hql_send_link_open">Open qonecta.app</string>
+    <string name="hql_send_link_waiting">Waiting for you to approve it on the web…</string>
+    <string name="hql_send_link_denied">It was rejected on the web.</string>
+    <string name="hql_send_link_expired">The code has expired. Close this window and try again.</string>
+    <string name="hql_send_no_net">Could not connect to qonecta.app. What you wrote is still here.</string>
+    <string name="hql_send_intro">Account: %1$s. Only we get it, with your account and the app version. It is not posted on the forum.</string>
+    <string name="hql_send_bug">🐞 Bug</string>
+    <string name="hql_send_idea">💡 Idea</string>
+    <string name="hql_send_log">📄 Only the log</string>
+    <string name="hql_send_hint_bug">What happened, and at what time?</string>
+    <string name="hql_send_hint_idea">What would you like the app to do?</string>
+    <string name="hql_send_hint_log">Add a note if you like</string>
+    <string name="hql_send_attach">Attach the log</string>
+    <string name="hql_send_see_log">View the log</string>
+    <string name="hql_send_preparing">Preparing the log…</string>
+    <string name="hql_send_go">Send</string>
+    <string name="hql_send_sending">Sending…</string>
+    <string name="hql_send_sent">✅ Sent. Thank you! Our answer will show up here.</string>
+    <string name="hql_send_write_first">Tell us in a few words before sending.</string>
+    <string name="hql_send_too_many">You have already sent a lot today. Try tomorrow.</string>
+    <string name="hql_send_relink">This phone is no longer linked. Link it again to send.</string>
+    <string name="hql_send_list">What you have sent</string>
+    <string name="hql_send_state_new">sent</string>
+    <string name="hql_send_state_seen">seen</string>
+    <string name="hql_send_state_done">solved</string>
+    <string name="hql_send_unlink">Unlink</string>
+    <string name="hql_send_unlink_ask">Unlink this phone from the account %1$s?</string>
+</resources>

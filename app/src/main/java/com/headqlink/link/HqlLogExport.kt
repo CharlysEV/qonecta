@@ -211,7 +211,7 @@ internal object HqlLogExport {
         return total
     }
 
-    private fun summary(ctx: Context, base: File, sel: Selection): String = buildString {
+    fun summary(ctx: Context, base: File, sel: Selection): String = buildString {
         val cfg = Config(ctx)
         append("Qonecta+ · exportación del log · ").append(Date()).append('\n')
         append("versión ").append(com.andrerinas.openheadunit.BuildConfig.VERSION_NAME).append(" (")

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hql_send_menu">Enviar à Qonecta</string>
+    <string name="hql_send_link_text">Associa este telemóvel à tua conta gratuita do qonecta.app para nos enviares erros, ideias e registos a partir daqui e leres as nossas respostas. As versões novas continuam a chegar como sempre.\n\nAbre o qonecta.app e aprova este código:</string>
+    <string name="hql_send_link_wait_code">A pedir um código…</string>
+    <string name="hql_send_link_open">Abrir qonecta.app</string>
+    <string name="hql_send_link_waiting">À espera que o aproves no site…</string>
+    <string name="hql_send_link_denied">Foi recusado no site.</string>
+    <string name="hql_send_link_expired">O código expirou. Fecha esta janela e tenta de novo.</string>
+    <string name="hql_send_no_net">Não foi possível ligar ao qonecta.app. O que escreveste continua aqui.</string>
+    <string name="hql_send_intro">Conta: %1$s. Só nós o recebemos, com a tua conta e a versão da app. Não é publicado no fórum.</string>
+    <string name="hql_send_bug">🐞 Erro</string>
+    <string name="hql_send_idea">💡 Ideia</string>
+    <string name="hql_send_log">📄 Só o registo</string>
+    <string name="hql_send_hint_bug">O que aconteceu e a que horas?</string>
+    <string name="hql_send_hint_idea">O que gostavas que a app fizesse?</string>
+    <string name="hql_send_hint_log">Se quiseres, junta uma nota</string>
+    <string name="hql_send_attach">Anexar o registo</string>
+    <string name="hql_send_see_log">Ver o registo</string>
+    <string name="hql_send_preparing">A preparar o registo…</string>
+    <string name="hql_send_go">Enviar</string>
+    <string name="hql_send_sending">A enviar…</string>
+    <string name="hql_send_sent">✅ Enviado. Obrigado! A resposta vai aparecer aqui.</string>
+    <string name="hql_send_write_first">Conta-nos em poucas palavras antes de enviar.</string>
+    <string name="hql_send_too_many">Hoje já enviaste muitos. Tenta amanhã.</string>
+    <string name="hql_send_relink">Este telemóvel já não está associado. Associa-o de novo para enviar.</string>
+    <string name="hql_send_list">O que enviaste</string>
+    <string name="hql_send_state_new">enviado</string>
+    <string name="hql_send_state_seen">visto</string>
+    <string name="hql_send_state_done">resolvido</string>
+    <string name="hql_send_unlink">Desassociar</string>
+    <string name="hql_send_unlink_ask">Desassociar este telemóvel da conta %1$s?</string>
+</resources>

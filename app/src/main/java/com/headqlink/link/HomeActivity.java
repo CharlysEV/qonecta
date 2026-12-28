@@ -775,6 +775,8 @@ public class HomeActivity extends Activity implements LinkState.Listener {
         if (android.os.Build.VERSION.SDK_INT >= 33) app.add(new int[]{9, R.string.hql_w_add_tile});
         menuGroup(sheet, col, 4, Str.get(R.string.hql_menu_app), R.drawable.hql_ic_settings, app.toArray(new int[0][]));
         col.addView(divider());
+        // Un fallo, una idea o el registro, a qonecta.app con la cuenta vinculada (SendDialog).
+        col.addView(menuRow(sheet, 25, Str.get(R.string.hql_send_menu), R.drawable.hql_ic_notif));
         // Formulario de GitHub con el log ya preparado (IssueReport), o por otra app.
         col.addView(menuRow(sheet, 24, Str.get(R.string.hql_issue_menu), R.drawable.hql_ic_notif));
         col.addView(menuRow(sheet, 6, Str.get(R.string.hql_diagnostics), R.drawable.hql_ic_notif));
@@ -962,6 +964,9 @@ public class HomeActivity extends Activity implements LinkState.Listener {
                 break;
             case 11:
                 openCarSim();
+                break;
+            case 25:
+                SendDialog.start(this);
                 break;
             case 24:
                 IssueReport.start(this);
