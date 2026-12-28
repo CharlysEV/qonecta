@@ -215,10 +215,10 @@ internal object SendDialog {
             .setView(ScrollView(a).apply { addView(col) })
             .setPositiveButton(Str.get(R.string.hql_send_go), null)
             .setNegativeButton(Str.get(R.string.hql_close), null)
-            .setNeutralButton(Str.get(R.string.hql_send_unlink), null)
             .create()
         dlg.show()
-        dlg.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+        // Al final del texto y no como tercer botón: con la letra grande, tres botones no caben y se cortan.
+        col.addView(outlined(Str.get(R.string.hql_send_unlink)) {
             MaterialAlertDialogBuilder(a)
                 .setMessage(Str.get(R.string.hql_send_unlink_ask, HubLink.account(a)))
                 .setPositiveButton(Str.get(R.string.hql_send_unlink)) { _, _ ->
@@ -228,7 +228,7 @@ internal object SendDialog {
                 }
                 .setNegativeButton(Str.get(R.string.hql_cancel), null)
                 .show()
-        }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = (16 * d).toInt() })
         val go = dlg.getButton(AlertDialog.BUTTON_POSITIVE)
         go.setOnClickListener {
             val text = field.text.toString().trim()
@@ -284,7 +284,7 @@ internal object SendDialog {
             }
         }
         MaterialAlertDialogBuilder(a)
-            .setTitle(Str.get(R.string.hql_send_log))
+            .setTitle(Str.get(R.string.hql_send_see_log))
             .setView(list)
             .setPositiveButton(Str.get(R.string.hql_close), null)
             .show()
