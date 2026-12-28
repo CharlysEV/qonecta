@@ -1,3 +1,15 @@
+# Qonecta+ privacy notes
+
+Linking the phone to a qonecta.app account is optional and only serves "Send to Qonecta". "Send to Qonecta" sends a bug, an idea or the log to qonecta.app only when you press Send, with your
+linked account, the app version and the phone's model. You can read the whole log first; positions,
+addresses, credentials and e-mails are removed from it. Only you and the project's administrators
+can see what you send, and logs are deleted after 90 days.
+You can unlink the phone in the app or on the web at any time.
+
+The policy below is that of Open Headunit, which Qonecta+ is based on.
+
+---
+
 # Privacy Policy for Open Headunit
 
 **Last updated:** September 1, 2026
