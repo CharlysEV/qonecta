@@ -1004,6 +1004,15 @@ battery for the charger" if you turn them on, and it only locks). It goes throug
 you'll most likely get the "couldn't check" warning) and the phone needs a connection. Once per walk-away, with one
 reading of the daily cap (two if it has to check the lock).
 
+Losing the Bluetooth doesn't always mean walking away: the T03 turns it off when you switch the car off, so the minute
+counts even if you are still next to the car or the phone stayed inside. That's what **"Only if I've really walked
+away"** is for, below the switch (off by default; it needs location "Allow all the time"): Qonecta+ compares the phone's
+own positions and only locks once you have moved about 40 metres. While it checks (8 minutes at most) there is a notice
+with **"Lock now"** and **"Not this time"**. If it can't tell that you have walked away (the phone stayed inside, you are at
+home with the car at the door, or in a garage with no signal), it doesn't lock: it says "The car is still unlocked", with
+"Lock now". Your location is never saved or sent. Mind that it doesn't know where the keys are: if you walk away with the
+phone and they stay inside, it locks.
+
 **Cheap charging** (experimental, optional and off by default; in ⚙ › "Cheap charging"). When you plug the car in **at
 home**, Qonecta+ picks the cheapest continuous period before your departure time and sets the car's charging window
 through the Leapmotor cloud.

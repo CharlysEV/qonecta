@@ -1111,6 +1111,15 @@ Dafür müssen das Leapmotor-Konto verbunden und die PIN des Autos gespeichert s
 Mobilfunkempfang (in einer Tiefgarage ohne Empfang kommt meist die Meldung, dass es nicht prüfen konnte) und das Handy
 eine Verbindung. Nur einmal pro Weggehen, mit einer Abfrage aus dem Tageslimit (zwei, wenn es das Verriegeln prüfen muss).
 
+Kein Bluetooth mehr heißt nicht immer, dass du weggehst: Der T03 schaltet es beim Ausschalten ab, die Minute läuft also
+auch, wenn du noch neben dem Auto stehst oder das Handy darin liegt. Dafür gibt es unter dem Schalter **„Nur wenn ich
+wirklich weggegangen bin“** (ab Werk aus; braucht den Standort „Immer zulassen“): Qonecta+ vergleicht die Positionen des
+Handys miteinander und verriegelt erst, wenn du dich etwa 40 Meter bewegt hast. Solange es prüft (höchstens 8 Minuten),
+siehst du eine Benachrichtigung mit **„Jetzt verriegeln“** und **„Diesmal nicht“**. Ist nicht sicher, dass du weggegangen
+bist (das Handy liegt noch im Auto, das Auto steht direkt vor der Haustür oder in einer Garage ohne Signal), verriegelt es
+nicht und meldet „Das Auto ist noch entriegelt“, mit „Jetzt verriegeln“. Dein Standort wird weder gespeichert noch
+gesendet. Achtung: Es weiß nicht, wo der Schlüssel ist; gehst du mit dem Handy weg und er liegt noch im Auto, verriegelt es.
+
 **Günstig laden** (im Test, optional und standardmäßig aus; unter ⚙ › „Günstig laden“). Steckst du das Auto **zu
 Hause** an, wählt Qonecta+ den günstigsten zusammenhängenden Zeitraum vor deiner Abfahrtszeit und setzt das
 Ladezeitfenster des Autos über die Leapmotor-Cloud.

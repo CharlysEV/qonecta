@@ -1027,6 +1027,15 @@ pela nuvem: demora uns segundos, o carro precisa de rede (numa garagem sem rede,
 verificar) e o telemóvel, ligação. Uma só vez por afastamento, com uma leitura do limite diário (duas se tiver de
 confirmar o trancamento).
 
+Perder o Bluetooth nem sempre é afastar-se: o T03 desliga-o quando desligas o carro, por isso o minuto conta mesmo que
+continues ao lado ou que o telemóvel tenha ficado lá dentro. Para isso há **«Só se me tiver afastado mesmo»**, por baixo do
+interruptor (desligado de origem; precisa da localização «Permitir sempre»): o Qonecta+ compara as posições do próprio
+telemóvel e só tranca quando te deslocaste uns 40 metros. Enquanto verifica (8 minutos no máximo) há um aviso com
+**«Trancar já»** e **«Desta vez não»**. Se não conseguir confirmar que te afastaste (o telemóvel ficou lá dentro, estás em
+casa com o carro à porta ou numa garagem sem sinal), não o tranca: avisa «O carro continua destrancado», com «Trancar já».
+A tua localização não é guardada nem enviada. Atenção: não sabe onde estão as chaves; se te afastares com o telemóvel e
+elas ficarem lá dentro, tranca.
+
 **Carregamento barato** (em testes, opcional e desligado de origem; em ⚙ › «Carregamento barato»). Ao ligares o carro
 **em casa**, o Qonecta+ escolhe o período seguido mais barato antes da tua hora de saída e define a janela de
 carregamento do carro pela cloud da Leapmotor.

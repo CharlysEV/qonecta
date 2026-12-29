@@ -94,9 +94,14 @@ public class CarCloudActivity extends Activity {
     /** «Cerrar el coche al alejarme» (AutoLock) y lo que explica (qué falta, la sugerencia para el T03). */
     private MaterialSwitch autoLock;
     private TextView autoLockDetail;
+    /** «Solo si me he alejado de verdad» (AutoLock.K_ONLY_AWAY) y lo que explica (y si falta la ubicación). */
+    private MaterialSwitch autoLockAway;
+    private TextView autoLockAwayDetail;
     private com.google.android.material.materialswitch.MaterialSwitch pinLock;
     private TextView pinLockDetail;
     private static final int REQ_AUTO_LOCK_PERMS = 42;
+    private static final int REQ_AUTO_LOCK_FINE = 43;
+    private static final int REQ_AUTO_LOCK_ALWAYS = 44;
     private android.widget.EditText pinInput;
     private MaterialButton wipe;
 
@@ -160,6 +165,18 @@ public class CarCloudActivity extends Activity {
             L.i("cierre al alejarse: " + (on ? "activado" : "desactivado"));
             if (on) askAutoLockPermissions();
             render();
+        });
+        autoLockAway = findViewById(R.id.hql_cloud_autolock_away);
+        autoLockAwayDetail = findViewById(R.id.hql_cloud_autolock_away_detail);
+        autoLockAway.setOnCheckedChangeListener((v, on) -> {
+            if (rendering) return;
+            new Config(this).putBool(AutoLock.K_ONLY_AWAY, on);
+            L.i("cierre al alejarse: solo si el móvil se ha alejado, " + (on ? "sí" : "no"));
+            if (on) askAutoLockLocation();
+            render();
+        });
+        autoLockAwayDetail.setOnClickListener(v -> {
+            if (AutoLock.onlyAway(this)) askAutoLockLocation();
         });
         pinLock = findViewById(R.id.hql_cloud_pin_lock);
         pinLockDetail = findViewById(R.id.hql_cloud_pin_lock_detail);
@@ -327,6 +344,13 @@ public class CarCloudActivity extends Activity {
         boolean t03 = CarCloudStore.isT03(type) || CarSpec.current().isT03();
         autoLockDetail.setText((t03 && !lockOn ? Str.get(R.string.hql_autolock_t03) + "\n" : "")
                 + (need != null ? need + "\n" : "") + Str.get(R.string.hql_autolock_detail));
+        boolean onlyAway = AutoLock.onlyAway(this);
+        autoLockAway.setVisibility(lockOn ? View.VISIBLE : View.GONE);
+        autoLockAwayDetail.setVisibility(lockOn ? View.VISIBLE : View.GONE);
+        autoLockAway.setChecked(onlyAway);
+        autoLockAwayDetail.setText((onlyAway && !LocationAccess.background(this)
+                ? Str.get(R.string.hql_autolock_away_needs, Str.get(R.string.hql_req_bgloc_blocked)) + "\n" : "")
+                + Str.get(R.string.hql_autolock_away_detail));
         rendering = false;
     }
 
@@ -342,6 +366,24 @@ public class CarCloudActivity extends Activity {
             want.add(android.Manifest.permission.POST_NOTIFICATIONS);
         }
         if (!want.isEmpty()) requestPermissions(want.toArray(new String[0]), REQ_AUTO_LOCK_PERMS);
+    }
+
+    /** La ubicación, en dos pasos como pide Android: primero mientras se usa la app y después todo el tiempo. */
+    private void askAutoLockLocation() {
+        if (!LocationAccess.fine(this)) {
+            requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION,
+                    android.Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_AUTO_LOCK_FINE);
+        } else if (!LocationAccess.background(this)) {
+            requestPermissions(new String[]{android.Manifest.permission.ACCESS_BACKGROUND_LOCATION}, REQ_AUTO_LOCK_ALWAYS);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        if (code != REQ_AUTO_LOCK_FINE && code != REQ_AUTO_LOCK_ALWAYS) return;
+        if (code == REQ_AUTO_LOCK_FINE && LocationAccess.fine(this)) askAutoLockLocation();
+        render();
     }
 
     private interface Job {

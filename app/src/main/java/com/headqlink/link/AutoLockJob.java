@@ -34,7 +34,7 @@ public class AutoLockJob extends JobService {
     private static final long DEADLINE_SLACK_MS = 2 * 60_000L;
     private static final String EXTRA_RETRY = "retry";
     private static final String CHANNEL = "auto_lock";
-    private static final int NOTIF_ID = 7320;
+    private static final int NOTIF_ID = 7324;
 
     /** Programa la comprobación dentro de delayMs (retry: la pide «Reintentar»). Sustituye a la que hubiera. */
     static void schedule(Context c, long delayMs, boolean retry) {
@@ -154,6 +154,19 @@ public class AutoLockJob extends JobService {
         }
 
         @Override
+        public void notAway() {
+            Notification.Builder b = builder(Str.get(R.string.hql_autolock_open_title), Str.get(R.string.hql_autolock_near_text), true);
+            b.addAction(new Notification.Action.Builder(null, Str.get(R.string.hql_autolock_lock_now), retry()).build());
+            post(b);
+        }
+
+        /** Mirar el coche otra vez y cerrarlo: lo pide el usuario («Reintentar», «Cerrar ya»). */
+        private PendingIntent retry() {
+            return PendingIntent.getBroadcast(c, NOTIF_ID, new Intent(c, Retry.class),
+                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        }
+
+        @Override
         public void unknown() {
             post(builder(Str.get(R.string.hql_autolock_unknown_title), Str.get(R.string.hql_autolock_unknown_text), true));
         }
@@ -163,9 +176,7 @@ public class AutoLockJob extends JobService {
             String title = Str.get(R.string.hql_autolock_failed_title);
             lastResult(title);
             Notification.Builder b = builder(title, Str.get(R.string.hql_autolock_failed_text, why), true);
-            PendingIntent retry = PendingIntent.getBroadcast(c, NOTIF_ID, new Intent(c, Retry.class),
-                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-            b.addAction(new Notification.Action.Builder(null, Str.get(R.string.hql_autolock_retry), retry).build());
+            b.addAction(new Notification.Action.Builder(null, Str.get(R.string.hql_autolock_retry), retry()).build());
             post(b);
         }
 
@@ -216,14 +227,14 @@ public class AutoLockJob extends JobService {
         }
     }
 
-    /** «Reintentar» del aviso: la comprobación otra vez, ya (vuelve a mirar las puertas antes de cerrar). */
+    /** «Reintentar» (o «Cerrar ya») del aviso: la comprobación otra vez, ya (vuelve a mirar las puertas antes de cerrar). */
     public static final class Retry extends BroadcastReceiver {
         @Override
         public void onReceive(Context ctx, Intent intent) {
             L.init(ctx);
             NotificationManager nm = ctx.getSystemService(NotificationManager.class);
             if (nm != null) nm.cancel(NOTIF_ID);
-            L.i("cierre al alejarse: «Reintentar» desde el aviso");
+            L.i("cierre al alejarse: cerrar, pedido desde el aviso");
             schedule(ctx, 0, true);
         }
     }

@@ -242,6 +242,14 @@
     <string name="hql_autolock_failed_text">车辆没有确认（%1$s）。可能仍未上锁。</string>
     <string name="hql_autolock_no_answer">无响应</string>
     <string name="hql_autolock_retry">重试</string>
+    <string name="hql_autolock_away_title">仅在我确实走远后</string>
+    <string name="hql_autolock_away_detail">车辆熄火时会关闭蓝牙，所以蓝牙断开并不总代表你已离开。开启后，Qonecta+ 会先用手机的位置确认你已走开（约 40 米）再锁车。如果无法确认（手机留在车内、你就在车旁，或在没有信号的车库里），就不会锁车，而是提醒你，并附「立即锁车」按钮。你的位置不会被保存或发送。</string>
+    <string name="hql_autolock_away_needs">缺少“始终允许”的位置权限。点按此处，或前往 %1$s。</string>
+    <string name="hql_autolock_watch_title">正在等你离开车辆</string>
+    <string name="hql_autolock_watch_text">确认你已走远后就会锁车。如果几分钟后你仍未离开，我会提醒你。</string>
+    <string name="hql_autolock_lock_now">立即锁车</string>
+    <string name="hql_autolock_not_now">这次不用</string>
+    <string name="hql_autolock_near_text">无法确认你已离开，所以没有锁车。你可以在这里锁车。</string>
     <string name="hql_cw_voice_short">语音</string>
     <string name="hql_cw_cd_unlock">车辆已上锁。解锁</string>
     <string name="hql_cw_cd_lock">车辆未上锁。上锁</string>

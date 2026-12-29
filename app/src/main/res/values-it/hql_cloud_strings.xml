@@ -242,6 +242,14 @@
     <string name="hql_autolock_failed_text">L\'auto non l\'ha confermato (%1$s). Potrebbe essere ancora aperta.</string>
     <string name="hql_autolock_no_answer">nessuna risposta</string>
     <string name="hql_autolock_retry">Riprova</string>
+    <string name="hql_autolock_away_title">Solo se mi sono allontanato davvero</string>
+    <string name="hql_autolock_away_detail">L\'auto spegne il Bluetooth quando la spegni, quindi perderlo non vuol dire sempre allontanarsi. Con questa opzione Qonecta+ controlla con la posizione del telefono che ti sei spostato (circa 40 m) prima di chiudere. Se non ne è certo (il telefono è rimasto dentro, sei lì accanto o in un garage senza segnale), non la chiude e ti avvisa, con un pulsante «Chiudi ora». La tua posizione non viene né salvata né inviata.</string>
+    <string name="hql_autolock_away_needs">Manca la posizione sempre consentita. Tocca qui o vai in %1$s.</string>
+    <string name="hql_autolock_watch_title">Aspetto che ti allontani dall\'auto</string>
+    <string name="hql_autolock_watch_text">La chiudo quando vedo che ti sei allontanato. Se tra qualche minuto non ti sei mosso, ti avviso.</string>
+    <string name="hql_autolock_lock_now">Chiudi ora</string>
+    <string name="hql_autolock_not_now">Questa volta no</string>
+    <string name="hql_autolock_near_text">Non mi risulta che ti sia allontanato, quindi non l\'ho chiusa. Se vuoi, chiudila da qui.</string>
     <string name="hql_cw_voice_short">Voce</string>
     <string name="hql_cw_cd_unlock">Auto chiusa. Apri</string>
     <string name="hql_cw_cd_lock">Auto aperta. Chiudi</string>

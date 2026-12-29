@@ -242,6 +242,14 @@
     <string name="hql_autolock_failed_text">El coche no lo ha confirmado (%1$s). Puede seguir abierto.</string>
     <string name="hql_autolock_no_answer">no contesta</string>
     <string name="hql_autolock_retry">Reintentar</string>
+    <string name="hql_autolock_away_title">Solo si me he alejado de verdad</string>
+    <string name="hql_autolock_away_detail">El coche apaga el Bluetooth al quitar el contacto, así que perderlo no siempre es alejarse. Con esto, Qonecta+ comprueba con la ubicación del móvil que te has movido (unos 40 m) antes de cerrar. Si no le consta (el móvil se ha quedado dentro, estás al lado o en un garaje sin señal), no lo cierra y te avisa, con un botón «Cerrar ya». Tu ubicación no se guarda ni se manda.</string>
+    <string name="hql_autolock_away_needs">Falta la ubicación todo el tiempo. Toca aquí o ve a %1$s.</string>
+    <string name="hql_autolock_watch_title">Esperando a que te alejes del coche</string>
+    <string name="hql_autolock_watch_text">Lo cerraré cuando vea que te has alejado. Si en unos minutos no te has movido, te aviso.</string>
+    <string name="hql_autolock_lock_now">Cerrar ya</string>
+    <string name="hql_autolock_not_now">Esta vez no</string>
+    <string name="hql_autolock_near_text">No me consta que te hayas alejado, así que no lo he cerrado. Si quieres, ciérralo desde aquí.</string>
     <string name="hql_cw_voice_short">Voz</string>
     <string name="hql_cw_cd_unlock">Coche cerrado. Abrir</string>
     <string name="hql_cw_cd_lock">Coche abierto. Cerrar</string>

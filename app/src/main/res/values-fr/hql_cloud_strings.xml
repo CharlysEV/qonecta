@@ -242,6 +242,14 @@
     <string name="hql_autolock_failed_text">La voiture ne l\'a pas confirmé (%1$s). Elle est peut-être encore ouverte.</string>
     <string name="hql_autolock_no_answer">pas de réponse</string>
     <string name="hql_autolock_retry">Réessayer</string>
+    <string name="hql_autolock_away_title">Seulement si je me suis vraiment éloigné</string>
+    <string name="hql_autolock_away_detail">La voiture coupe son Bluetooth quand tu l\'éteins : le perdre ne veut donc pas toujours dire que tu es parti. Avec cette option, Qonecta+ vérifie avec la position du téléphone que tu t\'es déplacé (environ 40 m) avant de verrouiller. S\'il n\'en est pas sûr (le téléphone est resté dedans, tu es juste à côté ou dans un garage sans signal), il ne verrouille pas et te prévient, avec un bouton « Verrouiller ». Ta position n\'est ni enregistrée ni envoyée.</string>
+    <string name="hql_autolock_away_needs">Il manque la position en permanence. Touche ici ou va dans %1$s.</string>
+    <string name="hql_autolock_watch_title">J\'attends que tu t\'éloignes de la voiture</string>
+    <string name="hql_autolock_watch_text">Je la verrouillerai quand je verrai que tu t\'es éloigné. Si tu n\'as pas bougé dans quelques minutes, je te préviens.</string>
+    <string name="hql_autolock_lock_now">Verrouiller</string>
+    <string name="hql_autolock_not_now">Pas cette fois</string>
+    <string name="hql_autolock_near_text">Je ne suis pas sûr que tu te sois éloigné, donc je ne l\'ai pas verrouillée. Tu peux le faire d\'ici.</string>
     <string name="hql_cw_voice_short">Voix</string>
     <string name="hql_cw_cd_unlock">Voiture verrouillée. Ouvrir</string>
     <string name="hql_cw_cd_lock">Voiture déverrouillée. Fermer</string>

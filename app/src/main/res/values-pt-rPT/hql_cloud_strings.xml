@@ -242,6 +242,14 @@
     <string name="hql_autolock_failed_text">O carro não o confirmou (%1$s). Pode continuar aberto.</string>
     <string name="hql_autolock_no_answer">sem resposta</string>
     <string name="hql_autolock_retry">Tentar de novo</string>
+    <string name="hql_autolock_away_title">Só se me tiver afastado mesmo</string>
+    <string name="hql_autolock_away_detail">O carro desliga o Bluetooth quando o desligas, por isso perdê-lo nem sempre quer dizer que te afastaste. Com isto, o Qonecta+ confirma pela localização do telemóvel que te deslocaste (uns 40 m) antes de trancar. Se não tiver a certeza (o telemóvel ficou lá dentro, estás ao lado ou numa garagem sem sinal), não o tranca e avisa-te, com um botão «Trancar já». A tua localização não é guardada nem enviada.</string>
+    <string name="hql_autolock_away_needs">Falta a localização sempre. Toca aqui ou vai a %1$s.</string>
+    <string name="hql_autolock_watch_title">À espera que te afastes do carro</string>
+    <string name="hql_autolock_watch_text">Tranco-o quando vir que te afastaste. Se daqui a uns minutos não te tiveres mexido, aviso-te.</string>
+    <string name="hql_autolock_lock_now">Trancar já</string>
+    <string name="hql_autolock_not_now">Desta vez não</string>
+    <string name="hql_autolock_near_text">Não consegui confirmar que te afastaste, por isso não o tranquei. Se quiseres, tranca-o daqui.</string>
     <string name="hql_cw_voice_short">Voz</string>
     <string name="hql_cw_cd_unlock">Carro trancado. Abrir</string>
     <string name="hql_cw_cd_lock">Carro destrancado. Trancar</string>

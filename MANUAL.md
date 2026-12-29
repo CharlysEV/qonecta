@@ -1020,6 +1020,14 @@ de «Batería caliente para el cargador» si los activas, y solo cierra). Va por
 es el aviso de que no ha podido comprobarlo) y el móvil, red. Una sola vez por alejamiento, con una lectura del tope
 diario (dos si hay que comprobar el cierre).
 
+Perder el Bluetooth no siempre es alejarse: el T03 lo apaga al quitar el contacto, así que el minuto cuenta aunque sigas
+al lado del coche o el móvil se haya quedado dentro. Para eso está **«Solo si me he alejado de verdad»**, debajo del
+interruptor (apagado de serie; necesita la ubicación «Permitir todo el tiempo»): Qonecta+ compara las posiciones del
+propio móvil y solo cierra cuando te has movido unos 40 metros. Mientras lo mira (8 minutos como mucho) hay un aviso con
+**«Cerrar ya»** y **«Esta vez no»**. Si no le consta que te hayas alejado (el móvil se ha quedado dentro, estás en casa con
+el coche en la puerta o en un garaje sin señal), no lo cierra: avisa «El coche sigue abierto», con «Cerrar ya». Tu ubicación
+no se guarda ni se manda. Ojo: no sabe dónde están las llaves; si te alejas con el móvil y ellas se quedan dentro, cierra.
+
 **Carga barata** (en pruebas, opcional y apagada de serie; en ⚙ › «Carga barata»). Al enchufar el coche **en casa**,
 Qonecta+ elige el tramo seguido más barato antes de tu hora de salida y programa la ventana de carga del coche por la
 nube de Leapmotor.

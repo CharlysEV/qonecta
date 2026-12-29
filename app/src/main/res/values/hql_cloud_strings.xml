@@ -242,6 +242,14 @@
     <string name="hql_autolock_failed_text">The car didn\'t confirm it (%1$s). It may still be unlocked.</string>
     <string name="hql_autolock_no_answer">no answer</string>
     <string name="hql_autolock_retry">Try again</string>
+    <string name="hql_autolock_away_title">Only if I\'ve really walked away</string>
+    <string name="hql_autolock_away_detail">The car turns its Bluetooth off when you switch it off, so losing it doesn\'t always mean you\'ve left. With this on, Qonecta+ uses the phone\'s location to check that you\'ve moved (about 40 m) before locking. If it can\'t tell (the phone stayed inside, you\'re right next to the car or in a garage with no signal), it doesn\'t lock and lets you know, with a “Lock now” button. Your location is never saved or sent.</string>
+    <string name="hql_autolock_away_needs">Location all the time is missing. Tap here, or go to %1$s.</string>
+    <string name="hql_autolock_watch_title">Waiting for you to walk away from the car</string>
+    <string name="hql_autolock_watch_text">I\'ll lock it once I see you\'ve walked away. If you haven\'t moved in a few minutes, I\'ll let you know.</string>
+    <string name="hql_autolock_lock_now">Lock now</string>
+    <string name="hql_autolock_not_now">Not this time</string>
+    <string name="hql_autolock_near_text">I can\'t tell that you\'ve walked away, so I haven\'t locked it. You can lock it from here.</string>
     <string name="hql_cw_voice_short">Voice</string>
     <string name="hql_cw_cd_unlock">Car locked. Unlock</string>
     <string name="hql_cw_cd_lock">Car unlocked. Lock</string>

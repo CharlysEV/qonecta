@@ -49,6 +49,7 @@ class AutoLockTest {
         val got = mutableListOf<String>()
         override fun locked() { got += "locked" }
         override fun stillOpen(open: List<Int>) { got += "open:$open" }
+        override fun notAway() { got += "notAway" }
         override fun unknown() { got += "unknown" }
         override fun lockFailed(why: String) { got += "failed" }
     }

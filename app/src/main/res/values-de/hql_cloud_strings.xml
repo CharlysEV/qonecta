@@ -242,6 +242,14 @@
     <string name="hql_autolock_failed_text">Das Auto hat es nicht bestätigt (%1$s). Es ist vielleicht noch offen.</string>
     <string name="hql_autolock_no_answer">keine Antwort</string>
     <string name="hql_autolock_retry">Erneut versuchen</string>
+    <string name="hql_autolock_away_title">Nur wenn ich wirklich weggegangen bin</string>
+    <string name="hql_autolock_away_detail">Das Auto schaltet sein Bluetooth beim Ausschalten ab, deshalb heißt ein verlorenes Bluetooth nicht immer, dass du weg bist. Hiermit prüft Qonecta+ vor dem Verriegeln über den Standort des Handys, ob du dich bewegt hast (etwa 40 m). Ist das nicht sicher (das Handy liegt noch im Auto, du stehst daneben oder in einer Garage ohne Signal), verriegelt es nicht und sagt dir Bescheid, mit der Taste „Jetzt verriegeln“. Dein Standort wird weder gespeichert noch gesendet.</string>
+    <string name="hql_autolock_away_needs">Der Standort „Immer zulassen“ fehlt. Tippe hier oder geh zu %1$s.</string>
+    <string name="hql_autolock_watch_title">Warte, bis du dich vom Auto entfernst</string>
+    <string name="hql_autolock_watch_text">Ich verriegle es, sobald du weggegangen bist. Hast du dich in ein paar Minuten nicht bewegt, sage ich dir Bescheid.</string>
+    <string name="hql_autolock_lock_now">Jetzt verriegeln</string>
+    <string name="hql_autolock_not_now">Diesmal nicht</string>
+    <string name="hql_autolock_near_text">Ich kann nicht erkennen, dass du weggegangen bist, deshalb habe ich es nicht verriegelt. Du kannst es hier verriegeln.</string>
     <string name="hql_cw_voice_short">Sprache</string>
     <string name="hql_cw_cd_unlock">Auto verriegelt. Entriegeln</string>
     <string name="hql_cw_cd_lock">Auto entriegelt. Verriegeln</string>

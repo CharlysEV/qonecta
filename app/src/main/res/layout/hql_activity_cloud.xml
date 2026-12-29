@@ -487,6 +487,22 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="@string/hql_autolock_detail" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/hql_cloud_autolock_away"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:minHeight="48dp"
+                        android:text="@string/hql_autolock_away_title" />
+
+                    <TextView
+                        android:id="@+id/hql_cloud_autolock_away_detail"
+                        style="@style/HQL.Text.RowDetail"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/hql_autolock_away_detail" />
                 </LinearLayout>
 
                 <!-- Prueba -->

@@ -242,6 +242,14 @@
     <string name="hql_autolock_failed_text">De auto heeft het niet bevestigd (%1$s). Hij staat misschien nog open.</string>
     <string name="hql_autolock_no_answer">geen antwoord</string>
     <string name="hql_autolock_retry">Opnieuw proberen</string>
+    <string name="hql_autolock_away_title">Alleen als ik echt ben weggelopen</string>
+    <string name="hql_autolock_away_detail">De auto zet zijn Bluetooth uit als je hem uitzet, dus die kwijtraken betekent niet altijd dat je weg bent. Hiermee controleert Qonecta+ via de locatie van de telefoon of je bent verplaatst (ongeveer 40 m) voordat hij vergrendelt. Is dat niet zeker (de telefoon ligt nog in de auto, je staat ernaast of in een garage zonder signaal), dan vergrendelt hij niet en laat hij het je weten, met een knop „Nu vergrendelen”. Je locatie wordt niet bewaard of verstuurd.</string>
+    <string name="hql_autolock_away_needs">Locatie ‘Altijd toestaan’ ontbreekt. Tik hier of ga naar %1$s.</string>
+    <string name="hql_autolock_watch_title">Wachten tot je van de auto wegloopt</string>
+    <string name="hql_autolock_watch_text">Ik vergrendel hem zodra ik zie dat je bent weggelopen. Ben je na een paar minuten nog niet weg, dan laat ik het je weten.</string>
+    <string name="hql_autolock_lock_now">Nu vergrendelen</string>
+    <string name="hql_autolock_not_now">Deze keer niet</string>
+    <string name="hql_autolock_near_text">Ik kan niet zien dat je bent weggelopen, dus ik heb hem niet vergrendeld. Je kunt hem hier vergrendelen.</string>
     <string name="hql_cw_voice_short">Stem</string>
     <string name="hql_cw_cd_unlock">Auto vergrendeld. Openen</string>
     <string name="hql_cw_cd_lock">Auto ontgrendeld. Vergrendelen</string>

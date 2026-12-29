@@ -1034,6 +1034,15 @@ di «Batteria calda per il caricatore» se li attivi, e chiude soltanto). Passa 
 quasi sempre l'avviso che non ha potuto controllarla) e il telefono una connessione. Una sola volta per allontanamento,
 con una lettura del limite giornaliero (due se deve verificare la chiusura).
 
+Perdere il Bluetooth non vuol dire sempre allontanarsi: la T03 lo spegne quando spegni l'auto, quindi il minuto conta anche
+se sei ancora lì accanto o se il telefono è rimasto dentro. Per questo c'è **«Solo se mi sono allontanato davvero»**, sotto
+l'interruttore (spento di serie; serve la posizione «Consenti sempre»): Qonecta+ confronta le posizioni del telefono
+stesso e chiude solo quando ti sei spostato di circa 40 metri. Mentre controlla (8 minuti al massimo) c'è un avviso con
+**«Chiudi ora»** e **«Questa volta no»**. Se non gli risulta che ti sia allontanato (il telefono è rimasto dentro, sei a casa
+con l'auto davanti alla porta o in un garage senza segnale), non la chiude: avvisa «L'auto è ancora aperta», con «Chiudi
+ora». La tua posizione non viene né salvata né inviata. Attenzione: non sa dove sono le chiavi; se ti allontani con il
+telefono e loro restano dentro, chiude.
+
 **Ricarica economica** (in prova, facoltativa e spenta di serie; in ⚙ › «Ricarica economica»). Quando colleghi l'auto
 **a casa**, Qonecta+ sceglie il periodo continuo più economico prima dell'ora di partenza e imposta la finestra di
 ricarica dell'auto tramite il cloud Leapmotor.

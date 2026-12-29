@@ -810,6 +810,12 @@
             android:name="com.headqlink.link.AutoLockJob$Retry"
             android:exported="false" />
 
+        <!-- headqlink: «Solo si me he alejado de verdad»: mira si el móvil se mueve tras perder el Bluetooth del coche. -->
+        <service
+            android:name="com.headqlink.link.AutoLockWatch"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+
         <service
             android:name="com.headqlink.link.LinkService"
             android:exported="false"
