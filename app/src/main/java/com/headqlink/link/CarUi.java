@@ -1402,6 +1402,7 @@ final class CarUi {
             main.removeCallbacks(alertExpire);
             main.removeCallbacks(alertSeenTask);
             main.removeCallbacks(guessExpire);
+            main.removeCallbacks(twoKTick);
             main.removeCallbacks(hideCableHint);
             main.removeCallbacks(hudTick);
             // 20-10: el ping del juego seguía vivo en la interfaz vieja y, en la sesión siguiente, al ver otra conexión
@@ -2318,6 +2319,60 @@ final class CarUi {
         renderAlert();
     }
 
+    /**
+     * «¿Se ve bien la imagen 2K?» (TwoK): con «Sí» se queda; con «No» o sin tocar nada en TwoK.CONFIRM_MS, vuelve la
+     * normal. Con la cuenta atrás en el botón: si la imagen no se ve, no hay que hacer nada.
+     */
+    void askTwoK() {
+        main.post(() -> {
+            if (guessCard == null) return;
+            guessKind = "imagen 2K";
+            twoKLeft = (int) (TwoK.CONFIRM_MS / 1000);
+            guessReplay = this::drawTwoK;
+            drawTwoK();
+            main.removeCallbacks(guessExpire);
+            main.removeCallbacks(twoKTick);
+            main.postDelayed(twoKTick, 1000);
+        });
+    }
+
+    private int twoKLeft;
+    private TextView twoKNo;
+
+    private void drawTwoK() {
+        guessBtns.removeAllViews();
+        guessCard.setBackground(CarStyle.round(CarTheme.alertBg(true), 24));
+        guessTitle.setTextColor(CarKit.GREEN);
+        guessTitle.setText(Str.get(R.string.hql_twok_ask_title));
+        guessText.setText(Str.get(R.string.hql_twok_ask_text));
+        guessPill(Str.get(R.string.hql_twok_yes), true, () -> {
+            main.removeCallbacks(twoKTick);
+            TwoK.confirm(ctx);
+            clearGuess();
+        });
+        twoKNo = guessPill(Str.get(R.string.hql_twok_no, twoKLeft), false, this::twoKBack);
+        guessPending = true;
+        renderAlert();
+    }
+
+    private void twoKBack() {
+        main.removeCallbacks(twoKTick);
+        clearGuess();
+        TwoK.revert(ctx, twoKLeft > 0 ? "no se ve bien" : "sin respuesta en el coche");
+    }
+
+    private final Runnable twoKTick = new Runnable() {
+        @Override
+        public void run() {
+            if (--twoKLeft <= 0) {
+                twoKBack();
+                return;
+            }
+            if (twoKNo != null) twoKNo.setText(Str.get(R.string.hql_twok_no, twoKLeft));
+            main.postDelayed(this, 1000);
+        }
+    };
+
     private void clearGuess() {
         guessPending = false;
         guessReplay = null;
@@ -2575,9 +2630,9 @@ final class CarUi {
         L.i(b.toString());
     }
 
-    /** Puro: «720p · 30 fps · 38 °C» (la resolución por el ancho del vídeo: más de 1280, 1080p). */
+    /** Puro: «720p · 30 fps · 38 °C» (la resolución por el ancho del vídeo: más de 1280, 1080p; más de 1920, 2K). */
     static String videoInfoLine(int videoW, int fps, double tempC) {
-        String res = videoW > 1280 ? "1080p" : "720p";
+        String res = TwoK.is(videoW) ? "2K" : videoW > 1280 ? "1080p" : "720p";
         String line = res + " · " + fps + " fps";
         if (!Double.isNaN(tempC)) line += " · " + Math.round(tempC) + " °C";
         return line;

@@ -785,6 +785,16 @@ Se sei connesso, salvando un altro profilo l'auto e Android Auto si riconnettono
   30 fps (sezione 6). Se sei connesso, salvando l'auto e Android Auto si riconnettono da soli; altrimenti vale per la
   sessione successiva.
 
+**«Immagine 2K (sperimentale)».** Solo in Auto esteso e su schermi da 14,6 pollici (C10, B10). L'auto chiede l'immagine larga
+1920 pixel e la allarga ai 2560 del suo schermo: per questo si vede un po' sfocata. Così gliela mandiamo già a 2560. È spenta
+di serie. La prima volta l'auto chiede «L'immagine 2K si vede bene?»:
+
+- Se è nitida e fluida, tocca «Sì, lasciala».
+- Se non tocchi nulla per 25 secondi (per esempio perché lo schermo resta nero), torna da sola quella di sempre.
+
+Provala ad auto ferma e meglio via cavo: il telefono si scalda di più e, se si scalda troppo, scende da solo a 720p. Con i
+profili a 720p non ha effetto. Sulla T03 non c'è: il suo schermo è largo 1024 pixel.
+
 **Altre opzioni di «Impostazioni immagine»:**
 
 - «Nascondi il pannello laterale dopo qualche secondo (Auto esteso)»: attiva di default.

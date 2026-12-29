@@ -761,6 +761,16 @@ If you're connected, saving another profile makes the car and Android Auto recon
   by itself (section 6). If you're connected, saving makes the car and Android Auto reconnect by themselves; otherwise
   it applies to the next session.
 
+**"2K picture (experimental)".** Only in Auto extended and on 14.6-inch screens (C10, B10). The car asks for a picture 1920
+pixels wide and stretches it to the 2560 of its screen, which is why it looks a bit soft. With this on, we already send it at
+2560. It is off by default. The first time, the car asks "Does the 2K picture look right?":
+
+- If it is sharp and smooth, tap "Yes, keep it".
+- If you don't touch anything for 25 seconds (for example, because the screen stays black), the usual one comes back.
+
+Try it with the car parked, preferably over the cable: the phone runs hotter, and if it gets too hot it drops to 720p on its
+own. It has no effect with the 720p profiles. It is not available on the T03: its screen is 1024 pixels wide.
+
 **Other "Picture settings" options:**
 
 - "Hide the side panel after a few seconds (Auto extended)": on by default.

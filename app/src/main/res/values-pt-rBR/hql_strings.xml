@@ -132,6 +132,15 @@
     <string name="hql_fluidity_30">30 fps · menos calor (60 nos emuladores)</string>
     <string name="hql_fluidity_60">60 fps · fluidez máxima</string>
     <string name="hql_fluidity_help">Só com os perfis “Carro” e “Automático”. A 60 fps o carro recebe 8-12 Mbit/s como com o app original e o celular esquenta mais: se chegar ao estado térmico moderado, baixa sozinho para 30 fps.</string>
+    <string name="hql_twok">Imagem 2K (experimental)</string>
+    <string name="hql_twok_help">Para telas de 14,6 polegadas (C10, B10): o carro recebe mais resolução e a imagem fica mais nítida. O celular esquenta mais; melhor por cabo. Ao reconectar, o carro pergunta se a imagem está boa: sem resposta em 25 segundos, a imagem de sempre volta sozinha. Teste com o carro parado.</string>
+    <string name="hql_twok_unsupported">Este celular não dá conta da imagem 2K.</string>
+    <string name="hql_twok_profile">O perfil de imagem escolhido roda a 720p. Para o 2K, escolha “Carro” ou “Máximo (cabo)”.</string>
+    <string name="hql_twok_ask_title">A imagem 2K está boa?</string>
+    <string name="hql_twok_ask_text">Se estiver nítida e fluida, deixe assim. Se não tocar em nada, a de sempre volta.</string>
+    <string name="hql_twok_yes">Sim, deixar</string>
+    <string name="hql_twok_no">Voltar à normal (%1$d)</string>
+    <string name="hql_twok_back">Voltando à imagem normal…</string>
     <string name="hql_follows_recommended">Segue o recomendado: %1$s</string>
     <string name="hql_found_connecting">Encontrado, conectando…</string>
     <string name="hql_gallery_no_photos">Não há fotos no celular.</string>

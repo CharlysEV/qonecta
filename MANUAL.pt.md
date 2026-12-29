@@ -784,6 +784,16 @@ Se estiver ligado, ao guardar outro perfil o carro e o Android Auto voltam a lig
   30 fps (secção 6). Se estiver ligado, ao guardar o carro e o Android Auto voltam a ligar-se sozinhos; se não, vale
   para a próxima sessão.
 
+**«Imagem 2K (experimental)».** Só no Auto estendido e em ecrãs de 14,6 polegadas (C10, B10). O carro pede a imagem com 1920
+de largura e estica-a para os 2560 do seu ecrã, por isso vê-se um pouco desfocada. Com isto enviamo-la já a 2560. Vem
+desligada. Na primeira vez, o carro pergunta «A imagem 2K vê-se bem?»:
+
+- Se estiver nítida e fluida, toque em «Sim, deixar».
+- Se não tocar em nada durante 25 segundos (por exemplo, porque o ecrã fica preto), volta sozinha a de sempre.
+
+Experimente com o carro parado e de preferência por cabo: o telemóvel aquece mais e, se aquecer muito, desce sozinho para
+720p. Não conta com os perfis a 720p. No T03 não existe: o ecrã tem 1024 de largura.
+
 **Outras opções de «Definições de imagem»:**
 
 - «Ocultar o painel lateral após alguns segundos (Auto estendido)»: ativada por predefinição.

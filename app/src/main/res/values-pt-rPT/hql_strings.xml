@@ -132,6 +132,15 @@
     <string name="hql_fluidity_30">30 fps · menos calor (60 nos emuladores)</string>
     <string name="hql_fluidity_60">60 fps · fluidez máxima</string>
     <string name="hql_fluidity_help">Só com os perfis «Carro» e «Automático». A 60 fps o carro recebe 8-12 Mbit/s como com a app original e o telemóvel aquece mais: se chegar ao estado térmico moderado, desce sozinho para 30 fps.</string>
+    <string name="hql_twok">Imagem 2K (experimental)</string>
+    <string name="hql_twok_help">Para ecrãs de 14,6 polegadas (C10, B10): o carro recebe mais resolução e vê-se mais nítido. O telemóvel aquece mais; melhor por cabo. Ao voltar a ligar, o carro pergunta se se vê bem: sem resposta em 25 segundos, volta sozinha a imagem de sempre. Experimenta com o carro parado.</string>
+    <string name="hql_twok_unsupported">Este telemóvel não consegue com a imagem 2K.</string>
+    <string name="hql_twok_profile">O perfil de imagem escolhido vai a 720p. Para o 2K, escolhe «Carro» ou «Máximo (cabo)».</string>
+    <string name="hql_twok_ask_title">A imagem 2K vê-se bem?</string>
+    <string name="hql_twok_ask_text">Se estiver nítida e fluida, deixa-a ficar. Se não tocares em nada, volta a de sempre.</string>
+    <string name="hql_twok_yes">Sim, deixar</string>
+    <string name="hql_twok_no">Voltar à normal (%1$d)</string>
+    <string name="hql_twok_back">A voltar à imagem normal…</string>
     <string name="hql_follows_recommended">Segue o recomendado: %1$s</string>
     <string name="hql_found_connecting">Encontrado, a ligar…</string>
     <string name="hql_gallery_no_photos">Não há fotos no telemóvel.</string>

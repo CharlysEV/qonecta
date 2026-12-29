@@ -254,7 +254,7 @@ final class VideoHub {
                     // El codificador no arranca: el escalón siguiente, si queda, y otra vez (cada vuelta baja uno).
                     VideoPlan next = stepDown(plan, e.wanted, e.params, String.valueOf(e.getCause()), 0, 0)
                             ? VideoPlan.compute(cfg, car) : null;
-                    if (next == null || next.encStep <= plan.encStep) {
+                    if (next == null || (next.encStep <= plan.encStep && next.videoW >= plan.videoW)) {
                         L.e("no se pudo arrancar el vídeo (" + plan + ")", e);
                         lastVerdict = "ERROR";
                         return;
@@ -314,6 +314,11 @@ final class VideoHub {
         if (w == null || plan.encKey.isEmpty()) {
             L.w("codificador: falló (" + why + ") sin datos para bajar de escalón");
             return false;
+        }
+        if (TwoK.is(plan.videoW) && EncoderFallback.early(frames, ageMs)) {
+            // Con «Imagen 2K», lo primero que sobra es el 2K: sin recordar ningún escalón para la normal.
+            TwoK.off(cfg, "el codificador no puede: " + why);
+            return true;
         }
         int next = EncoderFallback.afterFailure(plan.encStep, w, frames, ageMs);
         String line = EncoderFallback.failLine(plan.encKey, plan.encStep, params, why, frames, ageMs, next);

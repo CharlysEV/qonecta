@@ -833,6 +833,16 @@ von selbst neu.
   30 fps zurück (Abschnitt 6). Wenn du verbunden bist, verbinden sich Fahrzeug und Android Auto beim Speichern von selbst
   neu; sonst gilt es ab der nächsten Sitzung.
 
+**„2K-Bild (experimentell)“.** Nur in Auto erweitert und auf 14,6-Zoll-Bildschirmen (C10, B10). Das Auto fordert ein 1920
+Pixel breites Bild an und streckt es auf die 2560 seines Bildschirms; deshalb wirkt es etwas unscharf. Hiermit senden wir es
+gleich mit 2560. Ab Werk aus. Beim ersten Mal fragt das Auto „Sieht das 2K-Bild gut aus?“:
+
+- Ist es scharf und flüssig, tippe auf „Ja, behalten“.
+- Tippst du 25 Sekunden lang nichts an (zum Beispiel, weil der Bildschirm schwarz bleibt), kommt das gewohnte zurück.
+
+Probiere es im Stand und am besten per Kabel: Das Handy wird wärmer, und wenn es zu heiß wird, geht es von selbst auf 720p
+zurück. Mit den 720p-Profilen hat es keine Wirkung. Beim T03 gibt es das nicht: Sein Bildschirm ist 1024 Pixel breit.
+
 **Weitere Optionen in „Bildeinstellungen“:**
 
 - „Seitenleiste nach ein paar Sekunden ausblenden (Auto erweitert)“: standardmäßig an.

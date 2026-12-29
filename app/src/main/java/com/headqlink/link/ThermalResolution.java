@@ -45,16 +45,25 @@ final class ThermalResolution {
             cfg.setResCurrent("");
         }
         ResolutionMemory.Decision d = ResolutionMemory.start(hist, ThermalGuard.status());
-        high = d.high;
-        tripStartedHigh = d.high;
-        ladder = new ResolutionLadder(d.high);
+        boolean twoK = TwoK.active(cfg);
+        high = d.high || twoK;
+        tripStartedHigh = high;
+        ladder = new ResolutionLadder(high);
         deferred = 0;
         deferredWhy = null;
         tripStartMs = android.os.SystemClock.elapsedRealtime();
         tripMax = Math.max(0, ThermalGuard.status());
         lastSavedMs = 0;
         lastSavedMax = -1;
-        if (applies(cfg.videoProfile())) L.i("resolución: el viaje empieza a " + (d.high ? "1080p" : "720p") + " (" + d.why + ")");
+        if (applies(cfg.videoProfile())) L.i("resolución: el viaje empieza a " + (twoK ? "2K, elegida a mano" : (d.high ? "1080p" : "720p") + " (" + d.why + ")"));
+    }
+
+    /** «Imagen 2K» recién encendida: se sube ya a la resolución completa; el calor la sigue bajando. */
+    static synchronized void startHigh() {
+        if (high) return;
+        high = true;
+        tripStartedHigh = true;
+        ladder = new ResolutionLadder(true);
     }
 
     /** Apunta el viaje en curso (cada minuto o si se calienta más): si el servicio muere, el siguiente lo encuentra. */

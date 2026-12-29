@@ -226,7 +226,7 @@ final class AaPassthroughSource implements VideoSource {
         touchMulti(1, new Proto.Finger[]{u});
     }
 
-    /** Escala de la pantalla del coche al vídeo (1 a resolución completa, 2/3 a 720p). */
+    /** Escala de la pantalla del coche al vídeo (1 a resolución completa, 2/3 a 720p, 4/3 con «Imagen 2K»). */
     private float scale() {
         return videoW / (float) carW;
     }
@@ -542,7 +542,8 @@ final class AaPassthroughSource implements VideoSource {
         // Resolución de AA según el perfil: 720p o 1080p (el lienzo es el tamaño del vídeo, así AA
         // pone su interfaz en la franja que enviamos). Con AA ya conectado, se aplica al reconectarlo.
         boolean hd720 = videoW <= 1280;
-        int resId = hd720 ? Settings.Resolution._1280x720.getId() : Settings.Resolution._1920x1080.getId();
+        int resId = (hd720 ? Settings.Resolution._1280x720 : TwoK.is(videoW) ? Settings.Resolution._2560x1440
+                : Settings.Resolution._1920x1080).getId();
         if (settings.getResolutionId() != resId) {
             settings.setResolutionId(resId);
             if (!comm().isConnected()) HeadUnitScreenConfig.INSTANCE.unlockResolution();
@@ -554,7 +555,7 @@ final class AaPassthroughSource implements VideoSource {
         int baseDpi = AaSize.dpi(acfg.aaDpiManual(), carW, acfg.aaSizePercent());
         int effDpi = Math.max(80, Math.round(baseDpi * scale()));
         HeadUnitScreenConfig.setExternalDpi(effDpi);
-        L.i("AA: pantalla del coche " + carW + "x" + carH + " · vídeo " + videoW + "x" + videoH + " (" + (hd720 ? "720p" : "1080p")
+        L.i("AA: pantalla del coche " + carW + "x" + carH + " · vídeo " + videoW + "x" + videoH + " (" + (hd720 ? "720p" : TwoK.is(videoW) ? "1440p" : "1080p")
                 + ") dpi=" + effDpi + " (modo CONTAIN + recorte SPS), Android Auto a " + aaFps() + " fps (vídeo hasta " + targetFps + ")");
     }
 
@@ -708,6 +709,7 @@ final class AaPassthroughSource implements VideoSource {
         HeadUnitScreenConfig sc = HeadUnitScreenConfig.INSTANCE;
         int nw = sc.getNegotiatedWidth();
         int nh = sc.getNegotiatedHeight();
+        TwoK.onStart(ctx, videoW, videoH);
         L.i("AA: modo último frame · AA " + nw + "x" + nh + " -> encoder " + width + "x" + height + " · " + info
                 + (fixedRate ? " · cadencia fija " + fps + " fps" : ""));
         VideoTap.setHeadless(true);
@@ -751,7 +753,10 @@ final class AaPassthroughSource implements VideoSource {
         relay.setBackgroundColor(CarTheme.panelColor(pcfg.panelColor()));
         relay.setOnFirstAaFrame(() -> {
             CarUi ui = carUi;
-            if (ui != null) ui.onAaReady();
+            if (ui != null) {
+                ui.onAaReady();
+                if (TwoK.asking(ctx, videoW)) ui.askTwoK();
+            }
             SplashUi sp = splashUi;
             if (sp != null) {
                 sp.stop();

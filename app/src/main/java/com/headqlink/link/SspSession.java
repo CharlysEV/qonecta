@@ -652,7 +652,7 @@ final class SspSession {
         int[] dims = cfg.videoSize(cw, ch, aw, ah);
         if (Config.isAa(cfg.mode()) && cfg.getInt(Config.WIDTH) <= 0) {
             // Android Auto: el tamaño lo decide el perfil (completo o 720p con la proporción del coche).
-            dims = cfg.videoProfile().videoSize(cw > 0 ? cw : 1920, ch > 0 ? ch : 882);
+            dims = cfg.aaVideoSize(cw > 0 ? cw : 1920, ch > 0 ? ch : 882);
         }
         videoW = dims[0];
         videoH = dims[1];

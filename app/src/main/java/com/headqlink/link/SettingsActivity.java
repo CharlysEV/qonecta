@@ -66,6 +66,7 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
     private int beforeFps;
     private int aaSizeBefore;
     private int uiScaleBefore;
+    private boolean twoKBefore;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -202,6 +203,11 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
         row(Str.get(R.string.hql_picture_profile), this::profileSummary).setOnClickListener(v -> pickProfile());
         row(Str.get(R.string.hql_fluidity), () -> Str.get(cfg.fluidity() == VideoProfile.FLUID_60 ? R.string.hql_fluidity_60 : R.string.hql_fluidity_30))
                 .setOnClickListener(v -> pickFluidity());
+        // Experimental (TwoK): en el T03 no está, su pantalla no da más; la pregunta del coche va en Auto extendido.
+        if (!CarSpec.current().isT03()) {
+            switchRow(Str.get(R.string.hql_twok), () -> Str.get(extended() ? R.string.hql_twok_help : R.string.hql_aj_ext_only),
+                    () -> TwoK.active(cfg), this::setTwoK);
+        }
         row(Str.get(R.string.hql_thermal_mode), () -> thermalLabel(cfg.thermalMode())).setOnClickListener(v -> pickThermal());
         switchRow(Str.get(R.string.hql_video_hud), () -> Str.get(R.string.hql_video_hud_note), cfg::videoHud, on -> {
             cfg.putBool(Config.VIDEO_HUD, on);
@@ -750,6 +756,18 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
         });
     }
 
+    private void setTwoK(boolean on) {
+        String why = !on ? null : extended() ? TwoK.whyNot(cfg) : Str.get(R.string.hql_aj_ext_only);
+        if (why != null) {
+            android.widget.Toast.makeText(this, why, android.widget.Toast.LENGTH_LONG).show();
+            refreshAll();
+            return;
+        }
+        TwoK.set(cfg, on);
+        needsReconnect();
+        refreshAll();
+    }
+
     /** «Tema» de la pantalla del coche: Automático, Siempre claro o Siempre oscuro; se aplica en el acto. */
     private void pickTheme() {
         CharSequence[] items = {themeLabel(0), themeLabel(1), themeLabel(2)};
@@ -937,6 +955,7 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
         beforeFps = p.fps;
         aaSizeBefore = cfg.aaSizePercent();
         uiScaleBefore = cfg.uiScalePercent();
+        twoKBefore = TwoK.active(cfg);
     }
 
     /** Un cambio que solo vale al reconectar: con el enlace en marcha, la barra para aplicarlo ya. */
@@ -956,7 +975,7 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
     private void applyNow() {
         VideoProfile after = cfg.videoProfile();
         boolean renegotiate = SettingsRows.renegotiate(beforeId, beforeFps, after.id, after.fps,
-                aaSizeBefore != cfg.aaSizePercent(), extended() && uiScaleBefore != cfg.uiScalePercent());
+                aaSizeBefore != cfg.aaSizePercent() || twoKBefore != TwoK.active(cfg), extended() && uiScaleBefore != cfg.uiScalePercent());
         pending = false;
         snapshot();
         updateBar();

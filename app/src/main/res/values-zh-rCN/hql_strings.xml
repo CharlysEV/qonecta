@@ -132,6 +132,15 @@
     <string name="hql_fluidity_30">30 fps · 发热更少（模拟器中为 60）</string>
     <string name="hql_fluidity_60">60 fps · 最流畅</string>
     <string name="hql_fluidity_help">仅适用于“车辆”和“自动”方案。60 fps 时，车辆接收 8–12 Mbit/s，与原厂应用相同，手机会更热：达到“中等”发热状态时，会自动降到 30 fps。</string>
+    <string name="hql_twok">2K 画面（实验性）</string>
+    <string name="hql_twok_help">适用于 14.6 英寸屏幕（C10、B10）：车辆接收更高分辨率，画面更清晰。手机会更热，建议使用数据线。重新连接后，车辆会询问画面是否正常：25 秒内没有回应，会自动恢复原来的画面。请在停车时尝试。</string>
+    <string name="hql_twok_unsupported">此手机无法支持 2K 画面。</string>
+    <string name="hql_twok_profile">所选的画面方案为 720p。如需 2K，请选择“车辆”或“最高（数据线）”。</string>
+    <string name="hql_twok_ask_title">2K 画面显示正常吗？</string>
+    <string name="hql_twok_ask_text">如果画面清晰流畅，请保留。如果不操作，将恢复原来的画面。</string>
+    <string name="hql_twok_yes">是，保留</string>
+    <string name="hql_twok_no">恢复正常画面（%1$d）</string>
+    <string name="hql_twok_back">正在恢复正常画面…</string>
     <string name="hql_follows_recommended">跟随推荐值：%1$s</string>
     <string name="hql_found_connecting">已找到，正在连接…</string>
     <string name="hql_gallery_no_photos">手机上没有照片。</string>

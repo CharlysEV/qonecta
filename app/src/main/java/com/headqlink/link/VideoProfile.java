@@ -350,7 +350,7 @@ final class VideoProfile {
     }
 
     /** ¿Hay un códec AVC por hardware que declare poder con w x h a fps? */
-    private static boolean hwSupports(boolean encoder, int w, int h, int fps) {
+    static boolean hwSupports(boolean encoder, int w, int h, int fps) {
         try {
             for (MediaCodecInfo info : new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos()) {
                 if (info.isEncoder() != encoder) continue;

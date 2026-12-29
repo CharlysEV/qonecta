@@ -777,6 +777,16 @@ Si estás conectado, al guardar otro perfil el coche y Android Auto se reconecta
   (sección 6). Si estás conectado, al guardar el coche y Android Auto se reconectan solos; si no, vale para la próxima
   sesión.
 
+**«Imagen 2K (experimental)».** Solo en Auto extendido y en pantallas de 14,6 pulgadas (C10, B10). El coche pide la imagen
+a 1920 de ancho y la estira a los 2560 de su pantalla, por eso se ve algo borrosa. Con esto se la mandamos ya a 2560. Viene
+apagada. La primera vez, el coche pregunta «¿Se ve bien la imagen 2K?»:
+
+- Si la ves nítida y sin cortes, pulsa «Sí, dejarla».
+- Si no tocas nada en 25 segundos (por ejemplo, porque se queda en negro), vuelve sola la de siempre.
+
+Pruébala con el coche parado y mejor por cable: el móvil se calienta más, y si se calienta mucho baja sola a 720p. No cuenta
+con los perfiles que van a 720p. En el T03 no está: su pantalla es de 1024 de ancho y no da más.
+
 **Otras opciones de «Ajustes de imagen»:**
 
 - «Ocultar el panel lateral tras unos segundos (Auto extendido)»: activada por defecto.

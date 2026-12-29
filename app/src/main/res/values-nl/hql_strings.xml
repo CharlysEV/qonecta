@@ -132,6 +132,15 @@
     <string name="hql_fluidity_30">30 fps · minder warmte (60 in de emulators)</string>
     <string name="hql_fluidity_60">60 fps · maximaal vloeiend</string>
     <string name="hql_fluidity_help">Alleen met de profielen ‘Volgens de auto’ en ‘Automatisch’. Op 60 fps krijgt de auto 8–12 Mbit/s, zoals met de originele app, en wordt de telefoon warmer: bereikt die de warmtestatus ‘matig’, dan zakt hij vanzelf naar 30 fps.</string>
+    <string name="hql_twok">2K-beeld (experimenteel)</string>
+    <string name="hql_twok_help">Voor schermen van 14,6 inch (C10, B10): de auto krijgt een hogere resolutie en het beeld is scherper. De telefoon wordt warmer; liefst via de kabel. Na het opnieuw verbinden vraagt de auto of het er goed uitziet: zonder antwoord binnen 25 seconden komt het gewone beeld vanzelf terug. Probeer het terwijl de auto stilstaat.</string>
+    <string name="hql_twok_unsupported">Deze telefoon kan het 2K-beeld niet aan.</string>
+    <string name="hql_twok_profile">Het gekozen beeldprofiel werkt op 720p. Kies voor 2K ‘Volgens de auto’ of ‘Maximaal (kabel)’.</string>
+    <string name="hql_twok_ask_title">Ziet het 2K-beeld er goed uit?</string>
+    <string name="hql_twok_ask_text">Is het scherp en vloeiend, houd het dan. Raak je niets aan, dan komt het gewone beeld terug.</string>
+    <string name="hql_twok_yes">Ja, houden</string>
+    <string name="hql_twok_no">Terug naar normaal (%1$d)</string>
+    <string name="hql_twok_back">Het gewone beeld komt terug…</string>
     <string name="hql_follows_recommended">Volgt het aanbevolen profiel: %1$s</string>
     <string name="hql_found_connecting">Gevonden, verbinden…</string>
     <string name="hql_gallery_no_photos">Er staan geen foto\'s op de telefoon.</string>

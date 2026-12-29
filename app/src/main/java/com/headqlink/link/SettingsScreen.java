@@ -47,6 +47,7 @@ final class SettingsScreen implements CarScreen {
     private final java.util.List<TextView> fluidPills = new java.util.ArrayList<>();
     /** «Tamaño de Android Auto» pendiente de aplicar (AaSize.CHOICES). */
     private int pendingAaSize;
+    private boolean pendingTwoK;
     private final java.util.List<TextView> sizePills = new java.util.ArrayList<>();
     /** «Tamaño de la interfaz» pendiente de aplicar (Config.uiScalePercent: 0 automático, UI_SCALE_CHOICES). */
     private int pendingUiScale;
@@ -66,6 +67,7 @@ final class SettingsScreen implements CarScreen {
         pending = cfg.videoProfileChoice();
         pendingFluid = cfg.fluidity();
         pendingAaSize = cfg.aaSizePercent();
+        pendingTwoK = TwoK.active(cfg);
         pendingUiScale = cfg.uiScalePercent();
 
         LinearLayout root = new LinearLayout(c);
@@ -289,6 +291,18 @@ final class SettingsScreen implements CarScreen {
         }
         fluid.addView(seg);
         col.addView(fluid, cardLp());
+
+        // Experimental (TwoK): en el T03 no está (su pantalla no da más) y la pregunta del coche va en Auto extendido.
+        if (!CarSpec.current().isT03() && Config.MODE_AA_EXT.equals(cfg.mode())) {
+            LinearLayout twoK = card(c, null);
+            twoK.addView(toggle(c, Str.get(R.string.hql_twok), Str.get(R.string.hql_twok_help), pendingTwoK, on -> {
+                String why = on ? TwoK.whyNot(cfg) : null;
+                pendingTwoK = on && why == null;
+                if (why != null) CarUi.videoInfoText(why);
+                refresh();
+            }));
+            col.addView(twoK, cardLp());
+        }
 
         // Tamaño de Android Auto: la densidad que se le anuncia (AaSize); en pantallas pequeñas ya va más pequeño solo.
         LinearLayout size = card(c, Str.get(R.string.hql_aa_size));
@@ -1260,7 +1274,7 @@ final class SettingsScreen implements CarScreen {
             p.setTextColor(sel ? CarStyle.ACCENT : CarStyle.TEXT);
         }
         boolean changed = !pending.equals(cfg.videoProfileChoice()) || pendingFluid != cfg.fluidity()
-                || pendingAaSize != cfg.aaSizePercent() || pendingUiScale != cfg.uiScalePercent();
+                || pendingAaSize != cfg.aaSizePercent() || pendingUiScale != cfg.uiScalePercent() || pendingTwoK != TwoK.active(cfg);
         apply.setVisibility(changed ? View.VISIBLE : View.GONE);
     }
 
@@ -1272,6 +1286,8 @@ final class SettingsScreen implements CarScreen {
             cfg.setFluidity(pendingFluid);
             L.i("fluidez: " + pendingFluid + " fps (desde el coche; reconecta ahora)");
         }
+        boolean twoKChanged = pendingTwoK != TwoK.active(cfg);
+        if (twoKChanged) TwoK.set(cfg, pendingTwoK);
         boolean sizeChanged = pendingAaSize != cfg.aaSizePercent();
         if (sizeChanged) {
             cfg.setAaSizePercent(pendingAaSize);
@@ -1285,7 +1301,7 @@ final class SettingsScreen implements CarScreen {
         }
         VideoProfile after = cfg.videoProfile();
         // Otro perfil, u otros fps (fluidez con Coche), u otro tamaño: AA vuelve a negociar resolución, fps y densidad.
-        boolean renegotiate = !before.id.equals(after.id) || before.fps != after.fps || sizeChanged;
+        boolean renegotiate = !before.id.equals(after.id) || before.fps != after.fps || sizeChanged || twoKChanged;
         L.i("ajustes desde el coche: perfil " + (pending.isEmpty() ? "automático" : pending) + " · fluidez " + pendingFluid
                 + (renegotiate ? " (reconecta AA)" : ""));
         if (DemoMode.active()) {

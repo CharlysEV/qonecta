@@ -104,7 +104,7 @@ final class VideoPlan {
         int[] dims = cfg.videoSize(car.carW, car.carH, car.argsW, car.argsH);
         if (Config.isAa(mode) && cfg.getInt(Config.WIDTH) <= 0) {
             // Android Auto: el tamaño lo decide el perfil (completo o 720p con la proporción del coche).
-            dims = cfg.videoProfile().videoSize(car.carW > 0 ? car.carW : 1920, car.carH > 0 ? car.carH : 882);
+            dims = cfg.aaVideoSize(car.carW > 0 ? car.carW : 1920, car.carH > 0 ? car.carH : 882);
         }
         boolean extended = Config.MODE_AA_EXT.equals(mode);
         boolean aa = Config.isAa(mode);

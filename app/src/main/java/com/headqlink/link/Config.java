@@ -184,6 +184,12 @@ final class Config {
         return p;
     }
 
+    /** Tamaño del vídeo de Android Auto: el del perfil (completo o 720p) o, con «Imagen 2K», 2560 de ancho (TwoK). */
+    int[] aaVideoSize(int carW, int carH) {
+        VideoProfile p = videoProfile();
+        return TwoK.size(TwoK.active(this), p.hd720, carW, carH, p.videoSize(carW, carH));
+    }
+
     /**
      * «Fluidez» (Ajustes › Imagen): VideoProfile.FLUID_30 (lo que pide el coche; menos calor, recomendado) o FLUID_60
      * (60 fps y 8-12 Mbit/s, como el HeadQLink original). Solo actúa con los perfiles Coche y Automático (cuando el
@@ -1709,7 +1715,7 @@ final class Config {
                 + " lowlat=" + lowLatency() + " maxclk=" + encMaxClocks() + " norepeat=" + getBool("enc_no_repeat")
                 + " cbr=" + getBool("enc_cbr") + " vbr=" + getBool("enc_vbr") + " noir=" + getBool("enc_no_ir")
                 + " linkfixed=" + getBool("link_fixed") + " gateoutq=" + getInt(GATE_OUTQ_KB) + " aadpi=" + aaDpi() + " dpi=" + dpi()
-                + " pkg=" + targetPackage();
+                + " pkg=" + targetPackage() + (TwoK.active(this) ? " 2k" : "");
     }
 
     String targetPackage() {

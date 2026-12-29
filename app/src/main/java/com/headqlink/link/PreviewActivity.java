@@ -153,6 +153,8 @@ public class PreviewActivity extends Activity {
                 String screen = getIntent().getStringExtra("screen");
                 main.postDelayed(() -> {
                     if (ui != null) ui.showForPreview(screen != null ? screen : "car-0");
+                    // --ez ask_2k true: la pregunta de «Imagen 2K».
+                    if (ui != null && getIntent().getBooleanExtra("ask_2k", false)) ui.askTwoK();
                 }, 300);
             }
 

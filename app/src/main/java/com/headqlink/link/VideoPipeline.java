@@ -354,6 +354,11 @@ final class VideoPipeline {
         // El bitrate de «Coche» con lo que pide el coche: el tope del escalón CAR_SIZE de EncoderFallback.
         int carStepBps = VideoProfile.of(VideoProfile.CAR).withFluidity(cfg.fluidity())
                 .startBitrate(carBitrate, carFps, EncoderFallback.CAR_WIDTH);
+        boolean twoK = TwoK.is(plan.videoW);
+        if (twoK && labQp <= 0) {
+            vp.qpIMin = Math.max(vp.qpIMin, TwoK.QP_MIN);
+            vp.qpPMin = Math.max(vp.qpPMin, TwoK.QP_MIN);
+        }
         boolean latestFrame = source instanceof AaPassthroughSource;
         if (latestFrame) {
             // Como SspSession: sin IDR periódicos (el coche pide uno cuando lo necesita), intra-refresh. VBR en todos los
@@ -369,11 +374,12 @@ final class VideoPipeline {
             if (cfg.getInt(Config.KBPS) <= 0) {
                 // El del perfil; en Coche, el que pide el coche (VIDEO_ARGS BitRate; con Fluidez 60, 8-12 Mbit/s).
                 vp.bitrate = prof.startBitrate(carBitrate, carFps, plan.videoW);
+                if (twoK) vp.bitrate = TwoK.bitrate(vp.bitrate, carFps);
                 if (useAbr(prof.adaptiveBitrate(), carFps)) {
                     abrBps = vp.bitrate;
                     abrInitial = vp.bitrate;
                     abrMin = prof.minBitrateFor(carFps);
-                    abrMax = prof.maxBitrateFor(carFps);
+                    abrMax = twoK ? TwoK.bitrate(prof.maxBitrateFor(carFps), carFps) : prof.maxBitrateFor(carFps);
                     abrCable = !VideoProfile.byWifi(carFps);
                 }
             }
