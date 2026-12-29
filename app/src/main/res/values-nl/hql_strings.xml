@@ -1517,6 +1517,8 @@ Hiervoor heb je een eigen API-sleutel van Anthropic nodig (console.anthropic.com
     <string name="hql_radio_search_none">Geen zender past bij ‘%1$s’.</string>
     <string name="hql_radio_search_clear">Wissen</string>
     <string name="hql_radio_search_count">%1$d van %2$d zenders</string>
+    <string name="hql_radio_search_directory">Zoeken in de hele zenderlijst…</string>
+    <string name="hql_radio_search_found">Gevonden zenders: %1$d</string>
     <string name="hql_car_own">Mijn</string>
     <string name="hql_car_own_title">Foto van je auto</string>
     <string name="hql_car_own_take">📸 Foto maken</string>

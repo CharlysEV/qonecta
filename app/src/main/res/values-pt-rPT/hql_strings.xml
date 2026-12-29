@@ -1518,6 +1518,8 @@ Precisa da sua própria chave de API da Anthropic (console.anthropic.com › API
     <string name="hql_radio_search_none">Nenhuma estação corresponde a “%1$s”.</string>
     <string name="hql_radio_search_clear">Limpar</string>
     <string name="hql_radio_search_count">%1$d de %2$d estações</string>
+    <string name="hql_radio_search_directory">A procurar em todo o diretório…</string>
+    <string name="hql_radio_search_found">Estações encontradas: %1$d</string>
     <string name="hql_car_own">Minha</string>
     <string name="hql_car_own_title">A foto do teu carro</string>
     <string name="hql_car_own_take">📸 Tirar uma foto</string>

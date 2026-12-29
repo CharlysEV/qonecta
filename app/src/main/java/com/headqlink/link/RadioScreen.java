@@ -16,9 +16,7 @@ import com.andrerinas.openheadunit.R;
 import com.bumptech.glide.Glide;
 
 import org.json.JSONArray;
-import org.json.JSONObject;
 
-import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -198,6 +196,7 @@ final class RadioScreen implements CarScreen {
         String loginId = source >= 1 ? Config.m3uLoginId(lists[source - 1]) : "";
         if (source >= 1) new Config(c).setM3uSelected(Config.RADIO, source - 1);
         String cc = source == 0 ? country(c) : "";
+        if (source == 0) popularCountry = cc;
         showMessage(source == 0 ? Str.get(R.string.hql_radio_loading_popular) : Str.get(R.string.hql_radio_loading_list));
         if (source == 0) addCountryBar(c, cc);
         new Thread(() -> {
@@ -448,23 +447,15 @@ final class RadioScreen implements CarScreen {
 
     /** Las 150 emisoras más escuchadas del país cc (directorio radio-browser.info), sin las que no funcionan. */
     private static List<RadioPlayer.Station> popular(String cc) throws Exception {
-        String q = "/json/stations/search?countrycode=" + URLEncoder.encode(cc, "UTF-8")
-                + "&order=clickcount&reverse=true&hidebroken=true&limit=150";
+        return directory(RadioDirectory.popularPath(cc));
+    }
+
+    /** Lo que contesta el directorio a path: el primero de sus servidores que responda. */
+    private static List<RadioPlayer.Station> directory(String path) throws Exception {
         Exception last = null;
         for (String host : DIRECTORY) {
             try {
-                JSONArray a = new JSONArray(Http.get("https://" + host + q));
-                List<RadioPlayer.Station> out = new ArrayList<>();
-                for (int i = 0; i < a.length(); i++) {
-                    JSONObject o = a.getJSONObject(i);
-                    RadioPlayer.Station s = new RadioPlayer.Station();
-                    s.name = o.optString("name").trim();
-                    s.url = o.optString("url_resolved", o.optString("url"));
-                    s.logo = o.optString("favicon");
-                    s.group = o.optString("tags");
-                    if (!s.name.isEmpty() && !s.url.isEmpty()) out.add(s);
-                }
-                return out;
+                return RadioDirectory.parse(Http.get("https://" + host + path));
             } catch (Exception e) {
                 last = e;
                 L.w("radio: directorio " + host + ": " + e.getMessage());
@@ -504,6 +495,8 @@ final class RadioScreen implements CarScreen {
         if (searchable) {
             base = new ArrayList<>(shown);
             index = null;
+            found = null;
+            foundFor = "";
             query.setLength(0);
             sortMode = new Config(c).radioSort();
             hasGroups = false;
@@ -610,6 +603,42 @@ final class RadioScreen implements CarScreen {
     private TextView sortPill;
     private TextView countLine;
     private CarKeyboard keyboard;
+
+    /** El país de «Populares» que se ve. */
+    private String popularCountry = "";
+    /** Lo encontrado en el directorio entero para foundFor (solo en «Populares»); null: aún nada. */
+    private List<RadioPlayer.Station> found;
+    private String foundFor = "";
+    /** Lo que se espera sin escribir antes de preguntar al directorio: no una pregunta por letra. */
+    private static final long DIRECTORY_WAIT_MS = 600;
+
+    /**
+     * En «Populares» solo están las 150 más escuchadas del país: lo escrito se busca además en el directorio entero (las
+     * del país, primero; luego las del resto del mundo) y se añade a lo que ya encajaba.
+     */
+    private void searchDirectory(int seq, String q) {
+        if (currentSource != 0 || !RadioDirectory.searchable(q) || foundFor.equals(q) || queryBox == null) return;
+        String cc = popularCountry;
+        queryBox.postDelayed(() -> {
+            if (destroyed || seq != viewSeq) return;
+            new Thread(() -> {
+                List<RadioPlayer.Station> got = null;
+                try {
+                    got = directory(RadioDirectory.searchPath(q, cc));
+                    got = RadioDirectory.merge(got, directory(RadioDirectory.searchPath(q, "")));
+                } catch (Exception e) {
+                    L.w("radio: no se pudo buscar en el directorio: " + e);
+                }
+                List<RadioPlayer.Station> fg = got == null ? new ArrayList<>() : got;
+                host.post(() -> {
+                    if (destroyed || seq != viewSeq || currentSource != 0) return;
+                    found = fg;
+                    foundFor = q;
+                    refresh();
+                });
+            }, "radio-search").start();
+        }, DIRECTORY_WAIT_MS);
+    }
 
     /** Encima de la cuadrícula, la caja de búsqueda, «Borrar» y el orden; debajo, el teclado del panel (oculto hasta tocar la caja). */
     private View searchColumn(Context c, RecyclerView rv) {
@@ -729,12 +758,17 @@ final class RadioScreen implements CarScreen {
 
     private void applyView(int seq, List<RadioPlayer.Station> v, String q) {
         if (destroyed || seq != viewSeq || adapter == null) return;
-        shown.clear();
-        shown.addAll(v);
-        adapter.notifyDataSetChanged();
-        if (countLine == null) return;
         boolean filtering = RadioFilter.words(q).length > 0;
-        if (filtering && v.isEmpty()) countLine.setText(Str.get(R.string.hql_radio_search_none, q.trim()));
+        boolean wide = currentSource == 0 && RadioDirectory.searchable(q);
+        boolean done = wide && found != null && foundFor.equals(q);
+        shown.clear();
+        shown.addAll(done ? RadioFilter.apply(RadioDirectory.merge(v, found), sortMode, "") : v);
+        adapter.notifyDataSetChanged();
+        if (wide && !done) searchDirectory(seq, q);
+        if (countLine == null) return;
+        if (wide && !done) countLine.setText(Str.get(R.string.hql_radio_search_directory));
+        else if (done && !shown.isEmpty()) countLine.setText(Str.get(R.string.hql_radio_search_found, shown.size()));
+        else if (filtering && v.isEmpty()) countLine.setText(Str.get(R.string.hql_radio_search_none, q.trim()));
         else countLine.setText(Str.get(R.string.hql_radio_search_count, v.size(), base.size()));
         countLine.setVisibility(filtering ? View.VISIBLE : View.GONE);
     }

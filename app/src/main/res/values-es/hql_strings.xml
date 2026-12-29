@@ -1523,6 +1523,8 @@ Necesita tu propia clave de API de Anthropic (console.anthropic.com › API Keys
     <string name="hql_radio_search_none">Ninguna emisora encaja con «%1$s».</string>
     <string name="hql_radio_search_clear">Borrar</string>
     <string name="hql_radio_search_count">%1$d de %2$d emisoras</string>
+    <string name="hql_radio_search_directory">Buscando en todo el directorio…</string>
+    <string name="hql_radio_search_found">Emisoras encontradas: %1$d</string>
     <string name="hql_car_own">Mía</string>
     <string name="hql_car_own_title">La foto de tu coche</string>
     <string name="hql_car_own_take">📸 Hacer una foto</string>
