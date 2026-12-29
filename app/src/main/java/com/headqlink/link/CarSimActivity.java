@@ -93,6 +93,7 @@ public class CarSimActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         L.init(this);
+        SoundBoost.virtualCar(this, true);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         root = new FrameLayout(this);
         root.setBackgroundColor(0xFF06090D);
@@ -319,6 +320,7 @@ public class CarSimActivity extends Activity {
     /** Fuera todo: el motor, Android Auto (y su servidor, si se puede) y el modo prueba de la Ruta. */
     private void shutdown() {
         closing = true;
+        SoundBoost.virtualCar(this, false);
         main.removeCallbacks(watchLink);
         main.removeCallbacks(bringBack);
         AaPassthroughSource s = source;

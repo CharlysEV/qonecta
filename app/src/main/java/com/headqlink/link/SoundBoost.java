@@ -19,7 +19,7 @@ import com.andrerinas.openheadunit.utils.Settings;
  * (AudioSinkAnnouncementPolicy), que salen directas al Bluetooth del coche. La ganancia por canal del motor (0.3.43) solo
  * tocaba los avisos del sistema.
  *
- * Solo con el coche conectado: al desconectar se quita, para no dejar unos auriculares al 300 %.
+ * Solo con el coche conectado (o en el Coche virtual, para probarlo): al desconectar se quita, para no dejar unos auriculares al 300 %.
  */
 final class SoundBoost {
     static final String K_PCT = "sound_boost";
@@ -48,6 +48,7 @@ final class SoundBoost {
     private static Fx fx;
     private static int appliedMb;
     private static boolean unsupported;
+    private static boolean virtualCar;
     private static AudioDeviceCallback devices;
 
     private SoundBoost() {
@@ -62,9 +63,17 @@ final class SoundBoost {
         return (int) Math.round(2000 * Math.log10(clamp(pct) / 100.0));
     }
 
-    /** Puro: lo que toca con ese ajuste y el coche conectado o no. */
-    static int wanted(int pct, LinkState.Car car) {
-        return car == LinkState.Car.CONNECTED ? millibels(pct) : 0;
+    /** Puro: lo que toca con ese ajuste y el coche conectado (o el virtual abierto) o no. */
+    static int wanted(int pct, LinkState.Car car, boolean virtualCar) {
+        return car == LinkState.Car.CONNECTED || virtualCar ? millibels(pct) : 0;
+    }
+
+    /** El Coche virtual se abre o se cierra (CarSimActivity). */
+    static void virtualCar(Context c, boolean open) {
+        synchronized (SoundBoost.class) {
+            virtualCar = open;
+        }
+        refresh(c);
     }
 
     /** Sin guardar nada es 0: el normal. */
@@ -85,7 +94,7 @@ final class SoundBoost {
 
     /** Lo que toque ahora: al cambiar el dial y cada vez que cambia el estado del enlace (LinkService). */
     static synchronized void refresh(Context c) {
-        int want = wanted(get(c), LinkState.car);
+        int want = wanted(get(c), LinkState.car, virtualCar);
         if (want == appliedMb) return;
         if (want == 0) {
             drop(c);
@@ -207,6 +216,7 @@ final class SoundBoost {
     static synchronized void resetForTest(Context c, Factory f) {
         drop(c);
         unsupported = false;
+        virtualCar = false;
         factory = f;
     }
 }

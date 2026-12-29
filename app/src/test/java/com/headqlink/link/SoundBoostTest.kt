@@ -47,7 +47,7 @@ class SoundBoostTest {
         assertEquals(954, SoundBoost.millibels(900))
         assertEquals(0, SoundBoost.millibels(20))
         for (car in LinkState.Car.values()) {
-            assertEquals(if (car == LinkState.Car.CONNECTED) 954 else 0, SoundBoost.wanted(300, car))
+            assertEquals(if (car == LinkState.Car.CONNECTED) 954 else 0, SoundBoost.wanted(300, car, false))
         }
     }
 
@@ -65,6 +65,21 @@ class SoundBoostTest {
         SoundBoost.refresh(app)
         assertEquals("fuera", log.last())
         assertEquals("el ajuste se queda para el próximo viaje", 200, SoundBoost.get(app))
+    }
+
+    @Test
+    fun theVirtualCarCountsWhileItIsOpen() {
+        SoundBoost.set(app, 300)
+        SoundBoost.virtualCar(app, true)
+        assertEquals(listOf("nuevo", "+954"), log)
+        SoundBoost.virtualCar(app, false)
+        assertEquals("fuera", log.last())
+        // Con el coche de verdad conectado, cerrar el virtual no lo quita.
+        LinkState.car = LinkState.Car.CONNECTED
+        SoundBoost.refresh(app)
+        SoundBoost.virtualCar(app, true)
+        SoundBoost.virtualCar(app, false)
+        assertEquals("+954", log.last())
     }
 
     @Test
