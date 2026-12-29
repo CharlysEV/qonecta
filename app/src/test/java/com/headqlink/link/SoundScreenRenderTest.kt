@@ -31,7 +31,7 @@ class SoundScreenRenderTest {
         assumeTrue(System.getProperty("hql.preview") == "1")
         val act = Robolectric.buildActivity(Activity::class.java).setup().get()
         Str.init(act)
-        com.andrerinas.openheadunit.utils.Settings(act.applicationContext).apply { mediaVolumeOffset = 130; guidanceVolumeOffset = 40 }
+        com.headqlink.link.Config(act).putInt(SoundBoost.K_PCT, 230)
         SettingsScreen::class.java.getDeclaredField("section").apply { isAccessible = true }.set(null, "sound")
         for ((name, w, h) in listOf(Triple("c10", 1920, 882), Triple("t03", 1024, 498))) {
             val scale = UiScale.forCar(w, h, 0)

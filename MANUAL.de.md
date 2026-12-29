@@ -1261,7 +1261,9 @@ nicht mehr. Wenn du ihn zurückhaben willst: „Bildeinstellungen“ › „Erwe
 **Die Musik ist leiser als mit einem Dongle.**
 Mit Qonecta+ läuft der Ton über das Bluetooth des Fahrzeugs, nicht über das Kabel. Dreh die Medienlautstärke des Handys
 ganz auf und regle die Lautstärke am Fahrzeug. Ist es immer noch zu leise, aktiviere in den „Entwickleroptionen“ des
-Handys „Absolute Lautstärke deaktivieren“.
+Handys „Absolute Lautstärke deaktivieren“. Außerdem gibt es unter Einstellungen › Klang **„Zusätzliche Lautstärke“**:
+Sie macht bis 300 % alles lauter, was das Handy abspielt, solange es mit dem Auto verbunden ist (Musik, Maps-Ansagen,
+Radio und Videos); beim Trennen ist der Klang wieder normal.
 
 **Beim T03 ist alles riesig.**
 Seit Version 0.2.55 passt sich Android Auto kleinen Bildschirmen von selbst an. Willst du es kleiner oder größer:

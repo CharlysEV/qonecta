@@ -1412,12 +1412,10 @@
     <string name="hql_voice_volume">Volume van spraakmeldingen</string>
     <string name="hql_voice_volume_help">Flitsmeldingen, laadplan en de andere gesproken meldingen. Onder 100 % klinkt de stem zachter; boven 100 % gaat het mediavolume van de telefoon omhoog terwijl er gesproken wordt en daarna weer terug. In de auto telt ook het volume van de auto zelf.</string>
     <string name="hql_voice_volume_test">Zo luid klinken de spraakmeldingen.</string>
-    <string name="hql_aa_volume">Volume van Android Auto</string>
-    <string name="hql_aa_volume_help">Draai de ring door te slepen; je hoort het meteen. 100 % is het normale geluid. Klinkt het zacht, zet dan eerst het mediavolume van de telefoon op maximaal. In het geel kunnen luide stukken kwaliteit verliezen. Radio en video\'s van de app veranderen niet.</string>
     <string name="hql_sound">Geluid</string>
-    <string name="hql_sound_music">Muziek</string>
-    <string name="hql_sound_guidance">Aanwijzingen en assistent</string>
-    <string name="hql_sound_system">Systeemmeldingen</string>
+    <string name="hql_boost_title">Extra volume</string>
+    <string name="hql_boost_help">Zet alles harder wat de telefoon afspeelt zolang hij met de auto verbonden is: muziek, de stem van Maps, radio en video\'s. Zet eerst het mediavolume van de telefoon op maximaal. Draai de ring door te slepen; je hoort het meteen. In het geel kunnen luide stukken kwaliteit verliezen. Bij het verbreken is het geluid weer normaal.</string>
+    <string name="hql_boost_unsupported">Deze telefoon staat geen extra volume toe.</string>
     <string name="hql_web_yt_quality">YouTube-kwaliteit: %1$s</string>
     <string name="hql_web_yt_auto">automatisch</string>
     <string name="hql_live_now_title">Nu aan het laden</string>

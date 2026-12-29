@@ -516,10 +516,14 @@ public class LinkService extends Service implements UdpDiscovery.Listener, SspSe
         }, "aa-prestart").start();
     }
 
+    /** «Volumen extra»: se pone al conectar el coche y se quita al irse. */
+    private final LinkState.Listener soundBoost = () -> SoundBoost.refresh(this);
+
     @Override
     public void onCreate() {
         super.onCreate();
         L.init(this);
+        LinkState.addListener(soundBoost);
         CarTrace.init(this);
         PerfTrace.init(this);
         CarTrace.open();
@@ -1485,6 +1489,8 @@ public class LinkService extends Service implements UdpDiscovery.Listener, SspSe
     @Override
     public void onDestroy() {
         stopping = true;
+        LinkState.removeListener(soundBoost);
+        SoundBoost.stop(this);
         // Lo gastado desde que empezó el viaje, a la bolsa «en el coche».
         if (tripRunning) {
             tripRunning = false;

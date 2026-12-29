@@ -13,13 +13,13 @@ import android.view.View;
 import java.util.function.IntConsumer;
 
 /**
- * Dial redondo para un volumen en %: anillo de 270° con marcas, el arco lleno hasta el valor, una muesca en el 100 % y el
+ * Dial redondo para el volumen extra (SoundBoost), en %: anillo de 270° con marcas, el arco lleno hasta el valor, una muesca en el 100 % y el
  * número en el centro. Se gira arrastrando por el anillo; tocar no cambia nada, para que un roce no dé un salto de
  * volumen. El mismo en la pantalla del coche y en el móvil: los colores y la unidad (px por punto) los pone quien lo crea.
  */
 @SuppressLint("ViewConstructor")
 final class SoundDial extends View {
-    /** El 0 % queda abajo a la izquierda y se gira en el sentido del reloj hasta abajo a la derecha. */
+    /** El mínimo queda abajo a la izquierda y se gira en el sentido del reloj hasta abajo a la derecha. */
     static final float START = 135f;
     static final float SWEEP = 270f;
 
@@ -51,7 +51,7 @@ final class SoundDial extends View {
         text = colors[4];
         dim = colors[5];
         this.onChange = onChange;
-        this.value = AaVolume.clamp(value);
+        this.value = SoundBoost.clamp(value);
         setContentDescription(label + " " + this.value + " %");
     }
 
@@ -60,7 +60,7 @@ final class SoundDial extends View {
     }
 
     void setValue(int pct) {
-        int v = AaVolume.clamp(pct);
+        int v = SoundBoost.clamp(pct);
         if (v == value) return;
         value = v;
         setContentDescription(label + " " + v + " %");
@@ -79,12 +79,12 @@ final class SoundDial extends View {
 
     /** Puro: el valor al girar deg grados desde pct, sin salirse de los límites. */
     static float turn(float pct, float deg) {
-        float v = pct + deg / SWEEP * (AaVolume.MAX - AaVolume.MIN);
-        return Math.max(AaVolume.MIN, Math.min(AaVolume.MAX, v));
+        float v = pct + deg / SWEEP * (SoundBoost.MAX - SoundBoost.MIN);
+        return Math.max(SoundBoost.MIN, Math.min(SoundBoost.MAX, v));
     }
 
     private static float angleOf(int pct) {
-        return START + SWEEP * (pct - AaVolume.MIN) / (float) (AaVolume.MAX - AaVolume.MIN);
+        return START + SWEEP * (pct - SoundBoost.MIN) / (float) (SoundBoost.MAX - SoundBoost.MIN);
     }
 
     private float radius() {
@@ -98,7 +98,7 @@ final class SoundDial extends View {
         float r = radius();
         float ring = r * 0.74f;
         float stroke = r * 0.11f;
-        int lit = value > AaVolume.WARN ? warn : accent;
+        int lit = value > SoundBoost.WARN ? warn : accent;
 
         p.setStyle(Paint.Style.FILL);
         p.setColor(face);
@@ -106,7 +106,7 @@ final class SoundDial extends View {
 
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeCap(Paint.Cap.ROUND);
-        for (int v = AaVolume.MIN; v <= AaVolume.MAX; v += 10) {
+        for (int v = SoundBoost.MIN; v <= SoundBoost.MAX; v += 10) {
             boolean major = v % 50 == 0;
             p.setColor(v <= value ? lit : dim);
             p.setAlpha(v <= value ? 220 : 110);
@@ -124,7 +124,7 @@ final class SoundDial extends View {
 
         p.setColor(text);
         p.setStrokeWidth(2.4f * unit);
-        ray(cv, cx, cy, angleOf(AaVolume.DEFAULT), ring - stroke * 0.85f, ring + stroke * 0.85f);
+        ray(cv, cx, cy, angleOf(SoundBoost.DEFAULT), ring - stroke * 0.85f, ring + stroke * 0.85f);
 
         double a = Math.toRadians(angleOf(value));
         float kx = cx + (float) Math.cos(a) * ring;
@@ -179,7 +179,7 @@ final class SoundDial extends View {
                 if (!dragging) return false;
                 raw = turn(raw, turned(lastDeg, deg));
                 lastDeg = deg;
-                setValue(Math.round(raw / AaVolume.STEP) * AaVolume.STEP);
+                setValue(Math.round(raw / SoundBoost.STEP) * SoundBoost.STEP);
                 return true;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:

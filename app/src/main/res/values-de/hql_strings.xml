@@ -1412,12 +1412,10 @@
     <string name="hql_voice_volume">Lautstärke der Sprachansagen</string>
     <string name="hql_voice_volume_help">Blitzerwarnungen, Ladeplan und die übrigen gesprochenen Hinweise. Unter 100 % wird die Stimme leiser; über 100 % wird die Medienlautstärke des Handys während der Ansage angehoben und danach zurückgesetzt. Im Auto zählt zusätzlich die Lautstärke des Fahrzeugs.</string>
     <string name="hql_voice_volume_test">So laut klingen die Sprachansagen.</string>
-    <string name="hql_aa_volume">Android-Auto-Lautstärke</string>
-    <string name="hql_aa_volume_help">Drehe den Ring durch Ziehen; du hörst es sofort. 100 % ist der normale Klang. Ist es zu leise, stelle zuerst die Medienlautstärke des Handys auf Maximum. Im gelben Bereich können laute Stellen an Qualität verlieren. Radio und Videos der App ändern sich nicht.</string>
     <string name="hql_sound">Klang</string>
-    <string name="hql_sound_music">Musik</string>
-    <string name="hql_sound_guidance">Ansagen und Assistent</string>
-    <string name="hql_sound_system">Systemhinweise</string>
+    <string name="hql_boost_title">Zusätzliche Lautstärke</string>
+    <string name="hql_boost_help">Macht alles lauter, was das Handy abspielt, solange es mit dem Auto verbunden ist: Musik, Maps-Ansagen, Radio und Videos. Stelle zuerst die Medienlautstärke des Handys auf Maximum. Drehe den Ring durch Ziehen; du hörst es sofort. Im gelben Bereich können laute Stellen an Qualität verlieren. Beim Trennen ist der Klang wieder normal.</string>
+    <string name="hql_boost_unsupported">Dieses Handy erlaubt keine zusätzliche Lautstärke.</string>
     <string name="hql_web_yt_quality">YouTube-Qualität: %1$s</string>
     <string name="hql_web_yt_auto">automatisch</string>
     <string name="hql_live_now_title">Lädt gerade</string>

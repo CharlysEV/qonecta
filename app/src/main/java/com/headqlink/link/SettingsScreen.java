@@ -163,7 +163,7 @@ final class SettingsScreen implements CarScreen {
                 return Money.per(cfg.electricityPrice(), "kWh")
                         + (cfg.radarVoice() ? " · " + Str.get(R.string.hql_radar_voice) : "");
             case SEC_SOUND:
-                return Str.get(R.string.hql_sound_music) + " " + AaVolume.MUSIC.get(host.context()) + " %";
+                return Str.get(R.string.hql_boost_title) + " " + SoundBoost.get(host.context()) + " %";
             case SEC_CONN:
                 return Ui.linkTitle(LinkState.linkModeFor(cfg));
             default: {
@@ -591,53 +591,42 @@ final class SettingsScreen implements CarScreen {
 
     // ------------------------------------------------------------------ Sonido
 
-    /** Un dial por canal de Android Auto (se oye al momento) y, debajo, el volumen de los avisos de voz de la app. */
+    /** El volumen extra (se oye al momento) y, debajo, el volumen de los avisos de voz de la app. */
     private void buildSound(Context c, LinearLayout col) {
-        LinearLayout aa = card(c, Str.get(R.string.hql_aa_volume));
-        LinearLayout dials = new LinearLayout(c);
-        dials.setOrientation(LinearLayout.HORIZONTAL);
-        dials.setPadding(0, 18, 0, 10);
-        for (AaVolume ch : AaVolume.values()) {
-            LinearLayout one = new LinearLayout(c);
-            one.setOrientation(LinearLayout.VERTICAL);
-            one.setGravity(Gravity.CENTER_HORIZONTAL);
-            TextView name = CarStyle.text(c, soundLabel(ch), 23, CarStyle.TEXT);
-            name.setGravity(Gravity.CENTER);
-            name.setMaxLines(2);
-            one.addView(name);
-            SoundDial dial = new SoundDial(c, soundLabel(ch), ch.get(c), 1.5f, new int[]{CarStyle.ACCENT, CarStyle.WARN,
-                    CarKit.alpha(CarStyle.TEXT_DIM, 0.28f), CarStyle.ITEM_BG, CarStyle.TEXT, CarStyle.TEXT_DIM}, pct -> {
-                ch.set(c, pct);
-                refreshSummaries();
-            });
-            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(300, 300);
-            dlp.topMargin = 10;
-            one.addView(dial, dlp);
-            LinearLayout buttons = new LinearLayout(c);
-            buttons.setGravity(Gravity.CENTER);
-            buttons.setBaselineAligned(false);
-            buttons.setPadding(0, 0, 0, 14);
-            buttons.addView(soundButton(c, "−", () -> dial.setValue(dial.value() - AaVolume.STEP)));
-            buttons.addView(soundButton(c, "100 %", () -> dial.setValue(AaVolume.DEFAULT)));
-            buttons.addView(soundButton(c, "+", () -> dial.setValue(dial.value() + AaVolume.STEP)));
-            // El dial deja hueco abajo (los 90° sin anillo): los botones suben un poco.
-            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            blp.topMargin = -24;
-            one.addView(buttons, blp);
-            dials.addView(one, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        }
-        aa.addView(dials);
-        aa.addView(CarStyle.text(c, Str.get(R.string.hql_aa_volume_help), 20, CarStyle.TEXT_DIM));
-        col.addView(aa, cardLp());
+        LinearLayout box = card(c, Str.get(R.string.hql_boost_title));
+        LinearLayout one = new LinearLayout(c);
+        one.setOrientation(LinearLayout.VERTICAL);
+        one.setGravity(Gravity.CENTER_HORIZONTAL);
+        SoundDial dial = new SoundDial(c, Str.get(R.string.hql_boost_title), SoundBoost.get(c), 1.6f, new int[]{CarStyle.ACCENT, CarStyle.WARN,
+                CarKit.alpha(CarStyle.TEXT_DIM, 0.28f), CarStyle.ITEM_BG, CarStyle.TEXT, CarStyle.TEXT_DIM}, pct -> {
+            SoundBoost.set(c, pct);
+            refreshSummaries();
+        });
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(340, 340);
+        dlp.topMargin = 10;
+        one.addView(dial, dlp);
+        LinearLayout buttons = new LinearLayout(c);
+        buttons.setGravity(Gravity.CENTER);
+        buttons.setBaselineAligned(false);
+        buttons.setPadding(0, 0, 0, 14);
+        buttons.addView(soundButton(c, "−", () -> dial.setValue(dial.value() - SoundBoost.STEP)));
+        buttons.addView(soundButton(c, "100 %", () -> dial.setValue(SoundBoost.DEFAULT)));
+        buttons.addView(soundButton(c, "+", () -> dial.setValue(dial.value() + SoundBoost.STEP)));
+        // El dial deja hueco abajo (los 90° sin anillo): los botones suben un poco.
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        blp.topMargin = -26;
+        one.addView(buttons, blp);
+        box.addView(one, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        box.addView(CarStyle.text(c, boostHelp(), 20, CarStyle.TEXT_DIM));
+        col.addView(box, cardLp());
 
         LinearLayout voice = card(c, null);
         voice.addView(voiceVolumeRow(c));
         col.addView(voice, cardLp());
     }
 
-    static String soundLabel(AaVolume ch) {
-        return Str.get(ch == AaVolume.MUSIC ? R.string.hql_sound_music
-                : ch == AaVolume.GUIDANCE ? R.string.hql_sound_guidance : R.string.hql_sound_system);
+    static String boostHelp() {
+        return (SoundBoost.unsupported() ? Str.get(R.string.hql_boost_unsupported) + "\n" : "") + Str.get(R.string.hql_boost_help);
     }
 
     private static View soundButton(Context c, String label, Runnable action) {

@@ -1135,7 +1135,9 @@ want it back: "Picture settings" › "Advanced" › "Android car mode while proj
 
 **Music is quieter than with a dongle.**
 With Qonecta+ the audio goes over the car's Bluetooth, not the cable. Set the phone's media volume to maximum and use the
-car's. If it is still low, enable "Disable absolute volume" in the phone's Developer options.
+car's. If it is still low, enable "Disable absolute volume" in the phone's Developer options. And in Settings › Sound there
+is **"Extra volume"**: it turns up to 300 % everything the phone plays while it is connected to the car (music, Maps voice,
+radio and videos); when you disconnect, the sound goes back to normal.
 
 **On the T03 everything looks huge.**
 Since 0.2.55 Android Auto adapts to small screens by itself. For smaller or bigger: "Picture settings" › "Android Auto

@@ -1418,12 +1418,10 @@
     <string name="hql_voice_volume">Volumen de los avisos de voz</string>
     <string name="hql_voice_volume_help">Avisos de radar, plan de carga y el resto de avisos hablados. Por debajo del 100 %, la voz suena más baja; por encima, se sube el volumen multimedia del móvil mientras habla y se devuelve después. En el coche cuenta además el volumen del propio coche.</string>
     <string name="hql_voice_volume_test">Así sonarán los avisos de voz.</string>
-    <string name="hql_aa_volume">Volumen de Android Auto</string>
-    <string name="hql_aa_volume_help">Gira el anillo arrastrando; se oye al momento. 100 % es el sonido normal. Si se oye bajo, pon antes el volumen multimedia del móvil al máximo. En ámbar, las partes fuertes pueden perder calidad. La radio y los vídeos de la app no cambian.</string>
     <string name="hql_sound">Sonido</string>
-    <string name="hql_sound_music">Música</string>
-    <string name="hql_sound_guidance">Indicaciones y asistente</string>
-    <string name="hql_sound_system">Avisos del sistema</string>
+    <string name="hql_boost_title">Volumen extra</string>
+    <string name="hql_boost_help">Sube todo lo que suena en el móvil mientras está conectado al coche: música, voz de Maps, radio y vídeos. Pon antes al máximo el volumen multimedia del móvil. Gira el anillo arrastrando; se oye al momento. En ámbar, las partes fuertes pueden perder calidad. Al desconectar, el sonido vuelve a ser el normal.</string>
+    <string name="hql_boost_unsupported">Este móvil no deja poner volumen extra.</string>
     <string name="hql_web_yt_quality">Calidad de YouTube: %1$s</string>
     <string name="hql_web_yt_auto">automática</string>
     <string name="hql_live_now_title">Cargando ahora</string>

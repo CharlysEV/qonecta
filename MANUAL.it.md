@@ -1164,7 +1164,9 @@ riaverla: «Impostazioni immagine» › «Avanzate» › «Modalità auto di And
 
 **La musica si sente più bassa che con un dongle.**
 Con Qonecta+ l'audio passa dal Bluetooth dell'auto, non dal cavo. Metti al massimo il volume multimediale del telefono e
-regola con quello dell'auto. Se resta basso, attiva «Disattiva volume assoluto» nelle Opzioni sviluppatore.
+regola con quello dell'auto. Se resta basso, attiva «Disattiva volume assoluto» nelle Opzioni sviluppatore. E in
+Impostazioni › Audio c'è **«Volume extra»**: alza fino al 300 % tutto quello che suona sul telefono mentre è collegato
+all'auto (musica, voce di Maps, radio e video); quando scolleghi, il suono torna normale.
 
 **Sulla T03 è tutto enorme.**
 Dalla 0.2.55 Android Auto si adatta da solo agli schermi piccoli. Per più piccolo o più grande: «Impostazioni immagine» ›

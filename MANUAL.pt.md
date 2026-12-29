@@ -1157,7 +1157,9 @@ o ter de volta: «Definições de imagem» › «Avançado» › «Modo carro do
 
 **A música soa mais baixa do que com um dongle.**
 Com o Qonecta+ o áudio vai pelo Bluetooth do carro, não pelo cabo. Ponha o volume multimédia do telemóvel no máximo e
-regule com o do carro. Se continuar baixo, ative «Desativar volume absoluto» nas Opções de programador.
+regule com o do carro. Se continuar baixo, ative «Desativar volume absoluto» nas Opções de programador. E em
+Definições › Som há **«Volume extra»**: aumenta até 300 % tudo o que toca no telemóvel enquanto está ligado ao carro
+(música, voz do Maps, rádio e vídeos); ao desligar, o som volta ao normal.
 
 **No T03 tudo se vê enorme.**
 Desde a 0.2.55 o Android Auto ajusta-se sozinho aos ecrãs pequenos. Para mais pequeno ou maior: «Definições de imagem» ›

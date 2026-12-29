@@ -273,43 +273,35 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
                 });
     }
 
-    /** Sonido: un dial por canal de Android Auto, el de la música más grande, y el volumen de los avisos de voz. */
+    /** Sonido: el volumen extra de todo lo que suena con el coche conectado, y el de los avisos de voz. */
     private void buildSound() {
         section(R.drawable.hql_ic_music, Str.get(R.string.hql_sound));
-        target.addView(soundDial(AaVolume.MUSIC, 210), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        LinearLayout pair = new LinearLayout(this);
-        pair.setPadding(dp(8), dp(12), dp(8), dp(8));
-        pair.addView(soundDial(AaVolume.GUIDANCE, 150), new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        pair.addView(soundDial(AaVolume.SYSTEM, 150), new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        target.addView(pair);
-        note(Str.get(R.string.hql_aa_volume_help));
-        row(Str.get(R.string.hql_voice_volume), () -> cfg.voiceVolume() + " %")
-                .setOnClickListener(v -> voiceVolumeDialog());
-        note(Str.get(R.string.hql_voice_volume_help));
-    }
-
-    private View soundDial(AaVolume ch, int sizeDp) {
         LinearLayout one = new LinearLayout(this);
         one.setOrientation(LinearLayout.VERTICAL);
         one.setGravity(Gravity.CENTER_HORIZONTAL);
+        one.setPadding(dp(8), dp(12), dp(8), dp(8));
         TextView name = new TextView(this);
-        name.setText(SettingsScreen.soundLabel(ch));
+        name.setText(Str.get(R.string.hql_boost_title));
         name.setTextColor(TEXT);
         name.setTextSize(15);
         name.setGravity(Gravity.CENTER);
         one.addView(name);
-        SoundDial dial = new SoundDial(this, SettingsScreen.soundLabel(ch), ch.get(this), getResources().getDisplayMetrics().density,
-                new int[]{ACCENT, 0xFFFDD663, 0x44A3B3C2, 0xFF222B36, TEXT, TEXT_DIM}, pct -> ch.set(this, pct));
-        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp));
+        SoundDial dial = new SoundDial(this, Str.get(R.string.hql_boost_title), SoundBoost.get(this), getResources().getDisplayMetrics().density,
+                new int[]{ACCENT, 0xFFFDD663, 0x44A3B3C2, 0xFF222B36, TEXT, TEXT_DIM}, pct -> SoundBoost.set(this, pct));
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(210), dp(210));
         dlp.topMargin = dp(6);
         one.addView(dial, dlp);
         LinearLayout buttons = new LinearLayout(this);
         buttons.setGravity(Gravity.CENTER);
-        buttons.addView(soundButton("−", () -> dial.setValue(dial.value() - AaVolume.STEP)));
-        buttons.addView(soundButton("100 %", () -> dial.setValue(AaVolume.DEFAULT)));
-        buttons.addView(soundButton("+", () -> dial.setValue(dial.value() + AaVolume.STEP)));
+        buttons.addView(soundButton("−", () -> dial.setValue(dial.value() - SoundBoost.STEP)));
+        buttons.addView(soundButton("100 %", () -> dial.setValue(SoundBoost.DEFAULT)));
+        buttons.addView(soundButton("+", () -> dial.setValue(dial.value() + SoundBoost.STEP)));
         one.addView(buttons);
-        return one;
+        target.addView(one, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        note(SettingsScreen.boostHelp());
+        row(Str.get(R.string.hql_voice_volume), () -> cfg.voiceVolume() + " %")
+                .setOnClickListener(v -> voiceVolumeDialog());
+        note(Str.get(R.string.hql_voice_volume_help));
     }
 
     private View soundButton(String label, Runnable action) {
