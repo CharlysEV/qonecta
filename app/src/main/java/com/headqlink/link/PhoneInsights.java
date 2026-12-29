@@ -671,6 +671,9 @@ final class PhoneInsights {
                     : Double.isNaN(per100) ? "—" : fmt1(per100) + " kWh/100";
             String line = Str.get(R.string.hql_ins_drive_line, fmt1(t.km), duration(t.minutes), use);
             if (!Double.isNaN(cost) && cost > 0) line += " · " + Money.format(cost);
+            // Lo que bajó la batería del coche en el viaje.
+            int used = TripStats.batteryUsedPct(t);
+            if (used > 0) line += " · " + Str.get(R.string.hql_trip_car_short, used);
             // Lo que bajó la batería del móvil en el viaje (sin enchufar).
             if (t.phoneUsedPct() >= 0) line += " · " + Str.get(R.string.hql_trip_phone_short, t.phoneUsedPct());
             txt.addView(small(line));

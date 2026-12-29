@@ -217,6 +217,12 @@ final class TripsTab implements CarScreen {
         return dayFmt.format(new java.util.Date(ms));
     }
 
+    private static float width(String t, float size, Paint p) {
+        p.setTypeface(CarKit.MEDIUM);
+        p.setTextSize(size);
+        return p.measureText(t);
+    }
+
     private static int useColor(double v) {
         if (Double.isNaN(v)) return CarKit.MUTED;
         if (v < 15) return CarKit.GREEN;
@@ -238,6 +244,8 @@ final class TripsTab implements CarScreen {
         float w = CarKit.number(cv, String.format(Locale.getDefault(), "%.1f", s.tripKm), "km", r.left, r.bottom - 8, 56, CarKit.TEXT,
                 CarKit.REGULAR, p, Paint.Align.LEFT);
         String sub = DriveTab.duration(s.tripSec) + (Double.isNaN(avg) ? "" : " · " + Str.get(R.string.hql_avg_kmh, avg));
+        // En la pantalla partida la media no cabe junto al consumo: solo la duración.
+        if (r.left + w + 30 + width(sub, 27, p) > r.right - (real ? 310 : 215)) sub = DriveTab.duration(s.tripSec);
         CarKit.text(cv, sub, r.left + w + 30, r.bottom - 12, 27, CarKit.DIM, CarKit.MEDIUM, p, Paint.Align.LEFT);
         // GPS parado: los km y el consumo no avanzan hasta que vuelva (entonces se suma el hueco en línea recta).
         String gpsNote = s.gpsState == GpsWatch.State.WAITING ? null : CarSensors.gpsNote(s);
@@ -405,6 +413,11 @@ final class TripsTab implements CarScreen {
             float w = CarKit.number(cv, String.format(Locale.getDefault(), "%.1f", t.km), "km", x, top + 86, 54, CarKit.TEXT, CarKit.REGULAR, p, Paint.Align.LEFT);
             double avg = TripStats.avgKmh(t);
             String sub = DriveTab.duration(t.minutes * 60) + (Double.isNaN(avg) ? "" : " · " + Str.get(R.string.hql_avg_kmh, avg));
+            // Y lo que bajó la batería del coche. En la pantalla partida la tarjeta es estrecha: se quita la media.
+            int used = TripStats.batteryUsedPct(t);
+            String bat = used > 0 ? " · " + Str.get(R.string.hql_trip_car_short, used) : "";
+            sub += bat;
+            if (x + w + 26 + width(sub, 26, p) > getWidth() - pad - 40) sub = DriveTab.duration(t.minutes * 60) + bat;
             CarKit.text(cv, sub, x + w + 26, top + 84, 26, CarKit.DIM, CarKit.MEDIUM, p, Paint.Align.LEFT);
             // Fichas: consumo (el del coche o el real, con su marca), desnivel (o, en un REEV, la gasolina) y coste.
             TripStats.Source src = TripStats.source(t, history);
@@ -428,19 +441,22 @@ final class TripsTab implements CarScreen {
             else if (src == TripStats.Source.REAL) cx += realTag(cv, cx, y - 2, Paint.Align.LEFT, p);
             cx += 26;
             double fuel = TripStats.fuelL(t, history);
+            String[] cost = Money.parts(TripStats.cost(t, history, cfg.electricityPrice(), cfg.fuelPrice()));
+            float costW = width(cost[0] + " " + cost[1], 32, p);
+            String climbM = String.format(Locale.getDefault(), "%.0f", t.climb);
             if (!Double.isNaN(fuel)) {
                 CarIcons.fuel(cv, cx + 14, y - 12, 28, fuel < 0.05 ? CarKit.DIM : CarKit.AMBER, p);
                 cx += 36;
                 cx += CarKit.number(cv, String.format(Locale.getDefault(), "%.1f", fuel), "L", cx, y, 32, CarKit.TEXT, CarKit.MEDIUM, p,
                         Paint.Align.LEFT) + 40;
-            } else {
+            } else if (cx + 76 + width(climbM + " m", 32, p) + costW <= getWidth() - pad) {
+                // En la pantalla partida no caben los dos: antes el coste que el desnivel (que está en el detalle).
                 CarIcons.mountain(cv, cx + 14, y - 12, 28, CarKit.DIM, p);
                 cx += 36;
-                cx += CarKit.number(cv, String.format(Locale.getDefault(), "%.0f", t.climb), "m", cx, y, 32, CarKit.TEXT, CarKit.MEDIUM, p,
+                cx += CarKit.number(cv, climbM, "m", cx, y, 32, CarKit.TEXT, CarKit.MEDIUM, p,
                         Paint.Align.LEFT) + 40;
             }
-            double cost = TripStats.cost(t, history, cfg.electricityPrice(), cfg.fuelPrice());
-            CarKit.number(cv, Money.parts(cost)[0], Money.parts(cost)[1], cx, y, 32, CarKit.TEXT, CarKit.MEDIUM, p, Paint.Align.LEFT);
+            if (cx + costW <= getWidth() - pad) CarKit.number(cv, cost[0], cost[1], cx, y, 32, CarKit.TEXT, CarKit.MEDIUM, p, Paint.Align.LEFT);
             // Se puede abrir: una flecha discreta a la derecha.
             CarKit.text(cv, "›", getWidth() - pad - 6, getHeight() / 2f + 22, 56, CarKit.MUTED, CarKit.LIGHT, p, Paint.Align.RIGHT);
             // Distintivo si es un récord.

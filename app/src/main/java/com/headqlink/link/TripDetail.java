@@ -174,6 +174,13 @@ final class TripDetail {
         } else {
             y = paintConsumption(cv, x, y, p);
         }
+        // Lo que bajó la batería del coche en el viaje.
+        int used = TripStats.batteryUsedPct(t);
+        if (used > 0) {
+            y += 46;
+            CarKit.text(cv, Str.get(R.string.hql_trip_car_used, (int) Math.round(t.socStart), (int) Math.round(t.socEnd), used), x, y, 24,
+                    CarKit.DIM, CarKit.MEDIUM, p, Paint.Align.LEFT);
+        }
         // Lo que gastó la batería del móvil en el viaje.
         String phone = TripNotice.phoneText(t.phonePct0, t.phonePct1, t.phoneMah, t.phonePlugged);
         if (!phone.isEmpty()) {

@@ -523,7 +523,7 @@ final class DemoMode {
             double drop = real * (odoEnd - odoStart) / CLOUD_CAP_KWH;
             t.odoStart = odoStart;
             t.odoEnd = odoEnd;
-            t.socEnd = 40 + 6 * i;
+            t.socEnd = Math.min(40 + 6 * i, Math.floor(96 - drop));
             t.socStart = t.socEnd + Math.round(drop * 10) / 10.0;
             t.capKwh = CLOUD_CAP_KWH;
         }

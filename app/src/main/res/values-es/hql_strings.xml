@@ -1365,6 +1365,8 @@
     <string name="hql_about_bnetza">Cargadores en Alemania: Ladesäulenregister de la Bundesnetzagentur (CC BY 4.0)</string>
     <string name="hql_about_adhoc">Precios ad hoc en Alemania: datos AFIR de los operadores en la Mobilithek (CC0 y CC BY 4.0: EnBW mobility+, Eco-Movement, GLS Mobility…), reunidos por Ladekrone · uekala (MIT)</string>
     <string name="hql_about_bfe">Cargadores en Suiza: Oficina Federal de Energía (BFE), ich-tanke-strom.ch (datos abiertos)</string>
+    <string name="hql_trip_car_used">Batería del coche: %1$d %% → %2$d %% (−%3$d %%)</string>
+    <string name="hql_trip_car_short">🔋 −%1$d %%</string>
     <string name="hql_trip_phone_used">Batería del móvil: −%1$d %%</string>
     <string name="hql_trip_phone_used_mah">Batería del móvil: −%1$d %% (%2$d mAh)</string>
     <string name="hql_trip_phone_charging">Batería del móvil: %1$d %% → %2$d %% (cargando)</string>

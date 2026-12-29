@@ -25,6 +25,19 @@ final class TripStats {
         return CloudEnergy.between(t.socStart, t.odoStart, t.socEnd, t.odoEnd, t.capKwh, t.charged);
     }
 
+    /**
+     * Lo que bajó la batería del coche en el viaje (puntos de %), o -1 si no se sabe: sin datos del coche, se cargó por el
+     * camino, no llegó a bajar un punto, o el cuentakilómetros dice que la lectura es de antes (coche sin cobertura).
+     */
+    static int batteryUsedPct(TripLog.Trip t) {
+        if (t.charged || Double.isNaN(t.socStart) || Double.isNaN(t.socEnd)) return -1;
+        double odo = t.odoEnd - t.odoStart;
+        if (!Double.isNaN(odo) && odo < t.km * 0.6 - 2) return -1;
+        // Con los mismos redondeos que se enseñan: «91 % → 82 %» tiene que ser «−9 %».
+        long used = Math.round(t.socStart) - Math.round(t.socEnd);
+        return used < 1 ? -1 : (int) used;
+    }
+
     /** kWh/100 km reales del viaje, o NaN si no hay datos del coche o no dan una medida fiable. */
     static double realKwhPer100(TripLog.Trip t) {
         CloudEnergy.Result r = real(t);

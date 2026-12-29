@@ -1360,6 +1360,8 @@
     <string name="hql_about_bnetza">Colonnine in Germania: Ladesäulenregister della Bundesnetzagentur (CC BY 4.0)</string>
     <string name="hql_about_adhoc">Prezzi ad hoc in Germania: dati AFIR degli operatori sulla Mobilithek (CC0 e CC BY 4.0: EnBW mobility+, Eco-Movement, GLS Mobility…), raccolti da Ladekrone · uekala (MIT)</string>
     <string name="hql_about_bfe">Colonnine in Svizzera: Ufficio federale dell\'energia (UFE), ich-tanke-strom.ch (dati aperti)</string>
+    <string name="hql_trip_car_used">Batteria dell\'auto: %1$d %% → %2$d %% (−%3$d %%)</string>
+    <string name="hql_trip_car_short">🔋 −%1$d %%</string>
     <string name="hql_trip_phone_used">Batteria del telefono: −%1$d %%</string>
     <string name="hql_trip_phone_used_mah">Batteria del telefono: −%1$d %% (%2$d mAh)</string>
     <string name="hql_trip_phone_charging">Batteria del telefono: %1$d %% → %2$d %% (in carica)</string>

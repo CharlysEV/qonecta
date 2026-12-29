@@ -171,4 +171,20 @@ class TripStatsTest {
         val ev = trip(DemoDrive.BASE_MS + 86_400_000, 30.0, 5.1, 30)
         assertEquals(1, TripStats.mostEfficient(listOf(t, ev), h))
     }
+
+    /** El % de la batería del coche: el mismo que sale de restar los dos que se enseñan, y nada si no es de fiar. */
+    @Test
+    fun batteryUsedIsTheDifferenceShown() {
+        fun trip(from: Double, to: Double, km: Double = 50.0, odo: Double = 50.0, charged: Boolean = false) = TripLog.Trip().apply {
+            this.km = km; socStart = from; socEnd = to; odoStart = 1000.0; odoEnd = 1000.0 + odo; this.charged = charged
+        }
+        assertEquals(9, TripStats.batteryUsedPct(trip(91.0, 82.0)))
+        assertEquals(10, TripStats.batteryUsedPct(trip(91.6, 82.4)))
+        assertEquals(-1, TripStats.batteryUsedPct(trip(91.2, 90.8, km = 2.0, odo = 2.0)))
+        assertEquals(-1, TripStats.batteryUsedPct(trip(60.0, 80.0, charged = true)))
+        assertEquals(-1, TripStats.batteryUsedPct(trip(70.0, 72.0)))
+        assertEquals(-1, TripStats.batteryUsedPct(trip(Double.NaN, 82.0)))
+        // Sin cobertura el coche repite la lectura vieja: 50 km de viaje y el cuentakilómetros casi quieto.
+        assertEquals(-1, TripStats.batteryUsedPct(trip(91.0, 88.0, km = 50.0, odo = 5.0)))
+    }
 }

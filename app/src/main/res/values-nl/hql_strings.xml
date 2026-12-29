@@ -1359,6 +1359,8 @@
     <string name="hql_about_bnetza">Laadpalen in Duitsland: Ladesäulenregister van de Bundesnetzagentur (CC BY 4.0)</string>
     <string name="hql_about_adhoc">Ad-hocprijzen in Duitsland: AFIR-gegevens van de exploitanten in de Mobilithek (CC0 en CC BY 4.0: EnBW mobility+, Eco-Movement, GLS Mobility…), verzameld door Ladekrone · uekala (MIT)</string>
     <string name="hql_about_bfe">Laadpalen in Zwitserland: Zwitsers federaal energiebureau (BFE), ich-tanke-strom.ch (open data)</string>
+    <string name="hql_trip_car_used">Accu van de auto: %1$d %% → %2$d %% (−%3$d %%)</string>
+    <string name="hql_trip_car_short">🔋 −%1$d %%</string>
     <string name="hql_trip_phone_used">Telefoonaccu: −%1$d %%</string>
     <string name="hql_trip_phone_used_mah">Telefoonaccu: −%1$d %% (%2$d mAh)</string>
     <string name="hql_trip_phone_charging">Telefoonaccu: %1$d %% → %2$d %% (laadt)</string>
