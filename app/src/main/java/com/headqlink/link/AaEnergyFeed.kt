@@ -91,14 +91,16 @@ object AaEnergyFeed {
         // Los datos inventados de la demostración nunca van a un Maps de verdad (sí en las compilaciones de prueba).
         if (cs != null && cs.demo && !BuildConfig.DEBUG) return
         val now = DemoMode.wallClockMs()
-        val real = cs?.soc(now, CarCloud.SOC_MAX_AGE_MS) ?: Double.NaN
+        // En el coche virtual vale la última lectura aunque sea de ayer: es para verlo, no para viajar.
+        val virtual = RoutePlanner.testMode()
+        val real = cs?.soc(now, if (virtual) Long.MAX_VALUE else CarCloud.SOC_MAX_AGE_MS) ?: Double.NaN
         val capacity = ((cs?.capacityKwh?.takeIf { it > 0 } ?: CarSpec.current().grossKwh) * 1000).roundToInt()
         val soc = if (cs == null || real.isNaN()) {
             Double.NaN
         } else {
             estimate.pct(
                 real, capacity / 1000.0, cs.dataTimeMs(), RoutePlanner.get()?.sensorSnapshot()?.kwhTotal ?: Double.NaN,
-                CarCloud.socStale(cs, now),
+                !virtual && CarCloud.socStale(cs, now),
             )
         }
         if (soc.isNaN() || soc <= 0.0) {

@@ -35,7 +35,10 @@ class AaEnergyFeedTest {
     }
 
     @After
-    fun back() = CarSpec.use(CarSpec.C10)
+    fun back() {
+        CarSpec.use(CarSpec.C10)
+        RoutePlanner.setTestMode(false)
+    }
 
     private var reading = 0L
 
@@ -76,6 +79,13 @@ class AaEnergyFeedTest {
         CarSpec.use(CarSpec.C10)
         if (!com.andrerinas.openheadunit.BuildConfig.DEBUG) AaEnergyFeed.sendIfNeeded(ctx, transport, car(70, demo = true))
         assertTrue(out.isEmpty())
+    }
+
+    @Test
+    fun theVirtualCarShowsTheLastReadingHoweverOld() {
+        RoutePlanner.setTestMode(true)
+        AaEnergyFeed.sendIfNeeded(ctx, transport, car(58, ageMin = 20 * 60))
+        assertEquals(58.0, lastPct(), 0.1)
     }
 
     @Test
