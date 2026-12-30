@@ -137,6 +137,12 @@ class AapNavigation(
                     true
                 }
             }
+            com.headqlink.link.AaEnergyForecast.MESSAGE_TYPE -> {
+                com.headqlink.link.AaEnergyFeed.onForecast(
+                    message.data, message.dataOffset, message.size - message.dataOffset,
+                )
+                true
+            }
             else -> {
                 AppLog.d("Nav: passthrough type ${message.type}")
                 false

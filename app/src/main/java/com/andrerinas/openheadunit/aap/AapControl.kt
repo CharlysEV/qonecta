@@ -278,6 +278,10 @@ internal class AapControlSensor(
             context.sendBroadcast(intent)
         }
 
+        if (request.type == Sensors.SensorType.ENERGY_MODEL) {
+            com.headqlink.link.AaEnergyFeed.onRequested(context, aapTransport)
+        }
+
         if (request.type == Sensors.SensorType.LOCATION && settings.useGpsForNavigation) {
             // The phone only accepts LOCATION events once this request has been answered, which
             // can land well after TransportStarted (CommManager's own post-handshake flush can

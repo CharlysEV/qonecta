@@ -1064,6 +1064,9 @@
     <string name="hql_float_card_help">Touchez-la pour ouvrir l\'itinéraire ; maintenez-la pour la déplacer.</string>
     <string name="hql_maps_planner">Planificateur depuis Google Maps</string>
     <string name="hql_maps_planner_help">Quand vous naviguez avec Google Maps, l\'app lit la destination de Maps sur l\'écran de la voiture et calcule seule les arrêts de recharge. Une carte affiche l\'itinéraire lu : «Ce n\'est pas ça» le retire du planificateur.</string>
+    <string name="hql_maps_battery">Batterie de la voiture dans Google Maps (expérimental)</string>
+    <string name="hql_maps_battery_help">Maps calcule la batterie à l\'arrivée et où recharger. Voitures électriques uniquement, avec votre compte Leapmotor connecté. S\'applique à la reconnexion d\'Android Auto.</string>
+    <string name="hql_maps_battery_now">Maps l\'a en ce moment : %1$d %%</string>
     <string name="hql_gal_all">Toutes</string>
     <string name="hql_gal_camera">Appareil photo</string>
     <string name="hql_gal_downloads">Téléchargements</string>

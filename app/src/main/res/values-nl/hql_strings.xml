@@ -1063,6 +1063,9 @@
     <string name="hql_float_card_help">Tik om de route te openen; houd ingedrukt om hem te verplaatsen.</string>
     <string name="hql_maps_planner">Planner vanuit Google Maps</string>
     <string name="hql_maps_planner_help">Als je met Google Maps navigeert, leest de app de bestemming uit Maps op het autoscherm en plant hij zelf de laadstops. Een kaart toont de gelezen route: „Klopt niet” haalt hem uit de planner.</string>
+    <string name="hql_maps_battery">Autobatterij in Google Maps (experimenteel)</string>
+    <string name="hql_maps_battery_help">Maps berekent je batterij bij aankomst en waar je kunt laden. Alleen elektrische auto\'s, met je Leapmotor-account verbonden. Geldt zodra Android Auto opnieuw verbindt.</string>
+    <string name="hql_maps_battery_now">Maps heeft die nu: %1$d %%</string>
     <string name="hql_gal_all">Alle</string>
     <string name="hql_gal_camera">Camera</string>
     <string name="hql_gal_downloads">Downloads</string>

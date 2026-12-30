@@ -344,6 +344,13 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
             cfg.putBool(Config.MAPS_PLANNER, on);
             L.i("planificador desde Google Maps: " + (on ? "sí" : "no"));
         });
+        switchRow(Str.get(R.string.hql_maps_battery), () -> {
+            int pct = AaEnergyFeed.sentPct();
+            return pct >= 0 && cfg.mapsBattery() ? Str.get(R.string.hql_maps_battery_now, pct) : Str.get(R.string.hql_maps_battery_help);
+        }, cfg::mapsBattery, on -> {
+            cfg.putBool(Config.MAPS_BATTERY, on);
+            L.i("batería del coche en Google Maps: " + (on ? "sí" : "no"));
+        });
         switchRow(Str.get(R.string.hql_trip_notice), () -> Str.get(R.string.hql_trip_notice_help), cfg::tripNotice, on -> {
             cfg.putBool("trip_notice", on);
             L.i("resumen del viaje al desconectar: " + (on ? "sí" : "no"));

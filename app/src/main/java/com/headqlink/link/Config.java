@@ -1184,6 +1184,13 @@ final class Config {
         return sp.getBoolean(MAPS_PLANNER, false);
     }
 
+    /** Pasarle a Google Maps la batería del coche por Android Auto (AaEnergyFeed). Se aplica al volver a conectar. */
+    static final String MAPS_BATTERY = "maps_battery";
+
+    boolean mapsBattery() {
+        return sp.getBoolean(MAPS_BATTERY, true);
+    }
+
     /** Última ruta de Maps contestada en la pregunta del planificador: «longitud,ms de pared». */
     String mapsAnswered() {
         return sp.getString("maps_answered", "");

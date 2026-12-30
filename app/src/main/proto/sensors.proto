@@ -34,6 +34,12 @@ enum SensorType
     ACCEL = 19;
     GYRO = 20;
     GPS = 21;
+    TOLL_CARD = 22;
+    // The car's energy sheet (battery, road load, charging curve): what Google Maps needs for the arrival battery.
+    ENERGY_MODEL = 23;
+    TRAILER = 24;
+    RAW_ENERGY_MODEL = 25;
+    RAW_EV_TRIP_SETTINGS = 26;
 }
 
 message SensorBatch
@@ -220,6 +226,8 @@ message SensorBatch
     repeated AccelerometerData accel_data = 19; //Sensor not yet supported
     repeated GyroscopeData gyro_data = 20; //Sensor not yet supported
     repeated GpsSatelliteData gps_satellite_data = 21;
+    // A message on the wire; built by AaEnergyModel, so it travels here as its bytes.
+    repeated bytes energy_model = 23;
 }
 
 message SensorRequest

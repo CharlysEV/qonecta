@@ -1068,6 +1068,9 @@
     <string name="hql_float_card_help">Tap it to open the route; press and hold to move it.</string>
     <string name="hql_maps_planner">Planner from Google Maps</string>
     <string name="hql_maps_planner_help">When you navigate with Google Maps, the app reads the destination from Maps on the car screen and works out the charging stops on its own. A card shows the route it read: “That\'s not it” removes it from the planner.</string>
+    <string name="hql_maps_battery">Car battery in Google Maps (experimental)</string>
+    <string name="hql_maps_battery_help">Maps works out your battery on arrival and where to charge. Electric cars only, with your Leapmotor account connected. Applies when Android Auto reconnects.</string>
+    <string name="hql_maps_battery_now">Maps has it now: %1$d %%</string>
     <string name="hql_gal_all">All</string>
     <string name="hql_gal_camera">Camera</string>
     <string name="hql_gal_downloads">Downloads</string>

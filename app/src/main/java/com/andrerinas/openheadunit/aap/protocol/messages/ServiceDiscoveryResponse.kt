@@ -47,6 +47,11 @@ internal class ServiceDiscoveryResponse(context: Context, audioConfig: AudioSess
                     // #8: tell Google Maps it's an EV with CCS2 + Type 2 plugs (and petrol on the REEV).
                     val reev = com.headqlink.link.AaEnergyTraits.currentIsReev()
                     sources.setUnknownFields(com.headqlink.link.AaEnergyTraits.unknownFields(reev))
+                    // Google Maps works out the battery on arrival from this one.
+                    if (com.headqlink.link.AaEnergyFeed.offered(context)) {
+                        sources.addSensors(makeSensorType(Sensors.SensorType.ENERGY_MODEL))
+                        AppLog.i("[ServiceDiscovery] Announcing ENERGY_MODEL for Google Maps")
+                    }
                     AppLog.i("[ServiceDiscovery] Announcing fuel ${if (reev) "electric + petrol" else "electric"}, plugs CCS2 + Type 2")
                 }.build()
             }.build()

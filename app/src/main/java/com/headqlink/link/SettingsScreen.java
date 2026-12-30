@@ -674,6 +674,13 @@ final class SettingsScreen implements CarScreen {
             cfg.putBool(Config.MAPS_PLANNER, on);
             L.i("planificador desde Google Maps: " + (on ? "sí" : "no"));
         }));
+        alerts.addView(divider(c));
+        int mapsPct = AaEnergyFeed.sentPct();
+        alerts.addView(toggle(c, Str.get(R.string.hql_maps_battery), mapsPct >= 0 && cfg.mapsBattery()
+                ? Str.get(R.string.hql_maps_battery_now, mapsPct) : Str.get(R.string.hql_maps_battery_help), cfg.mapsBattery(), on -> {
+            cfg.putBool(Config.MAPS_BATTERY, on);
+            L.i("batería del coche en Google Maps: " + (on ? "sí" : "no"));
+        }));
         // Solo en el coche virtual: día o noche a mano, para probar el cambio de tema con las tarjetas en pantalla.
         if (RoutePlanner.testMode()) {
             alerts.addView(divider(c));

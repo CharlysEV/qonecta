@@ -209,6 +209,30 @@ public final class Sensors {
      * <code>GPS = 21;</code>
      */
     GPS(21),
+    /**
+     * <code>TOLL_CARD = 22;</code>
+     */
+    TOLL_CARD(22),
+    /**
+     * <pre>
+     * The car's energy sheet (battery, road load, charging curve): what Google Maps needs for the arrival battery.
+     * </pre>
+     *
+     * <code>ENERGY_MODEL = 23;</code>
+     */
+    ENERGY_MODEL(23),
+    /**
+     * <code>TRAILER = 24;</code>
+     */
+    TRAILER(24),
+    /**
+     * <code>RAW_ENERGY_MODEL = 25;</code>
+     */
+    RAW_ENERGY_MODEL(25),
+    /**
+     * <code>RAW_EV_TRIP_SETTINGS = 26;</code>
+     */
+    RAW_EV_TRIP_SETTINGS(26),
     ;
 
     /**
@@ -295,6 +319,30 @@ public final class Sensors {
      * <code>GPS = 21;</code>
      */
     public static final int GPS_VALUE = 21;
+    /**
+     * <code>TOLL_CARD = 22;</code>
+     */
+    public static final int TOLL_CARD_VALUE = 22;
+    /**
+     * <pre>
+     * The car's energy sheet (battery, road load, charging curve): what Google Maps needs for the arrival battery.
+     * </pre>
+     *
+     * <code>ENERGY_MODEL = 23;</code>
+     */
+    public static final int ENERGY_MODEL_VALUE = 23;
+    /**
+     * <code>TRAILER = 24;</code>
+     */
+    public static final int TRAILER_VALUE = 24;
+    /**
+     * <code>RAW_ENERGY_MODEL = 25;</code>
+     */
+    public static final int RAW_ENERGY_MODEL_VALUE = 25;
+    /**
+     * <code>RAW_EV_TRIP_SETTINGS = 26;</code>
+     */
+    public static final int RAW_EV_TRIP_SETTINGS_VALUE = 26;
 
 
     public final int getNumber() {
@@ -338,6 +386,11 @@ public final class Sensors {
         case 19: return ACCEL;
         case 20: return GYRO;
         case 21: return GPS;
+        case 22: return TOLL_CARD;
+        case 23: return ENERGY_MODEL;
+        case 24: return TRAILER;
+        case 25: return RAW_ENERGY_MODEL;
+        case 26: return RAW_EV_TRIP_SETTINGS;
         default: return null;
       }
     }
@@ -1274,6 +1327,35 @@ public final class Sensors {
      */
     com.andrerinas.openheadunit.aap.protocol.proto.Sensors.SensorBatch.GpsSatelliteDataOrBuilder getGpsSatelliteDataOrBuilder(
         int index);
+
+    /**
+     * <pre>
+     * A message on the wire; built by AaEnergyModel, so it travels here as its bytes.
+     * </pre>
+     *
+     * <code>repeated bytes energy_model = 23;</code>
+     * @return A list containing the energyModel.
+     */
+    java.util.List<com.google.protobuf.ByteString> getEnergyModelList();
+    /**
+     * <pre>
+     * A message on the wire; built by AaEnergyModel, so it travels here as its bytes.
+     * </pre>
+     *
+     * <code>repeated bytes energy_model = 23;</code>
+     * @return The count of energyModel.
+     */
+    int getEnergyModelCount();
+    /**
+     * <pre>
+     * A message on the wire; built by AaEnergyModel, so it travels here as its bytes.
+     * </pre>
+     *
+     * <code>repeated bytes energy_model = 23;</code>
+     * @param index The index of the element to return.
+     * @return The energyModel at the given index.
+     */
+    com.google.protobuf.ByteString getEnergyModel(int index);
   }
   /**
    * Protobuf type {@code com.andrerinas.openheadunit.aap.protocol.proto.SensorBatch}
@@ -1309,6 +1391,7 @@ public final class Sensors {
       accelData_ = java.util.Collections.emptyList();
       gyroData_ = java.util.Collections.emptyList();
       gpsSatelliteData_ = java.util.Collections.emptyList();
+      energyModel_ = emptyList(com.google.protobuf.ByteString.class);
     }
 
     @java.lang.Override
@@ -18101,6 +18184,47 @@ public final class Sensors {
       return gpsSatelliteData_.get(index);
     }
 
+    public static final int ENERGY_MODEL_FIELD_NUMBER = 23;
+    @SuppressWarnings("serial")
+    private com.google.protobuf.Internal.ProtobufList<com.google.protobuf.ByteString> energyModel_ =
+        emptyList(com.google.protobuf.ByteString.class);
+    /**
+     * <pre>
+     * A message on the wire; built by AaEnergyModel, so it travels here as its bytes.
+     * </pre>
+     *
+     * <code>repeated bytes energy_model = 23;</code>
+     * @return A list containing the energyModel.
+     */
+    @java.lang.Override
+    public java.util.List<com.google.protobuf.ByteString>
+        getEnergyModelList() {
+      return energyModel_;
+    }
+    /**
+     * <pre>
+     * A message on the wire; built by AaEnergyModel, so it travels here as its bytes.
+     * </pre>
+     *
+     * <code>repeated bytes energy_model = 23;</code>
+     * @return The count of energyModel.
+     */
+    public int getEnergyModelCount() {
+      return energyModel_.size();
+    }
+    /**
+     * <pre>
+     * A message on the wire; built by AaEnergyModel, so it travels here as its bytes.
+     * </pre>
+     *
+     * <code>repeated bytes energy_model = 23;</code>
+     * @param index The index of the element to return.
+     * @return The energyModel at the given index.
+     */
+    public com.google.protobuf.ByteString getEnergyModel(int index) {
+      return energyModel_.get(index);
+    }
+
     private byte memoizedIsInitialized = -1;
     @java.lang.Override
     public final boolean isInitialized() {
@@ -18250,6 +18374,9 @@ public final class Sensors {
       for (int i = 0; i < gpsSatelliteData_.size(); i++) {
         output.writeMessage(21, gpsSatelliteData_.get(i));
       }
+      for (int i = 0; i < energyModel_.size(); i++) {
+        output.writeBytes(23, energyModel_.get(i));
+      }
       getUnknownFields().writeTo(output);
     }
 
@@ -18343,6 +18470,15 @@ public final class Sensors {
         size += com.google.protobuf.CodedOutputStream
           .computeMessageSize(21, gpsSatelliteData_.get(i));
       }
+      {
+        int dataSize = 0;
+        for (int i = 0; i < energyModel_.size(); i++) {
+          dataSize += com.google.protobuf.CodedOutputStream
+            .computeBytesSizeNoTag(energyModel_.get(i));
+        }
+        size += dataSize;
+        size += 2 * getEnergyModelList().size();
+      }
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
       return size;
@@ -18400,6 +18536,8 @@ public final class Sensors {
           .equals(other.getGyroDataList())) return false;
       if (!getGpsSatelliteDataList()
           .equals(other.getGpsSatelliteDataList())) return false;
+      if (!getEnergyModelList()
+          .equals(other.getEnergyModelList())) return false;
       if (!getUnknownFields().equals(other.getUnknownFields())) return false;
       return true;
     }
@@ -18494,6 +18632,10 @@ public final class Sensors {
       if (getGpsSatelliteDataCount() > 0) {
         hash = (37 * hash) + GPS_SATELLITE_DATA_FIELD_NUMBER;
         hash = (53 * hash) + getGpsSatelliteDataList().hashCode();
+      }
+      if (getEnergyModelCount() > 0) {
+        hash = (37 * hash) + ENERGY_MODEL_FIELD_NUMBER;
+        hash = (53 * hash) + getEnergyModelList().hashCode();
       }
       hash = (29 * hash) + getUnknownFields().hashCode();
       memoizedHashCode = hash;
@@ -18773,6 +18915,7 @@ public final class Sensors {
           gpsSatelliteDataBuilder_.clear();
         }
         bitField0_ = (bitField0_ & ~0x00100000);
+        energyModel_ = emptyList(com.google.protobuf.ByteString.class);
         return this;
       }
 
@@ -18999,6 +19142,10 @@ public final class Sensors {
 
       private void buildPartial0(com.andrerinas.openheadunit.aap.protocol.proto.Sensors.SensorBatch result) {
         int from_bitField0_ = bitField0_;
+        if (((from_bitField0_ & 0x00200000) != 0)) {
+          energyModel_.makeImmutable();
+          result.energyModel_ = energyModel_;
+        }
       }
 
       @java.lang.Override
@@ -19591,6 +19738,17 @@ public final class Sensors {
             }
           }
         }
+        if (!other.energyModel_.isEmpty()) {
+          if (energyModel_.isEmpty()) {
+            energyModel_ = other.energyModel_;
+            energyModel_.makeImmutable();
+            bitField0_ |= 0x00200000;
+          } else {
+            ensureEnergyModelIsMutable();
+            energyModel_.addAll(other.energyModel_);
+          }
+          onChanged();
+        }
         this.mergeUnknownFields(other.getUnknownFields());
         onChanged();
         return this;
@@ -19950,6 +20108,12 @@ public final class Sensors {
                 }
                 break;
               } // case 170
+              case 186: {
+                com.google.protobuf.ByteString v = input.readBytes();
+                ensureEnergyModelIsMutable();
+                energyModel_.add(v);
+                break;
+              } // case 186
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                   done = true; // was an endgroup tag
@@ -26374,6 +26538,118 @@ public final class Sensors {
         }
         return gpsSatelliteDataBuilder_;
       }
+
+      private com.google.protobuf.Internal.ProtobufList<com.google.protobuf.ByteString> energyModel_ = emptyList(com.google.protobuf.ByteString.class);
+      private void ensureEnergyModelIsMutable() {
+        if (!energyModel_.isModifiable()) {
+          energyModel_ = makeMutableCopy(energyModel_);
+        }
+        bitField0_ |= 0x00200000;
+      }
+      /**
+       * <pre>
+       * A message on the wire; built by AaEnergyModel, so it travels here as its bytes.
+       * </pre>
+       *
+       * <code>repeated bytes energy_model = 23;</code>
+       * @return A list containing the energyModel.
+       */
+      public java.util.List<com.google.protobuf.ByteString>
+          getEnergyModelList() {
+        energyModel_.makeImmutable();
+        return energyModel_;
+      }
+      /**
+       * <pre>
+       * A message on the wire; built by AaEnergyModel, so it travels here as its bytes.
+       * </pre>
+       *
+       * <code>repeated bytes energy_model = 23;</code>
+       * @return The count of energyModel.
+       */
+      public int getEnergyModelCount() {
+        return energyModel_.size();
+      }
+      /**
+       * <pre>
+       * A message on the wire; built by AaEnergyModel, so it travels here as its bytes.
+       * </pre>
+       *
+       * <code>repeated bytes energy_model = 23;</code>
+       * @param index The index of the element to return.
+       * @return The energyModel at the given index.
+       */
+      public com.google.protobuf.ByteString getEnergyModel(int index) {
+        return energyModel_.get(index);
+      }
+      /**
+       * <pre>
+       * A message on the wire; built by AaEnergyModel, so it travels here as its bytes.
+       * </pre>
+       *
+       * <code>repeated bytes energy_model = 23;</code>
+       * @param index The index to set the value at.
+       * @param value The energyModel to set.
+       * @return This builder for chaining.
+       */
+      public Builder setEnergyModel(
+          int index, com.google.protobuf.ByteString value) {
+        if (value == null) { throw new NullPointerException(); }
+        ensureEnergyModelIsMutable();
+        energyModel_.set(index, value);
+        bitField0_ |= 0x00200000;
+        onChanged();
+        return this;
+      }
+      /**
+       * <pre>
+       * A message on the wire; built by AaEnergyModel, so it travels here as its bytes.
+       * </pre>
+       *
+       * <code>repeated bytes energy_model = 23;</code>
+       * @param value The energyModel to add.
+       * @return This builder for chaining.
+       */
+      public Builder addEnergyModel(com.google.protobuf.ByteString value) {
+        if (value == null) { throw new NullPointerException(); }
+        ensureEnergyModelIsMutable();
+        energyModel_.add(value);
+        bitField0_ |= 0x00200000;
+        onChanged();
+        return this;
+      }
+      /**
+       * <pre>
+       * A message on the wire; built by AaEnergyModel, so it travels here as its bytes.
+       * </pre>
+       *
+       * <code>repeated bytes energy_model = 23;</code>
+       * @param values The energyModel to add.
+       * @return This builder for chaining.
+       */
+      public Builder addAllEnergyModel(
+          java.lang.Iterable<? extends com.google.protobuf.ByteString> values) {
+        ensureEnergyModelIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, energyModel_);
+        bitField0_ |= 0x00200000;
+        onChanged();
+        return this;
+      }
+      /**
+       * <pre>
+       * A message on the wire; built by AaEnergyModel, so it travels here as its bytes.
+       * </pre>
+       *
+       * <code>repeated bytes energy_model = 23;</code>
+       * @return This builder for chaining.
+       */
+      public Builder clearEnergyModel() {
+        energyModel_ = emptyList(com.google.protobuf.ByteString.class);
+        bitField0_ = (bitField0_ & ~0x00200000);
+        onChanged();
+        return this;
+      }
       @java.lang.Override
       public final Builder setUnknownFields(
           final com.google.protobuf.UnknownFieldSet unknownFields) {
@@ -27722,7 +27998,7 @@ public final class Sensors {
   static {
     java.lang.String[] descriptorData = {
       "\n\rsensors.proto\022.com.andrerinas.openhead" +
-      "unit.aap.protocol.proto\032\014common.proto\"\217\"" +
+      "unit.aap.protocol.proto\032\014common.proto\"\245\"" +
       "\n\013SensorBatch\022_\n\rlocation_data\030\001 \003(\0132H.c" +
       "om.andrerinas.openheadunit.aap.protocol." +
       "proto.SensorBatch.LocationData\022]\n\014compas" +
@@ -27773,81 +28049,84 @@ public final class Sensors {
       "it.aap.protocol.proto.SensorBatch.Gyrosc" +
       "opeData\022h\n\022gps_satellite_data\030\025 \003(\0132L.co" +
       "m.andrerinas.openheadunit.aap.protocol.p" +
-      "roto.SensorBatch.GpsSatelliteData\032\212\001\n\014Lo" +
-      "cationData\022\021\n\ttimestamp\030\001 \002(\004\022\020\n\010latitud" +
-      "e\030\002 \002(\005\022\021\n\tlongitude\030\003 \002(\005\022\020\n\010accuracy\030\004" +
-      " \002(\r\022\020\n\010altitude\030\005 \001(\005\022\r\n\005speed\030\006 \001(\005\022\017\n" +
-      "\007bearing\030\007 \001(\005\032\026\n\007RpmData\022\013\n\003rpm\030\001 \002(\005\032=" +
-      "\n\010FuelData\022\021\n\tfuellevel\030\001 \002(\005\022\r\n\005range\030\002" +
-      " \001(\005\022\017\n\007lowfuel\030\003 \001(\010\032@\n\021DeadReckoningDa" +
-      "ta\022\026\n\016steering_angel\030\001 \001(\005\022\023\n\013wheel_spee" +
-      "d\030\002 \001(\005\032\"\n\tNightData\022\025\n\ris_night_mode\030\001 " +
-      "\002(\010\032&\n\020ParkingBrakeData\022\022\n\nis_engaged\030\001 " +
-      "\002(\010\032\265\001\n\021DrivingStatusData\022\016\n\006status\030\001 \002(" +
-      "\005\"\217\001\n\006Status\022\020\n\014UNRESTRICTED\020\000\022\014\n\010NO_VID" +
-      "EO\020\001\022\025\n\021NO_KEYBOARD_INPUT\020\002\022\022\n\016NO_VOICE_" +
-      "INPUT\020\004\022\r\n\tNO_CONFIG\020\010\022\025\n\021LIMIT_MESSAGE_" +
-      "LEN\020\020\022\024\n\020FULLY_RESTRICTED\020\037\032\234\002\n\020GpsSatel" +
-      "liteData\022\025\n\rnumber_in_use\030\001 \001(\005\022\026\n\016numbe" +
-      "r_in_view\030\002 \001(\005\022m\n\nsatellites\030\003 \003(\0132Y.co" +
-      "m.andrerinas.openheadunit.aap.protocol.p" +
-      "roto.SensorBatch.GpsSatelliteData.GpsSat" +
-      "ellite\032j\n\014GpsSatellite\022\013\n\003prn\030\001 \001(\005\022\016\n\006s" +
-      "nr_e3\030\002 \001(\005\022\023\n\013used_in_fix\030\003 \001(\010\022\022\n\nazim" +
-      "uth_e3\030\004 \001(\005\022\024\n\014elevation_e3\030\005 \001(\005\032\216\002\n\010G" +
-      "earData\022W\n\004gear\030\001 \002(\0162I.com.andrerinas.o" +
-      "penheadunit.aap.protocol.proto.SensorBat" +
-      "ch.GearData.GEAR\"\250\001\n\004GEAR\022\t\n\005DRIVE\020d\022\n\n\006" +
-      "EIGHTH\020\010\022\t\n\005FIFTH\020\005\022\t\n\005FIRST\020\001\022\n\n\006FOURTH" +
-      "\020\004\022\013\n\007NEUTRAL\020\000\022\t\n\005NINTH\020\t\022\010\n\004PARK\020e\022\013\n\007" +
-      "REVERSE\020f\022\n\n\006SECOND\020\002\022\013\n\007SEVENTH\020\007\022\t\n\005SI" +
-      "XTH\020\006\022\t\n\005TENTH\020\n\022\t\n\005THIRD\020\003\032D\n\013CompassDa" +
-      "ta\022\022\n\nbearing_e6\030\001 \002(\005\022\020\n\010pitch_e6\030\002 \002(\005" +
-      "\022\017\n\007roll_e6\030\003 \002(\005\032O\n\tSpeedData\022\020\n\010speed_" +
-      "e3\030\001 \002(\005\022\026\n\016cruise_engaged\030\002 \001(\010\022\030\n\020crui" +
-      "se_set_speed\030\004 \001(\005\0323\n\014OdometerData\022\016\n\006km" +
-      "s_e1\030\001 \002(\005\022\023\n\013trip_kms_e1\030\002 \001(\005\032+\n\017Diagn" +
-      "osticsData\022\030\n\020diagnostics_byte\030\001 \002(\014\032L\n\017" +
-      "EnvironmentData\022\026\n\016temperature_e3\030\001 \001(\005\022" +
-      "\023\n\013pressure_e3\030\002 \001(\005\022\014\n\004rain\030\003 \001(\005\032I\n\010Hv" +
-      "acData\022\035\n\025target_temperature_e3\030\001 \001(\005\022\036\n" +
-      "\026current_temperature_e3\030\002 \001(\005\032d\n\021Acceler" +
-      "ometerData\022\031\n\021acceleration_x_e3\030\001 \001(\005\022\031\n" +
-      "\021acceleration_y_e3\030\002 \001(\005\022\031\n\021acceleration" +
-      "_z_e3\030\003 \001(\005\032f\n\rGyroscopeData\022\033\n\023rotation" +
-      "_speed_x_e3\030\001 \001(\005\022\033\n\023rotation_speed_y_e3" +
-      "\030\002 \001(\005\022\033\n\023rotation_speed_z_e3\030\003 \001(\005\032C\n\010D" +
-      "oorData\022\021\n\thood_open\030\001 \002(\010\022\021\n\tboot_open\030" +
-      "\002 \002(\010\022\021\n\tdoor_open\030\003 \003(\010\032\301\003\n\tLightData\022g" +
-      "\n\theadlight\030\001 \001(\0162T.com.andrerinas.openh" +
-      "eadunit.aap.protocol.proto.SensorBatch.L" +
-      "ightData.HeadLightState\022p\n\016turn_indicato" +
-      "r\030\002 \001(\0162X.com.andrerinas.openheadunit.aa" +
-      "p.protocol.proto.SensorBatch.LightData.T" +
-      "urnIndicatorState\022\027\n\017hazard_light_on\030\003 \001" +
-      "(\010\"^\n\016HeadLightState\022\030\n\024HEAD_LIGHT_STATE" +
-      "_OFF\020\001\022\027\n\023HEAD_LIGHT_STATE_ON\020\002\022\031\n\025HEAD_" +
-      "LIGHT_STATE_HIGH\020\003\"`\n\022TurnIndicatorState" +
-      "\022\027\n\023TURN_INDICATOR_NONE\020\001\022\027\n\023TURN_INDICA" +
-      "TOR_LEFT\020\002\022\030\n\024TURN_INDICATOR_RIGHT\020\003\032-\n\020" +
-      "TirePressureData\022\031\n\021tire_pressures_e2\030\001 " +
-      "\003(\005\032*\n\rPassengerData\022\031\n\021passenger_presen" +
-      "t\030\001 \001(\010\"t\n\rSensorRequest\022H\n\004type\030\001 \002(\0162:" +
-      ".com.andrerinas.openheadunit.aap.protoco" +
-      "l.proto.SensorType\022\031\n\021min_update_period\030" +
-      "\002 \002(\003\"_\n\016SensorResponse\022M\n\006status\030\001 \002(\0162" +
-      "=.com.andrerinas.openheadunit.aap.protoc" +
-      "ol.proto.MessageStatus*[\n\016SensorsMsgType" +
-      "\022\031\n\023SENSOR_STARTREQUEST\020\201\200\002\022\032\n\024SENSOR_ST" +
-      "ARTRESPONSE\020\202\200\002\022\022\n\014SENSOR_EVENT\020\203\200\002*\244\002\n\n" +
-      "SensorType\022\014\n\010LOCATION\020\001\022\013\n\007COMPASS\020\002\022\r\n" +
-      "\tCAR_SPEED\020\003\022\007\n\003RPM\020\004\022\014\n\010ODOMETER\020\005\022\016\n\nF" +
-      "UEL_LEVEL\020\006\022\021\n\rPARKING_BRAKE\020\007\022\010\n\004GEAR\020\010" +
-      "\022\017\n\013DIAGNOSTICS\020\t\022\t\n\005NIGHT\020\n\022\017\n\013ENVIRONM" +
-      "ENT\020\013\022\010\n\004HVAC\020\014\022\022\n\016DRIVING_STATUS\020\r\022\021\n\rD" +
-      "EAD_RECONING\020\016\022\r\n\tPASSENGER\020\017\022\010\n\004DOOR\020\020\022" +
-      "\t\n\005LIGHT\020\021\022\010\n\004TIRE\020\022\022\t\n\005ACCEL\020\023\022\010\n\004GYRO\020" +
-      "\024\022\007\n\003GPS\020\025B\tB\007Sensors"
+      "roto.SensorBatch.GpsSatelliteData\022\024\n\014ene" +
+      "rgy_model\030\027 \003(\014\032\212\001\n\014LocationData\022\021\n\ttime" +
+      "stamp\030\001 \002(\004\022\020\n\010latitude\030\002 \002(\005\022\021\n\tlongitu" +
+      "de\030\003 \002(\005\022\020\n\010accuracy\030\004 \002(\r\022\020\n\010altitude\030\005" +
+      " \001(\005\022\r\n\005speed\030\006 \001(\005\022\017\n\007bearing\030\007 \001(\005\032\026\n\007" +
+      "RpmData\022\013\n\003rpm\030\001 \002(\005\032=\n\010FuelData\022\021\n\tfuel" +
+      "level\030\001 \002(\005\022\r\n\005range\030\002 \001(\005\022\017\n\007lowfuel\030\003 " +
+      "\001(\010\032@\n\021DeadReckoningData\022\026\n\016steering_ang" +
+      "el\030\001 \001(\005\022\023\n\013wheel_speed\030\002 \001(\005\032\"\n\tNightDa" +
+      "ta\022\025\n\ris_night_mode\030\001 \002(\010\032&\n\020ParkingBrak" +
+      "eData\022\022\n\nis_engaged\030\001 \002(\010\032\265\001\n\021DrivingSta" +
+      "tusData\022\016\n\006status\030\001 \002(\005\"\217\001\n\006Status\022\020\n\014UN" +
+      "RESTRICTED\020\000\022\014\n\010NO_VIDEO\020\001\022\025\n\021NO_KEYBOAR" +
+      "D_INPUT\020\002\022\022\n\016NO_VOICE_INPUT\020\004\022\r\n\tNO_CONF" +
+      "IG\020\010\022\025\n\021LIMIT_MESSAGE_LEN\020\020\022\024\n\020FULLY_RES" +
+      "TRICTED\020\037\032\234\002\n\020GpsSatelliteData\022\025\n\rnumber" +
+      "_in_use\030\001 \001(\005\022\026\n\016number_in_view\030\002 \001(\005\022m\n" +
+      "\nsatellites\030\003 \003(\0132Y.com.andrerinas.openh" +
+      "eadunit.aap.protocol.proto.SensorBatch.G" +
+      "psSatelliteData.GpsSatellite\032j\n\014GpsSatel" +
+      "lite\022\013\n\003prn\030\001 \001(\005\022\016\n\006snr_e3\030\002 \001(\005\022\023\n\013use" +
+      "d_in_fix\030\003 \001(\010\022\022\n\nazimuth_e3\030\004 \001(\005\022\024\n\014el" +
+      "evation_e3\030\005 \001(\005\032\216\002\n\010GearData\022W\n\004gear\030\001 " +
+      "\002(\0162I.com.andrerinas.openheadunit.aap.pr" +
+      "otocol.proto.SensorBatch.GearData.GEAR\"\250" +
+      "\001\n\004GEAR\022\t\n\005DRIVE\020d\022\n\n\006EIGHTH\020\010\022\t\n\005FIFTH\020" +
+      "\005\022\t\n\005FIRST\020\001\022\n\n\006FOURTH\020\004\022\013\n\007NEUTRAL\020\000\022\t\n" +
+      "\005NINTH\020\t\022\010\n\004PARK\020e\022\013\n\007REVERSE\020f\022\n\n\006SECON" +
+      "D\020\002\022\013\n\007SEVENTH\020\007\022\t\n\005SIXTH\020\006\022\t\n\005TENTH\020\n\022\t" +
+      "\n\005THIRD\020\003\032D\n\013CompassData\022\022\n\nbearing_e6\030\001" +
+      " \002(\005\022\020\n\010pitch_e6\030\002 \002(\005\022\017\n\007roll_e6\030\003 \002(\005\032" +
+      "O\n\tSpeedData\022\020\n\010speed_e3\030\001 \002(\005\022\026\n\016cruise" +
+      "_engaged\030\002 \001(\010\022\030\n\020cruise_set_speed\030\004 \001(\005" +
+      "\0323\n\014OdometerData\022\016\n\006kms_e1\030\001 \002(\005\022\023\n\013trip" +
+      "_kms_e1\030\002 \001(\005\032+\n\017DiagnosticsData\022\030\n\020diag" +
+      "nostics_byte\030\001 \002(\014\032L\n\017EnvironmentData\022\026\n" +
+      "\016temperature_e3\030\001 \001(\005\022\023\n\013pressure_e3\030\002 \001" +
+      "(\005\022\014\n\004rain\030\003 \001(\005\032I\n\010HvacData\022\035\n\025target_t" +
+      "emperature_e3\030\001 \001(\005\022\036\n\026current_temperatu" +
+      "re_e3\030\002 \001(\005\032d\n\021AccelerometerData\022\031\n\021acce" +
+      "leration_x_e3\030\001 \001(\005\022\031\n\021acceleration_y_e3" +
+      "\030\002 \001(\005\022\031\n\021acceleration_z_e3\030\003 \001(\005\032f\n\rGyr" +
+      "oscopeData\022\033\n\023rotation_speed_x_e3\030\001 \001(\005\022" +
+      "\033\n\023rotation_speed_y_e3\030\002 \001(\005\022\033\n\023rotation" +
+      "_speed_z_e3\030\003 \001(\005\032C\n\010DoorData\022\021\n\thood_op" +
+      "en\030\001 \002(\010\022\021\n\tboot_open\030\002 \002(\010\022\021\n\tdoor_open" +
+      "\030\003 \003(\010\032\301\003\n\tLightData\022g\n\theadlight\030\001 \001(\0162" +
+      "T.com.andrerinas.openheadunit.aap.protoc" +
+      "ol.proto.SensorBatch.LightData.HeadLight" +
+      "State\022p\n\016turn_indicator\030\002 \001(\0162X.com.andr" +
+      "erinas.openheadunit.aap.protocol.proto.S" +
+      "ensorBatch.LightData.TurnIndicatorState\022" +
+      "\027\n\017hazard_light_on\030\003 \001(\010\"^\n\016HeadLightSta" +
+      "te\022\030\n\024HEAD_LIGHT_STATE_OFF\020\001\022\027\n\023HEAD_LIG" +
+      "HT_STATE_ON\020\002\022\031\n\025HEAD_LIGHT_STATE_HIGH\020\003" +
+      "\"`\n\022TurnIndicatorState\022\027\n\023TURN_INDICATOR" +
+      "_NONE\020\001\022\027\n\023TURN_INDICATOR_LEFT\020\002\022\030\n\024TURN" +
+      "_INDICATOR_RIGHT\020\003\032-\n\020TirePressureData\022\031" +
+      "\n\021tire_pressures_e2\030\001 \003(\005\032*\n\rPassengerDa" +
+      "ta\022\031\n\021passenger_present\030\001 \001(\010\"t\n\rSensorR" +
+      "equest\022H\n\004type\030\001 \002(\0162:.com.andrerinas.op" +
+      "enheadunit.aap.protocol.proto.SensorType" +
+      "\022\031\n\021min_update_period\030\002 \002(\003\"_\n\016SensorRes" +
+      "ponse\022M\n\006status\030\001 \002(\0162=.com.andrerinas.o" +
+      "penheadunit.aap.protocol.proto.MessageSt" +
+      "atus*[\n\016SensorsMsgType\022\031\n\023SENSOR_STARTRE" +
+      "QUEST\020\201\200\002\022\032\n\024SENSOR_STARTRESPONSE\020\202\200\002\022\022\n" +
+      "\014SENSOR_EVENT\020\203\200\002*\202\003\n\nSensorType\022\014\n\010LOCA" +
+      "TION\020\001\022\013\n\007COMPASS\020\002\022\r\n\tCAR_SPEED\020\003\022\007\n\003RP" +
+      "M\020\004\022\014\n\010ODOMETER\020\005\022\016\n\nFUEL_LEVEL\020\006\022\021\n\rPAR" +
+      "KING_BRAKE\020\007\022\010\n\004GEAR\020\010\022\017\n\013DIAGNOSTICS\020\t\022" +
+      "\t\n\005NIGHT\020\n\022\017\n\013ENVIRONMENT\020\013\022\010\n\004HVAC\020\014\022\022\n" +
+      "\016DRIVING_STATUS\020\r\022\021\n\rDEAD_RECONING\020\016\022\r\n\t" +
+      "PASSENGER\020\017\022\010\n\004DOOR\020\020\022\t\n\005LIGHT\020\021\022\010\n\004TIRE" +
+      "\020\022\022\t\n\005ACCEL\020\023\022\010\n\004GYRO\020\024\022\007\n\003GPS\020\025\022\r\n\tTOLL" +
+      "_CARD\020\026\022\020\n\014ENERGY_MODEL\020\027\022\013\n\007TRAILER\020\030\022\024" +
+      "\n\020RAW_ENERGY_MODEL\020\031\022\030\n\024RAW_EV_TRIP_SETT" +
+      "INGS\020\032B\tB\007Sensors"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -27859,7 +28138,7 @@ public final class Sensors {
     internal_static_com_andrerinas_openheadunit_aap_protocol_proto_SensorBatch_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_com_andrerinas_openheadunit_aap_protocol_proto_SensorBatch_descriptor,
-        new java.lang.String[] { "LocationData", "CompassData", "SpeedData", "Rpm", "OdometerData", "FuelData", "ParkingbrakeData", "GearData", "DiagnosticsData", "NightMode", "EnviormentData", "HvacData", "DrivingStatus", "DeadReckoning", "PassengerData", "DoorData", "LightData", "TirePressureData", "AccelData", "GyroData", "GpsSatelliteData", });
+        new java.lang.String[] { "LocationData", "CompassData", "SpeedData", "Rpm", "OdometerData", "FuelData", "ParkingbrakeData", "GearData", "DiagnosticsData", "NightMode", "EnviormentData", "HvacData", "DrivingStatus", "DeadReckoning", "PassengerData", "DoorData", "LightData", "TirePressureData", "AccelData", "GyroData", "GpsSatelliteData", "EnergyModel", });
     internal_static_com_andrerinas_openheadunit_aap_protocol_proto_SensorBatch_LocationData_descriptor =
       internal_static_com_andrerinas_openheadunit_aap_protocol_proto_SensorBatch_descriptor.getNestedTypes().get(0);
     internal_static_com_andrerinas_openheadunit_aap_protocol_proto_SensorBatch_LocationData_fieldAccessorTable = new
